@@ -26,7 +26,8 @@ export function FuelForm({ id }: { id?: string }) {
   const [vol, setVol] = useState(str(existing?.volume))
   const [price, setPrice] = useState(str(existing?.pricePerUnit ?? lastPrice))
   const [total, setTotal] = useState(str(existing?.total))
-  const [full, setFull] = useState(existing?.full ?? true)
+  // Default to whatever this rider did last time (most people don't fill to the brim).
+  const [full, setFull] = useState(existing?.full ?? fuelFor(getState(), existing?.vehicleId ?? active?.id ?? '').at(-1)?.full ?? false)
   const [station, setStation] = useState(existing?.station ?? '')
   const [note, setNote] = useState(existing?.note ?? '')
   const [tried, setTried] = useState(false)
@@ -69,7 +70,7 @@ export function FuelForm({ id }: { id?: string }) {
   const lowOdo = nOdo >= 0 && !existing && nOdo < lastOdo
 
   const preview = useMemo(() => {
-    if (!vehicle || !(nOdo > 0) || !(nVol > 0) || !full) return null
+    if (!vehicle || !(nOdo > 0) || !(nVol > 0)) return null
     const draft: FuelLog = {
       id: existing?.id ?? '__draft',
       vehicleId: vehicle.id,
@@ -147,11 +148,11 @@ export function FuelForm({ id }: { id?: string }) {
         <RowField icon={<b>{cur}</b>} label="Total price" error={tried ? errors.total : undefined} numeric value={total} onChange={onTotal} placeholder="0" />
         <RowField icon="calendar" label="Date" type="date" value={date} onChange={setDate} max={today()} />
 
-        <ToggleRow icon="fuel" title="Filled to full" sub="Mileage is measured between full fills" checked={full} onChange={setFull} />
+        <ToggleRow icon="fuel" title="Filled the tank to full" sub="Optional. Mileage works either way; full fills make it exact." checked={full} onChange={setFull} />
 
         {preview && (
           <div className="computed">
-            <span>Mileage since last full tank</span>
+            <span>{preview.exact ? 'Mileage since last full tank' : 'Mileage since last fill (estimate)'}</span>
             <span className="tag num">
               {num(preview.economy, 1)} {econUnit(s)}
             </span>

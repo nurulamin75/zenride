@@ -113,7 +113,7 @@ export function EconomyLine({ data, avg, unit }: { data: EconomySegment[]; avg: 
   if (data.length < 2) {
     return (
       <p className="small muted" style={{ textAlign: 'center', padding: '22px 8px 8px' }}>
-        {data.length === 0 ? 'Log two full-tank fills to see your mileage trend.' : 'One more full-tank fill to draw the trend.'}
+        {data.length === 0 ? 'Log two fill-ups to see your mileage trend.' : 'One more fill-up to draw the trend.'}
       </p>
     )
   }
@@ -137,7 +137,7 @@ export function EconomyLine({ data, avg, unit }: { data: EconomySegment[]; avg: 
       className="chart"
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label={`Mileage trend over the last ${data.length} full-tank fills, from ${fmtDate(data[0].date)} to ${fmtDate(data[lastI].date)}. Lowest ${num(Math.min(...vals), 1)}, highest ${num(Math.max(...vals), 1)}, latest ${num(data[lastI].economy, 1)} ${unit}${avg != null ? `, average ${num(avg, 1)}` : ''}.`}
+      aria-label={`Mileage trend over the last ${data.length} fill-ups, from ${fmtDate(data[0].date)} to ${fmtDate(data[lastI].date)}. Lowest ${num(Math.min(...vals), 1)}, highest ${num(Math.max(...vals), 1)}, latest ${num(data[lastI].economy, 1)} ${unit}${avg != null ? `, average ${num(avg, 1)}` : ''}.`}
     >
       {avg != null && <line x1={pad.l} x2={W - pad.r} y1={y(avg)} y2={y(avg)} stroke="var(--faint)" strokeDasharray="4 5" />}
       <path d={d} fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />

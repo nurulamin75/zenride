@@ -123,14 +123,18 @@ export const vehicleIcon = (t: VehicleType): IconName => (t === 'car' ? 'car' : 
 
 export const serviceIcon = (k: ServiceKind): IconName => (k === 'engine_oil' || k === 'coolant' ? 'drop' : 'wrench')
 
-/** The app mark: an odometer arc with a needle (brand logo, not an icon). */
+/** Brand mark (public/mark.svg). Decorative: the app name is always next to it or in the page. */
 export function Mark({ size = 44 }: { size?: number }) {
+  return <img className="brand-mark" src="/mark.svg" width={size} height={size} alt="" aria-hidden="true" />
+}
+
+/** "ZENRIDE" wordmark (public/logo.svg), swapped for a light-text version in dark mode. */
+export function Logo({ height = 22 }: { height?: number }) {
+  const width = Math.round((height * 133) / 22)
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      <rect width="48" height="48" rx="24" fill="var(--solid)" />
-      <path d="M13.5 30.5a11 11 0 1 1 21 0" fill="none" stroke="var(--on-solid)" strokeWidth="3" strokeLinecap="round" />
-      <path d="M24 27 30.5 19.5" stroke="#E8521B" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="24" cy="27" r="2.4" fill="var(--on-solid)" />
-    </svg>
+    <span className="brand-logo" role="img" aria-label="ZenRide">
+      <img className="logo-on-light" src="/logo.svg" width={width} height={height} alt="" />
+      <img className="logo-on-dark" src="/logo-dark.svg" width={width} height={height} alt="" />
+    </span>
   )
 }

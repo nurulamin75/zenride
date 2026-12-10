@@ -2,7 +2,8 @@ import { useMemo } from 'react'
 import { EntryRow, sortEntries, type Entry } from '../components/Entries'
 import { CoverCard } from '../components/CoverCard'
 import { Icon, serviceIcon } from '../components/Icon'
-import { TabHeader, useActiveVehicle } from '../components/VehiclePicker'
+import { NavBar } from '../components/ui'
+import { VehicleSwitcher, useActiveVehicle } from '../components/VehiclePicker'
 import { fuelFor, monthlySpend, oilReminder, otherReminders, servicesFor, vehicleStats, type Reminder } from '../lib/calc'
 import { econUnit, fmtDate, money, num, relDays, serviceLabel } from '../lib/format'
 import { go } from '../lib/router'
@@ -36,18 +37,22 @@ export function Home() {
 
   return (
     <div className="screen">
-      <TabHeader title={v.name} />
+      <NavBar title={v.name} />
 
       <h1 className="headline">
-        {rest.length ? (
-          <>
-            {first} <b>{rest.join(' ')}</b>
-          </>
-        ) : (
-          <>
-            My <b>{v.name}</b>
-          </>
-        )}
+        <VehicleSwitcher>
+          <span>
+            {rest.length ? (
+              <>
+                {first} <b>{rest.join(' ')}</b>
+              </>
+            ) : (
+              <>
+                My <b>{v.name}</b>
+              </>
+            )}
+          </span>
+        </VehicleSwitcher>
         {subtitle && <span className="sub">{subtitle}</span>}
       </h1>
 
@@ -55,7 +60,7 @@ export function Home() {
 
       <div className="mini-stats" role="group" aria-label="Mileage and spending">
         <div className="mini lilac">
-          <div className="k">Average</div>
+          <div className="k">Average{stats.estimated ? ' ≈' : ''}</div>
           <div className={`v${stats.avgEconomy == null ? ' dim' : ''}`}>{stats.avgEconomy == null ? '—' : num(stats.avgEconomy, 1)}</div>
           <div className="u">{unit}</div>
         </div>
@@ -70,7 +75,11 @@ export function Home() {
           <div className="u">spent</div>
         </div>
       </div>
-      {stats.avgEconomy == null && <p className="field-help" style={{ marginTop: 8, padding: '0 6px' }}>Mileage appears after two full-tank fills.</p>}
+      {stats.avgEconomy == null && (
+        <p className="field-help" style={{ marginTop: 8, padding: '0 6px' }}>
+          {stats.fills === 0 ? 'Log a fill-up to start tracking mileage.' : 'Mileage appears after your next fill-up — any amount works.'}
+        </p>
+      )}
 
       <div className="actions">
         <button className="btn btn-primary" onClick={() => go('/fuel/new')}>

@@ -6,7 +6,7 @@ const svg = readFileSync('assets/icon.svg')
 // Foreground for Android adaptive icons / maskable: the mark scaled into the safe zone.
 const fg = Buffer.from(
   readFileSync('assets/icon.svg', 'utf8')
-    .replace('<rect width="1024" height="1024" fill="#111111"/>', '')
+    .replace('<rect width="1024" height="1024" fill="#1E1E1E"/>', '')
     .replace('viewBox="0 0 1024 1024"', 'viewBox="-256 -256 1536 1536"'),
 )
 const png = (src, size, out, bg) => {
@@ -18,7 +18,7 @@ const png = (src, size, out, bg) => {
 await png(svg, 192, 'public/pwa-192.png')
 await png(svg, 512, 'public/pwa-512.png')
 await png(svg, 180, 'public/apple-touch-icon.png')
-await sharp(fg, { density: 400 }).resize(512, 512).flatten({ background: '#111111' }).png().toFile('public/pwa-maskable-512.png')
+await sharp(fg, { density: 400 }).resize(512, 512).flatten({ background: '#1E1E1E' }).png().toFile('public/pwa-maskable-512.png')
 
 // Android launcher icons
 if (existsSync('android')) {
@@ -39,7 +39,7 @@ const iosDir = 'ios/App/App/Assets.xcassets/AppIcon.appiconset'
 if (existsSync(iosDir)) {
   const { readdirSync } = await import('node:fs')
   const existing = readdirSync(iosDir).find((f) => f.endsWith('.png'))
-  await png(svg, 1024, `${iosDir}/${existing ?? 'AppIcon-512@2x.png'}`, '#111111')
+  await png(svg, 1024, `${iosDir}/${existing ?? 'AppIcon-512@2x.png'}`, '#1E1E1E')
 }
 // Splash screens: paper background with the mark centred.
 const { readdirSync, statSync } = await import('node:fs')

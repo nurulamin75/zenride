@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react'
-import { Icon, type IconName } from '../components/Icon'
+import { Icon, Logo, type IconName } from '../components/Icon'
 import { NavBar, Switch, confirm, toast } from '../components/ui'
 import { haptic } from '../lib/haptics'
 import {
@@ -137,7 +137,7 @@ export function Settings() {
 
   return (
     <div className="screen">
-      <NavBar title="Settings" />
+      <NavBar title="Settings" left={<Logo height={24} />} />
       <h1 className="headline">
         App <b>Settings</b>
       </h1>

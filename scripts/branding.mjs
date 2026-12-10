@@ -24,8 +24,10 @@ const wordmark = (ink, paper) => `<svg xmlns="http://www.w3.org/2000/svg" viewBo
   <text x="152" y="80" font-family="IBM Plex Sans, Helvetica Neue, Arial, sans-serif" font-size="60" font-weight="600" letter-spacing="-2" fill="${ink}">ZenRide</text>
 </svg>`
 const { writeFileSync } = await import('node:fs')
-writeFileSync('branding/wordmark-light.svg', wordmark('#111111', '#FFFFFF'))
-writeFileSync('branding/wordmark-dark.svg', wordmark('#EDEBE6', '#111110').replace('fill="#EDEBE6"/>\n  <path d="M35', 'fill="#EDEBE6"/>\n  <path d="M35'))
+writeFileSync('branding/wordmark-light.svg', readFileSync('public/logo.svg'))
+writeFileSync('branding/wordmark-dark.svg', readFileSync('public/logo-dark.svg'))
+writeFileSync('branding/mark.svg', readFileSync('public/mark.svg'))
+void wordmark
 writeFileSync('branding/icon.svg', readFileSync('assets/icon.svg'))
 // public/site/mark.svg is hand-written (adapts to dark mode)
 
@@ -48,16 +50,13 @@ if (existsSync('public/site/home.webp')) {
   const meta = await sharp(phone).metadata()
   const bg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
     <rect width="1200" height="630" fill="#FFFFFF"/>
-    <rect x="80" y="84" width="72" height="72" rx="17" fill="#111111"/>
-    <path d="M101.2 129.7a17.6 17.6 0 1 1 29.6 0" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
-    <path d="M116 124.5l10.4-12.4" stroke="#E8521B" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="116" cy="124.5" r="3.3" fill="#FFFFFF"/>
     <text x="80" y="268" font-family="Helvetica Neue, Arial, sans-serif" font-size="70" font-weight="700" letter-spacing="-2.5" fill="#111111">Every litre,</text>
     <text x="80" y="348" font-family="Helvetica Neue, Arial, sans-serif" font-size="70" font-weight="700" letter-spacing="-2.5" fill="#111111">every kilometre.</text>
     <text x="80" y="420" font-family="Helvetica Neue, Arial, sans-serif" font-size="28" fill="#84827C">Fuel, mileage and service log for your ride.</text>
     <text x="80" y="540" font-family="Menlo, monospace" font-size="22" fill="#111111">ZenRide · Android · iPhone · Web</text>
   </svg>`)
-  await sharp(bg).composite([{ input: cropped, left: 760, top: 60 }]).png().toFile('public/site/og.png')
+  const logoImg = await sharp('public/logo.svg', { density: 600 }).resize({ height: 44 }).png().toBuffer()
+  await sharp(bg).composite([{ input: logoImg, left: 80, top: 96 }, { input: cropped, left: 760, top: 60 }]).png().toFile('public/site/og.png')
   await sharp('public/site/og.png').toFile('branding/og-image-1200x630.png')
   void meta
 }

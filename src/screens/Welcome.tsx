@@ -1,4 +1,4 @@
-import { Icon, Mark } from '../components/Icon'
+import { Icon, Logo } from '../components/Icon'
 import { googleConfigured } from '../lib/backup'
 import { go } from '../lib/router'
 import { useRestore } from './Settings'
@@ -8,8 +8,8 @@ export function Welcome() {
   return (
     <div className="welcome">
       {fileInput}
-      <div style={{ marginTop: 24 }}>
-        <Mark size={56} />
+      <div style={{ marginTop: 28 }}>
+        <Logo height={30} />
       </div>
       <h1 className="headline">
         Every <b>litre</b>,<br />
@@ -22,7 +22,7 @@ export function Welcome() {
           <span className="bubble" aria-hidden="true">
             <Icon name="drop" size={20} />
           </span>
-          Real mileage from full-tank fills
+          Real mileage, even from partial fills
         </div>
         <div className="pcard sky" role="listitem">
           <span className="bubble" aria-hidden="true">

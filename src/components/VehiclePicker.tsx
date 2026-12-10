@@ -8,8 +8,11 @@ import { haptic } from '../lib/haptics'
 import { AddMenu } from './AddMenu'
 import { NavBar, Sheet } from './ui'
 
-/** Black round button with the active vehicle's icon; opens the switcher sheet. */
-export function VehicleSwitcher() {
+/**
+ * Opens the vehicle switcher sheet. Renders as a black round button by default,
+ * or wraps `children` (e.g. the large title) when given.
+ */
+export function VehicleSwitcher({ children }: { children?: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   const vehicles = useStore((d) => d.vehicles)
   const activeId = useStore((d) => d.settings.activeVehicleId)
@@ -20,16 +23,22 @@ export function VehicleSwitcher() {
   return (
     <>
       <button
-        className="circle-btn solid"
+        className={children ? 'title-switch' : 'circle-btn solid'}
         onClick={() => {
           haptic.tap()
           setOpen(true)
         }}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`${active.name}. Switch vehicle`}
+        aria-label={children ? undefined : `${active.name}. Switch vehicle`}
       >
-        <Icon name={vehicleIcon(active.type)} size={24} />
+        {children ?? <Icon name={vehicleIcon(active.type)} size={24} />}
+        {children && (
+          <span className="title-chev" aria-hidden="true">
+            <Icon name="chevDown" size={22} stroke={2.2} />
+          </span>
+        )}
+        {children && <span className="sr-only">. Switch vehicle</span>}
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} label="Your vehicles">
         <h2 className="sheet-title">Your vehicles</h2>

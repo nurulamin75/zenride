@@ -8,6 +8,8 @@ export interface EconomySegment {
   volume: number
   cost: number
   economy: number // distance per volume unit
+  /** true = measured between two full tanks; false = estimated from the previous fill. */
+  exact: boolean
 }
 
 const byOdo = <T extends { odometer: number; date: string; createdAt: number }>(a: T, b: T) =>
@@ -20,25 +22,46 @@ export const servicesFor = (d: AppData, vehicleId: string) =>
   d.services.filter((s) => s.vehicleId === vehicleId).sort(byOdo)
 
 /**
- * Full-to-full method: mileage is only measured between two fills where the tank
- * was filled to the brim. Partial fills in between are added to the volume.
+ * Mileage that works whatever the rider puts in the tank.
+ *
+ * Fill-to-fill (default): the fuel added at one fill is the fuel burned before
+ * the next, so each pair of fills gives distance ÷ previous fill's volume. The
+ * tank level drifts a little between fills, but that error does not add up:
+ * over several fills, total distance ÷ total fuel is accurate.
+ *
+ * Full-to-full (exact): when a fill is marked "full" and the last full fill is
+ * known, the stretch between them is measured exactly — distance ÷ all fuel
+ * added after the earlier full fill — and replaces the estimates inside it.
  */
 export function economySegments(fuel: FuelLog[]): EconomySegment[] {
   const out: EconomySegment[] = []
-  let lastFull: FuelLog | null = null
-  let vol = 0
-  let cost = 0
-  for (const f of fuel) {
-    vol += f.volume
-    cost += f.total
-    if (!f.full) continue
-    if (lastFull && f.odometer > lastFull.odometer && vol > 0) {
-      const distance = f.odometer - lastFull.odometer
-      out.push({ endId: f.id, date: f.date, distance, volume: vol, cost, economy: distance / vol })
+  let lastFull = -1 // index into `fuel`
+  let segAtLastFull = 0 // out.length when lastFull was set
+  if (fuel[0]?.full) lastFull = 0
+  for (let i = 1; i < fuel.length; i++) {
+    const prev = fuel[i - 1]
+    const cur = fuel[i]
+    if (cur.odometer <= prev.odometer) continue
+    if (cur.full && lastFull >= 0 && cur.odometer > fuel[lastFull].odometer) {
+      let vol = 0
+      let cost = 0
+      for (let k = lastFull + 1; k <= i; k++) {
+        vol += fuel[k].volume
+        cost += fuel[k].total
+      }
+      if (vol > 0) {
+        out.splice(segAtLastFull) // drop the estimates this exact span covers
+        const distance = cur.odometer - fuel[lastFull].odometer
+        out.push({ endId: cur.id, date: cur.date, distance, volume: vol, cost, economy: distance / vol, exact: true })
+      }
+    } else if (prev.volume > 0) {
+      const distance = cur.odometer - prev.odometer
+      out.push({ endId: cur.id, date: cur.date, distance, volume: prev.volume, cost: prev.total, economy: distance / prev.volume, exact: false })
     }
-    lastFull = f
-    vol = 0
-    cost = 0
+    if (cur.full) {
+      lastFull = i
+      segAtLastFull = out.length
+    }
   }
   return out
 }
@@ -53,6 +76,8 @@ export function currentOdometer(d: AppData, v: Vehicle) {
 export interface VehicleStats {
   odometer: number
   avgEconomy: number | null
+  /** True when any estimated (non full-to-full) stretch feeds the numbers. */
+  estimated: boolean
   lastEconomy: number | null
   bestEconomy: number | null
   costPerDistance: number | null
@@ -78,6 +103,7 @@ export function vehicleStats(d: AppData, v: Vehicle): VehicleStats {
   return {
     odometer: currentOdometer(d, v),
     avgEconomy: segVol > 0 ? segDist / segVol : null,
+    estimated: segments.some((x) => !x.exact),
     lastEconomy: segments.at(-1)?.economy ?? null,
     bestEconomy: segments.length ? Math.max(...segments.map((s) => s.economy)) : null,
     costPerDistance: segDist > 0 ? segCost / segDist : null,

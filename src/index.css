@@ -2379,3 +2379,56 @@ body {
 .rf-input:focus-visible {
   outline: none;
 }
+
+/* Brand */
+.brand-logo {
+  display: inline-flex;
+}
+.brand-logo img {
+  display: block;
+}
+.logo-on-dark {
+  display: none !important;
+}
+:root[data-theme='dark'] .logo-on-light {
+  display: none !important;
+}
+:root[data-theme='dark'] .logo-on-dark {
+  display: block !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .logo-on-light {
+    display: none !important;
+  }
+  :root:not([data-theme='light']) .logo-on-dark {
+    display: block !important;
+  }
+}
+.brand-mark {
+  border-radius: 10px;
+  display: block;
+}
+.title-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  border-radius: 14px;
+  margin-left: -4px;
+  padding: 0 4px;
+  min-height: 44px;
+  transition: transform 0.3s var(--spring-bouncy), background 0.2s;
+}
+.title-switch:active {
+  transform: scale(0.97);
+  background: var(--press);
+}
+.title-chev {
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  margin-top: 4px;
+}
