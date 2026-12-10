@@ -55,7 +55,7 @@
 **গ) iOS**
 - Application type: **iOS**
 - Name: `ZenRide iOS`
-- Bundle ID: `com.zenride.app` (Xcode-এ বদলাতে হলে সেটাই দিও)
+- Bundle ID: `com.thenurulamin.zenride` (`com.zenride.app` অন্য কেউ Apple-এ নিয়ে রেখেছে)
 - **Create** → **Client ID** কপি করো → আমাকে পাঠাও
 
 ## ধাপ ৬ — Branding (Vercel deploy হওয়ার পর)

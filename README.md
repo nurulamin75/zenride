@@ -60,7 +60,7 @@ Step-by-step (Bangla): [docs/google-setup.md](docs/google-setup.md)
      ```
      1D:CC:F6:32:90:8E:9A:DA:B0:51:A6:5B:19:8C:27:F4:E2:EC:DE:16
      ```
-   - **iOS** — bundle ID `com.zenride.app`. Its client ID goes in `VITE_GOOGLE_IOS_CLIENT_ID`, and its *reversed* client ID must be added as a URL scheme in `ios/App/App/Info.plist`.
+   - **iOS** — bundle ID `com.thenurulamin.zenride` (Android stays `com.zenride.app`). Its client ID goes in `VITE_GOOGLE_IOS_CLIENT_ID`, and its *reversed* client ID must be added as a URL scheme in `ios/App/App/Info.plist`.
 
 ## Deploy the PWA on Vercel
 
