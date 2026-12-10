@@ -2,7 +2,7 @@
 import { replaceAll, uid, emptyData } from './store'
 import type { FuelLog, ServiceLog } from '../types'
 
-export function seedDemo(theme: 'light' | 'dark' = 'light') {
+export function seedDemo(theme: 'light' | 'dark' | 'system' = 'light') {
   const d = emptyData()
   const vid = uid()
   d.vehicles.push({

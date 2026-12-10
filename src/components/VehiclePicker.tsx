@@ -24,17 +24,21 @@ export function VehicleSwitcher() {
         onClick={() => {
           haptic.tap()
           setOpen(true)
-        }} aria-haspopup="dialog" aria-label={`Vehicle: ${active.name}. Switch vehicle`}>
+        }}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={`${active.name}. Switch vehicle`}
+      >
         <Icon name={vehicleIcon(active.type)} size={24} />
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)}>
-        <div className="sheet-title">Your vehicles</div>
+      <Sheet open={open} onClose={() => setOpen(false)} label="Your vehicles">
+        <h2 className="sheet-title">Your vehicles</h2>
         <div className="choice-list">
           {vehicles.map((v) => (
             <button
               key={v.id}
               className="choice"
-              aria-current={v.id === active.id}
+              aria-current={v.id === active.id ? 'true' : undefined}
               onClick={() => {
                 if (v.id !== active.id) haptic.select()
                 updateSettings({ activeVehicleId: v.id })
@@ -111,11 +115,18 @@ function BackupButton() {
   const sync = useSync()
   const data = useStore((d) => d)
   const pending = hasPendingChanges(data)
-  const cls = sync.error ? 'err' : !sync.connected ? '' : pending ? 'warn' : 'on'
+  // State is shown by the icon shape (not colour alone) and spoken in the label.
+  const state = sync.error
+    ? { cls: 'err', icon: 'cloudX' as const, text: 'backup failed' }
+    : !sync.connected
+      ? { cls: '', icon: 'cloudOff' as const, text: 'backup off' }
+      : pending || sync.busy
+        ? { cls: 'warn', icon: 'cloudUpload' as const, text: 'changes waiting to back up' }
+        : { cls: 'on', icon: 'cloudCheck' as const, text: 'backed up' }
   return (
-    <button className="circle-btn outline" onClick={() => go('/settings')} aria-label="Backup and settings">
-      <Icon name="cloud" size={22} />
-      <span className={`status ${cls}`} />
+    <button className="circle-btn outline" onClick={() => go('/settings')} aria-label={`Backup: ${state.text}. Open settings`}>
+      <Icon name={state.icon} size={22} />
+      <span className={`status ${state.cls}`} aria-hidden="true" />
     </button>
   )
 }

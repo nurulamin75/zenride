@@ -37,6 +37,33 @@ function keep(value: string, ttlSec = 3500) {
   return value
 }
 
+/** Google returned a token, but the person left the Drive checkbox unticked. */
+export class ScopeMissingError extends Error {
+  constructor() {
+    super("Drive access wasn't allowed. Tap Connect again and tick the Google Drive box on Google's screen.")
+  }
+}
+
+// After a refusal, force Google to show the full consent screen (with the Drive box) next time.
+const CONSENT_KEY = 'zenride:needConsent'
+const needConsent = () => localStorage.getItem(CONSENT_KEY) === '1'
+export function markConsentNeeded() {
+  localStorage.setItem(CONSENT_KEY, '1')
+  clearToken()
+}
+
+/** Ask Google which scopes this token really carries. */
+async function tokenHasDrive(token: string): Promise<boolean> {
+  try {
+    const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(token)}`)
+    if (!r.ok) return true // can't tell; let the Drive call decide
+    const j = (await r.json()) as { scope?: string }
+    return (j.scope ?? '').split(' ').includes(DRIVE_SCOPE)
+  } catch {
+    return true
+  }
+}
+
 export function cachedToken() {
   return token && token.expiresAt > Date.now() + 60_000 ? token.value : null
 }
@@ -56,7 +83,7 @@ declare global {
           initTokenClient(cfg: {
             client_id: string
             scope: string
-            callback: (r: { access_token?: string; expires_in?: number; error?: string }) => void
+            callback: (r: { access_token?: string; expires_in?: number; error?: string; scope?: string }) => void
             error_callback?: (e: { type: string; message?: string }) => void
           }): { requestAccessToken(o?: { prompt?: string; login_hint?: string }): void }
           revoke(token: string, done: () => void): void
@@ -96,12 +123,22 @@ async function webToken(interactive: boolean, hint?: string): Promise<string> {
       client_id: WEB_CLIENT_ID,
       scope: DRIVE_SCOPE,
       callback: (r) => {
-        if (r.access_token) resolve(keep(r.access_token, r.expires_in))
-        else reject(new Error(r.error || 'Google sign-in was cancelled.'))
+        if (!r.access_token) {
+          reject(new Error(r.error === 'access_denied' ? 'Google sign-in was cancelled.' : r.error || 'Google sign-in was cancelled.'))
+          return
+        }
+        // Granular consent: the Drive box can be left unticked while sign-in still "succeeds".
+        if (r.scope && !r.scope.split(' ').includes(DRIVE_SCOPE)) {
+          markConsentNeeded()
+          reject(new ScopeMissingError())
+          return
+        }
+        localStorage.removeItem(CONSENT_KEY)
+        resolve(keep(r.access_token, r.expires_in))
       },
       error_callback: (e) => reject(new Error(e.type === 'popup_closed' ? 'Sign-in window was closed.' : e.message || e.type)),
     })
-    client.requestAccessToken({ prompt: interactive ? '' : 'none', login_hint: hint })
+    client.requestAccessToken({ prompt: interactive ? (needConsent() ? 'consent' : '') : 'none', login_hint: hint })
   })
 }
 
@@ -124,11 +161,20 @@ async function nativeToken(interactive: boolean): Promise<{ token: string; email
     if (!isLoggedIn) throw new Error('Not signed in')
     const code = await SL.getAuthorizationCode({ provider: 'google' })
     if (!code.accessToken) throw new Error('No access token')
+    if (!(await tokenHasDrive(code.accessToken))) throw new ScopeMissingError()
     return { token: keep(code.accessToken) }
   }
-  const res = await SL.login({ provider: 'google', options: { scopes: [DRIVE_SCOPE] } })
+  const res = await SL.login({
+    provider: 'google',
+    options: { scopes: [DRIVE_SCOPE], ...(needConsent() ? { forcePrompt: true } : {}) },
+  })
   const r = res.result as { accessToken: { token: string } | null; profile?: { email: string | null } }
   if (!r.accessToken?.token) throw new Error('Google did not return an access token.')
+  if (!(await tokenHasDrive(r.accessToken.token))) {
+    markConsentNeeded()
+    throw new ScopeMissingError()
+  }
+  localStorage.removeItem(CONSENT_KEY)
   return { token: keep(r.accessToken.token), email: r.profile?.email ?? undefined }
 }
 

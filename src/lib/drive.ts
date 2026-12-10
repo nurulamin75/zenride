@@ -1,4 +1,5 @@
 // Minimal Google Drive v3 client over fetch. No SDK needed.
+import { markConsentNeeded } from './google-auth'
 
 const API = 'https://www.googleapis.com/drive/v3'
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3'
@@ -11,7 +12,14 @@ async function call(token: string, url: string, init: RequestInit = {}) {
   const r = await fetch(url, { ...init, headers: { Authorization: `Bearer ${token}`, ...(init.headers || {}) } })
   if (r.status === 401 || r.status === 403) {
     const body = await r.text().catch(() => '')
-    throw new DriveAuthError(body.includes('insufficient') ? 'Drive permission was not granted.' : 'Google session expired.')
+    if (/accessNotConfigured|SERVICE_DISABLED|has not been used|is disabled/i.test(body)) {
+      throw new Error('Google Drive API is turned off for this app. Enable it in Google Cloud Console.')
+    }
+    if (/insufficient|ACCESS_TOKEN_SCOPE_INSUFFICIENT/i.test(body)) {
+      markConsentNeeded()
+      throw new DriveAuthError("Drive access wasn't allowed. Tap Connect again and tick the Google Drive box on Google's screen.")
+    }
+    throw new DriveAuthError('Google session expired. Sign in again.')
   }
   if (!r.ok) throw new Error(`Drive error ${r.status}`)
   return r

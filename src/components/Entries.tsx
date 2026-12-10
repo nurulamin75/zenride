@@ -12,12 +12,18 @@ export function EntryRow({ item, s, economy }: { item: Entry; s: Settings; econo
   if (item.t === 'fuel') {
     const f = item.e
     return (
-      <button className="entry" onClick={() => go(`/fuel/${f.id}`)}>
-        <span className="entry-icon">
+      <button
+        className="entry"
+        onClick={() => go(`/fuel/${f.id}`)}
+      >
+        <span className="entry-icon" aria-hidden="true">
           <Icon name="fuel" size={20} />
         </span>
         <span className="entry-main">
-          <span className="t num">{money(f.total, s)}</span>
+          <span className="t num">
+            <span className="sr-only">Fuel, </span>
+            {money(f.total, s)}
+          </span>
           <span className="s num">
             {num(f.volume, 2)} {s.volumeUnit === 'L' ? 'Litre' : 'gal'}
             {!f.full && ' · partial'}
@@ -34,8 +40,11 @@ export function EntryRow({ item, s, economy }: { item: Entry; s: Settings; econo
   }
   const v = item.e
   return (
-    <button className="entry" onClick={() => go(`/service/${v.id}`)}>
-      <span className="entry-icon">
+    <button
+      className="entry"
+      onClick={() => go(`/service/${v.id}`)}
+    >
+      <span className="entry-icon" aria-hidden="true">
         <Icon name={serviceIcon(v.kind)} size={20} />
       </span>
       <span className="entry-main">

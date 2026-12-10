@@ -12,10 +12,11 @@
     <link rel="stylesheet" href="/src/site/site.css" />
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
     <header class="nav">
       <div class="wrap">
-        <a class="brand" href="/"><img src="/site/mark.svg" alt="" />ZenRide</a>
-        <nav class="nav-links">
+        <a class="brand" href="/"><img src="/site/mark.svg" alt="" aria-hidden="true" />ZenRide</a>
+        <nav class="nav-links" aria-label="Main">
           <a class="hide-sm" href="/privacy">Privacy</a>
           <a class="hide-sm" href="/terms">Terms</a>
           <a class="btn btn-sm btn-dark" href="/app/">Open app</a>
@@ -23,7 +24,7 @@
       </div>
     </header>
 
-    <main class="legal">
+    <main class="legal" id="main">
       <span class="eyebrow">Legal</span>
       <h1>Privacy <b>Policy</b></h1>
       <p class="updated">Last updated: 11 December 2026</p>
@@ -97,7 +98,7 @@
     <footer>
       <div class="wrap">
         <span>© 2026 ZenRide</span>
-        <nav>
+        <nav aria-label="Footer">
           <a href="/">Home</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>

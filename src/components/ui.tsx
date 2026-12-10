@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { haptic } from '../lib/haptics'
 import { back } from '../lib/router'
@@ -21,7 +21,16 @@ export function NavBar({ title, left, right, inline }: { title?: string; left?: 
     <header className={`navbar${scrolled ? ' scrolled' : ''}${inline ? ' inline' : ''}`}>
       {left}
       <span className="spacer" />
-      {title && <span className="nav-title">{title}</span>}
+      {title &&
+        (inline ? (
+          // Pushed screens have no large title, so the bar title is the page heading.
+          <h1 className="nav-title">{title}</h1>
+        ) : (
+          // Tab screens already have a large <h1>; this copy is visual only.
+          <span className="nav-title" aria-hidden="true">
+            {title}
+          </span>
+        ))}
       <div className="nav-end">{right}</div>
     </header>
   )
@@ -44,7 +53,11 @@ export function TopBar({ title, onBack, right }: { title?: string; onBack?: () =
 
 /** Round icon bubble used at the start of rows. Accepts an icon name or any node (e.g. a currency sign). */
 export function Bubble({ icon, className = 'rf-icon' }: { icon: IconName | ReactNode; className?: string }) {
-  return <span className={className}>{typeof icon === 'string' ? <Icon name={icon as IconName} size={20} /> : icon}</span>
+  return (
+    <span className={className} aria-hidden="true">
+      {typeof icon === 'string' ? <Icon name={icon as IconName} size={20} /> : icon}
+    </span>
+  )
 }
 
 interface RowFieldProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'prefix'> {
@@ -61,22 +74,37 @@ interface RowFieldProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>
 
 /** Pill-shaped form row: [icon] Label ............ value suffix */
 export function RowField({ icon, label, hint, error, warn, value, onChange, numeric, suffix, ...rest }: RowFieldProps) {
+  const id = useId()
+  const note = error ?? warn ?? hint
+  const unit = typeof suffix === 'string' ? suffix : undefined
   return (
-    <label className={`rowfield${error ? ' invalid' : ''}`}>
+    <label className={`rowfield${error ? ' invalid' : ''}`} htmlFor={`${id}-in`}>
       <Bubble icon={icon} />
       <span className="rf-label">
-        {label}
-        {error ? <span className="err">{error}</span> : warn ? <span className="warn">{warn}</span> : hint ? <span className="hint">{hint}</span> : null}
+        <span id={`${id}-l`}>{label}</span>
+        {note && (
+          <span id={`${id}-d`} className={error ? 'err' : warn ? 'warn' : 'hint'} role={error ? 'alert' : undefined}>
+            {note}
+          </span>
+        )}
       </span>
       <input
+        id={`${id}-in`}
         className="rf-input"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         inputMode={numeric ? 'decimal' : undefined}
         autoComplete="off"
+        aria-labelledby={`${id}-l`}
+        aria-describedby={[note ? `${id}-d` : '', unit ? `${id}-u` : ''].filter(Boolean).join(' ') || undefined}
+        aria-invalid={error ? true : undefined}
         {...rest}
       />
-      {suffix != null && <span className="rf-suffix">{suffix}</span>}
+      {suffix != null && (
+        <span className="rf-suffix" id={`${id}-u`}>
+          {suffix}
+        </span>
+      )}
     </label>
   )
 }
@@ -94,11 +122,14 @@ export function RowSelect<T extends string>({
   onChange: (v: T) => void
   options: { value: T; label: string }[]
 }) {
+  const id = useId()
   return (
     <label className="rowfield" style={{ cursor: 'pointer' }}>
       <Bubble icon={icon} />
-      <span className="rf-label">{label}</span>
-      <select className="rf-input" value={value} onChange={(e) => onChange(e.target.value as T)}>
+      <span className="rf-label" id={id}>
+        {label}
+      </span>
+      <select className="rf-input" value={value} onChange={(e) => onChange(e.target.value as T)} aria-labelledby={id}>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
@@ -192,24 +223,72 @@ export function Tabs<T extends string>({
   )
 }
 
-export function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
+const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
+
+/**
+ * Bottom sheet / dialog. Moves focus inside when it opens, keeps Tab inside,
+ * closes on Escape and gives focus back to whatever opened it.
+ */
+export function Sheet({
+  open,
+  onClose,
+  label,
+  alert,
+  children,
+}: {
+  open: boolean
+  onClose: () => void
+  label: string
+  alert?: boolean
+  children: ReactNode
+}) {
+  const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const opener = document.activeElement as HTMLElement | null
+    const node = ref.current
+    const first = node?.querySelector<HTMLElement>(FOCUSABLE)
+    ;(first ?? node)?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onClose()
+        return
+      }
+      if (e.key !== 'Tab' || !node) return
+      const items = [...node.querySelectorAll<HTMLElement>(FOCUSABLE)]
+      if (!items.length) return
+      const a = items[0]
+      const z = items[items.length - 1]
+      if (e.shiftKey && document.activeElement === a) {
+        e.preventDefault()
+        z.focus()
+      } else if (!e.shiftKey && document.activeElement === z) {
+        e.preventDefault()
+        a.focus()
+      }
+    }
     document.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    // Hide the page behind the sheet from screen readers.
+    const root = document.getElementById('root')
+    root?.setAttribute('aria-hidden', 'true')
+    root?.setAttribute('inert', '')
     return () => {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = prev
+      root?.removeAttribute('aria-hidden')
+      root?.removeAttribute('inert')
+      opener?.focus?.()
     }
   }, [open, onClose])
   if (!open) return null
   return createPortal(
     <>
-      <div className="scrim" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-modal="true">
-        <div className="grabber" />
+      <div className="scrim" onClick={onClose} aria-hidden="true" />
+      <div className="sheet" role={alert ? 'alertdialog' : 'dialog'} aria-modal="true" aria-label={label} ref={ref} tabIndex={-1}>
+        <div className="grabber" aria-hidden="true" />
         {children}
       </div>
     </>,
@@ -236,10 +315,10 @@ export function ConfirmHost() {
     setReq(null)
   }
   return (
-    <Sheet open={!!req} onClose={() => close(false)}>
+    <Sheet open={!!req} onClose={() => close(false)} label={req?.title ?? 'Confirm'} alert>
       {req && (
         <>
-          <div className="sheet-title">{req.title}</div>
+          <h2 className="sheet-title">{req.title}</h2>
           {req.text && <p className="sheet-text">{req.text}</p>}
           <div className="sheet-actions">
             <button
@@ -285,13 +364,13 @@ export function ToastHost() {
     }
   }, [])
   return msg ? (
-    <div className="toast" key={msg.key} role="status">
+    <div className="toast" key={msg.key} role={msg.ok ? 'status' : 'alert'} aria-live={msg.ok ? 'polite' : 'assertive'}>
       {msg.ok ? (
-        <span className="ok">
+        <span className="ok" aria-hidden="true">
           <Icon name="check" size={15} stroke={2.6} />
         </span>
       ) : (
-        <span className="ok" style={{ background: 'var(--ios-red)' }}>
+        <span className="ok" style={{ background: 'var(--ios-red)' }} aria-hidden="true">
           <Icon name="close" size={13} stroke={2.6} />
         </span>
       )}

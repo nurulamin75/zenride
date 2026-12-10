@@ -93,6 +93,7 @@ export default function App() {
         <nav className="tabbar" aria-label="Main">
           <div className="tabbar-inner">
             <span
+              aria-hidden="true"
               className="tab-lens"
               style={{ width: 'calc((100% - 10px) / 4)', transform: `translateX(${Math.max(0, TABS.findIndex((t) => t.path === path)) * 100}%)` }}
             />
@@ -100,7 +101,6 @@ export default function App() {
               <button
                 key={t.path}
                 className="tab"
-                aria-label={t.label}
                 aria-current={path === t.path ? 'page' : undefined}
                 onClick={() => {
                   if (path === t.path) return

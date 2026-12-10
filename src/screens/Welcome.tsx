@@ -17,21 +17,21 @@ export function Welcome() {
       </h1>
       <p className="lede">A quiet logbook for your bike, scooter or car.</p>
 
-      <div className="welcome-cards">
-        <div className="pcard lilac">
-          <span className="bubble">
+      <div className="welcome-cards" role="list">
+        <div className="pcard lilac" role="listitem">
+          <span className="bubble" aria-hidden="true">
             <Icon name="drop" size={20} />
           </span>
           Real mileage from full-tank fills
         </div>
-        <div className="pcard sky">
-          <span className="bubble">
+        <div className="pcard sky" role="listitem">
+          <span className="bubble" aria-hidden="true">
             <Icon name="wrench" size={20} />
           </span>
           Oil reminders by km or date
         </div>
-        <div className="pcard rose">
-          <span className="bubble">
+        <div className="pcard rose" role="listitem">
+          <span className="bubble" aria-hidden="true">
             <Icon name="cloud" size={20} />
           </span>
           Backed up to your own Drive

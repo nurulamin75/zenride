@@ -61,12 +61,15 @@ export function History() {
           const m = fmtMonth(g.key)
           return (
             <section key={g.key}>
-              <div className="month-label">
+              <h2 className="month-label">
                 <span>
                   {m.short} {m.year}
                 </span>
-                <span className="num">{money(g.total, s)}</span>
-              </div>
+                <span className="num">
+                  <span className="sr-only">total </span>
+                  {money(g.total, s)}
+                </span>
+              </h2>
               <div className="entries">
                 {g.items.map((item) => (
                   <EntryRow key={item.e.id} item={item} s={s} economy={item.t === 'fuel' ? g.econ.get(item.e.id) : undefined} />

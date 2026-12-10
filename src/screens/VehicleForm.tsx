@@ -174,7 +174,7 @@ export function Garage() {
         {data.vehicles.map((v) => {
           const fills = data.fuel.filter((f) => f.vehicleId === v.id).length
           return (
-            <button key={v.id} className="choice" aria-current={v.id === s.activeVehicleId} onClick={() => go(`/vehicle/${v.id}`)}>
+            <button key={v.id} className="choice" aria-current={v.id === s.activeVehicleId ? 'true' : undefined} onClick={() => go(`/vehicle/${v.id}`)}>
               <span className="rf-icon">
                 <Icon name={vehicleIcon(v.type)} size={22} />
               </span>

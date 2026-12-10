@@ -39,7 +39,7 @@ export function Insights() {
 
       <section className="pcard plain">
         <div className="chart-head">
-          <span className="title">Spending</span>
+          <h2 className="title">Spending</h2>
           <div className="pills" role="group" aria-label="Range" style={{ minWidth: 168 }}>
             {([3, 6, 12] as Range[]).map((r) => (
               <button
@@ -66,23 +66,23 @@ export function Insights() {
         <div className="small muted" style={{ margin: '4px 0 16px' }}>
           {fmtMonth(pick.key).short}: fuel {money(pick.fuel, s, 0)} · service {money(pick.service, s, 0)}
         </div>
-        <SpendBars data={months} format={compact} selected={selected} onSelect={setSel} />
+        <SpendBars data={months} format={compact} money={(n) => money(n, s, 0)} selected={selected} onSelect={setSel} />
         <div className="legend">
           <span>
-            <i style={{ background: 'var(--sky-bar)' }} /> Fuel
+            <i style={{ background: 'var(--sky-bar)' }} aria-hidden="true" /> Fuel
           </span>
           <span>
-            <i style={{ background: 'var(--rose-bar)' }} /> Service
+            <i className="striped" style={{ background: 'var(--rose-bar)' }} aria-hidden="true" /> Service
           </span>
         </div>
       </section>
 
       <section className="pcard lilac" style={{ marginTop: 10 }}>
         <div className="pcard-head">
-          <span className="bubble">
+          <span className="bubble" aria-hidden="true">
             <Icon name="drop" size={22} />
           </span>
-          <span className="title">Mileage</span>
+          <h2 className="title">Mileage</h2>
           {stats.avgEconomy != null && <span className="tag num">{num(stats.avgEconomy, 1)} avg</span>}
         </div>
         <div className="chips2" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
@@ -96,13 +96,13 @@ export function Insights() {
           </div>
         </div>
         <div style={{ marginTop: 14 }}>
-          <EconomyLine data={stats.segments.slice(-12)} avg={stats.avgEconomy} />
+          <EconomyLine data={stats.segments.slice(-12)} avg={stats.avgEconomy} unit={unit} />
         </div>
       </section>
 
       <section className="section">
         <div className="section-head">
-          <span className="section-title">All time</span>
+          <h2 className="section-title">All time</h2>
         </div>
         <div className="list-rows">
           <Line label="Fuel spend" value={money(stats.fuelSpend, s)} />

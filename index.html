@@ -19,10 +19,11 @@
     <link rel="stylesheet" href="/src/site/site.css" />
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
     <header class="nav" id="nav">
       <div class="wrap">
-        <a class="brand" href="/"><img src="/site/mark.svg" alt="" />ZenRide</a>
-        <nav class="nav-links">
+        <a class="brand" href="/"><img src="/site/mark.svg" alt="" aria-hidden="true" />ZenRide</a>
+        <nav class="nav-links" aria-label="Main">
           <a class="hide-sm" href="#features">Features</a>
           <a class="hide-sm" href="#install">Install</a>
           <a class="hide-sm" href="#privacy">Privacy</a>
@@ -31,7 +32,7 @@
       </div>
     </header>
 
-    <main>
+    <main id="main">
       <section class="hero">
         <div class="wrap">
           <div>
@@ -107,7 +108,7 @@
 
       <section class="block">
         <div class="wrap">
-          <div class="gallery">
+          <div class="gallery" role="region" aria-label="App screenshots" tabindex="0">
             <figure>
               <div class="shot"><img src="/site/home.webp" width="390" height="844" alt="Home screen" loading="lazy" /></div>
               <figcaption>Home — odometer, mileage, reminders</figcaption>
@@ -225,7 +226,7 @@
     <footer>
       <div class="wrap">
         <span>© 2026 ZenRide</span>
-        <nav>
+        <nav aria-label="Footer">
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
           <a href="mailto:%CONTACT_EMAIL%">Contact</a>

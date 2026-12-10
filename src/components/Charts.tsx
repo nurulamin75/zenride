@@ -12,11 +12,13 @@ const W = 340
 export function SpendBars({
   data,
   format,
+  money,
   selected,
   onSelect,
 }: {
   data: MonthBucket[]
   format: (n: number) => string
+  money: (n: number) => string
   selected: number
   onSelect: (i: number) => void
 }) {
@@ -33,11 +35,17 @@ export function SpendBars({
   const scale = (v: number) => (v / max) * ih
 
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Monthly spending">
+    <>
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
       <defs>
         <pattern id={`h${pid}`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="7" height="7" fill="var(--soft)" />
           <line x1="0" y1="0" x2="0" y2="7" stroke="var(--soft-2)" strokeWidth="3" />
+        </pattern>
+        {/* Service bars carry stripes so they differ from fuel by more than colour. */}
+        <pattern id={`s${pid}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="6" height="6" fill="var(--rose-bar)" />
+          <line x1="0" y1="0" x2="0" y2="6" stroke="var(--bg)" strokeOpacity="0.45" strokeWidth="2" />
         </pattern>
       </defs>
       {data.map((d, i) => {
@@ -53,7 +61,7 @@ export function SpendBars({
         return (
           <g key={d.key} onClick={() => onSelect(i)} style={{ cursor: 'pointer' }}>
             {rest > 6 && <rect x={x} y={top} width={bw} height={rest} rx={r} fill={`url(#h${pid})`} />}
-            {hs > 0 && <rect x={x} y={yServ} width={bw} height={Math.max(hs, 4)} rx={Math.min(r, hs / 2)} fill="var(--rose-bar)" />}
+            {hs > 0 && <rect x={x} y={yServ} width={bw} height={Math.max(hs, 4)} rx={Math.min(r, hs / 2)} fill={`url(#s${pid})`} />}
             {hf > 0 && <rect x={x} y={yFuel} width={bw} height={Math.max(hf, 4)} rx={Math.min(r, hf / 2)} fill="var(--sky-bar)" />}
             {sel && total > 0 && (
               <g>
@@ -71,11 +79,35 @@ export function SpendBars({
         )
       })}
     </svg>
+    <table className="sr-only">
+      <caption>Spending per month</caption>
+      <thead>
+        <tr>
+          <th scope="col">Month</th>
+          <th scope="col">Fuel</th>
+          <th scope="col">Service</th>
+          <th scope="col">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {data.map((d) => (
+          <tr key={d.key}>
+            <th scope="row">
+              {fmtMonth(d.key).short} {fmtMonth(d.key).year}
+            </th>
+            <td>{money(d.fuel)}</td>
+            <td>{money(d.service)}</td>
+            <td>{money(d.fuel + d.service)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    </>
   )
 }
 
 /** Mileage per full-to-full segment, with the average as a dashed rule. */
-export function EconomyLine({ data, avg }: { data: EconomySegment[]; avg: number | null }) {
+export function EconomyLine({ data, avg, unit }: { data: EconomySegment[]; avg: number | null; unit: string }) {
   const H = 150
   const pad = { t: 30, r: 10, b: 22, l: 10 }
   if (data.length < 2) {
@@ -101,7 +133,12 @@ export function EconomyLine({ data, avg }: { data: EconomySegment[]; avg: number
   const ly = y(data[lastI].economy)
 
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Mileage trend">
+    <svg
+      className="chart"
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label={`Mileage trend over the last ${data.length} full-tank fills, from ${fmtDate(data[0].date)} to ${fmtDate(data[lastI].date)}. Lowest ${num(Math.min(...vals), 1)}, highest ${num(Math.max(...vals), 1)}, latest ${num(data[lastI].economy, 1)} ${unit}${avg != null ? `, average ${num(avg, 1)}` : ''}.`}
+    >
       {avg != null && <line x1={pad.l} x2={W - pad.r} y1={y(avg)} y2={y(avg)} stroke="var(--faint)" strokeDasharray="4 5" />}
       <path d={d} fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
       {data.map((p, i) => (

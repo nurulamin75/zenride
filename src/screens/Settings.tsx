@@ -145,7 +145,7 @@ export function Settings() {
 
       <section className="pcard sky">
         <div className="pcard-head">
-          <span className="bubble">
+          <span className="bubble" aria-hidden="true">
             <Icon name="cloud" size={22} />
           </span>
           <span style={{ flex: 1, minWidth: 0 }}>
@@ -160,9 +160,15 @@ export function Settings() {
             <span className={`tag${sync.error ? ' due' : ''}`}>{sync.busy ? 'Syncing' : sync.error ? 'Error' : pending ? 'Pending' : 'Synced'}</span>
           )}
         </div>
-        {sync.connected && (
+        {sync.connected && !sync.error && (
           <p className="small muted" style={{ marginTop: 14 }}>
             {status}
+          </p>
+        )}
+        {sync.error && (
+          <p className="drive-error" role="alert">
+            <Icon name="alert" size={18} />
+            <span>{sync.error}</span>
           </p>
         )}
         <div className="row-actions">
@@ -186,7 +192,7 @@ export function Settings() {
       {sync.connected && (
         <Group foot="Saved as ZenRide/zenride-backup.json in your Drive. ZenRide can only see files it created.">
           <div className="ios-row" onClick={() => updateSettings({ autoBackup: !s.autoBackup })} role="presentation">
-            <Ico icon="upload" bg="#34C759" />
+            <Ico icon="upload" bg="#248A3D" />
             <span className="grow">
               <div className="t">Back up automatically</div>
             </span>
@@ -201,7 +207,7 @@ export function Settings() {
               }
             }}
           >
-            <Ico icon="logout" bg="#FF3B30" />
+            <Ico icon="logout" bg="#D70015" />
             <span className="grow">
               <div className="t">Disconnect Google Drive</div>
             </span>
@@ -210,15 +216,15 @@ export function Settings() {
       )}
 
       <Group label="On this device" foot="A backup file is a plain .json copy of everything. Importing replaces what's on this device.">
-        <Row icon="upload" bg="#007AFF" title="Export backup file" onClick={() => exportToDevice().catch((e) => toast((e as Error).message, false))} />
+        <Row icon="upload" bg="#0062CC" title="Export backup file" onClick={() => exportToDevice().catch((e) => toast((e as Error).message, false))} />
         <Row icon="download" bg="#5856D6" title="Import backup file" onClick={fromFile} />
       </Group>
 
       <Group label="Units & display" foot="Changing units relabels your numbers; it does not convert past entries.">
-        <PickRow icon={<b>{s.currency.trim()}</b>} bg="#34C759" label="Currency" value={s.currency} options={CURRENCIES} onChange={(v) => updateSettings({ currency: v })} />
+        <PickRow icon={<b>{s.currency.trim()}</b>} bg="#248A3D" label="Currency" value={s.currency} options={CURRENCIES} onChange={(v) => updateSettings({ currency: v })} />
         <PickRow<DistanceUnit>
           icon="ruler"
-          bg="#FF9500"
+          bg="#C93400"
           label="Distance"
           value={s.distanceUnit}
           options={[
@@ -229,7 +235,7 @@ export function Settings() {
         />
         <PickRow<VolumeUnit>
           icon="drop"
-          bg="#0A84FF"
+          bg="#0062CC"
           label="Fuel volume"
           value={s.volumeUnit}
           options={[
@@ -240,7 +246,7 @@ export function Settings() {
         />
         <PickRow<Theme>
           icon="palette"
-          bg="#AF52DE"
+          bg="#8944AB"
           label="Appearance"
           value={s.theme}
           options={[
@@ -257,8 +263,8 @@ export function Settings() {
       </Group>
 
       <Group label="About">
-        <Row icon="info" bg="#8E8E93" title="Website" value="zen.thenurulamin.com" onClick={() => window.open('https://zen.thenurulamin.com', '_blank')} />
-        <Row icon="note" bg="#8E8E93" title="Privacy policy" onClick={() => window.open('https://zen.thenurulamin.com/privacy', '_blank')} />
+        <Row icon="info" bg="#6C6C70" title="Website" value="zen.thenurulamin.com" onClick={() => window.open('https://zen.thenurulamin.com', '_blank')} />
+        <Row icon="note" bg="#6C6C70" title="Privacy policy" onClick={() => window.open('https://zen.thenurulamin.com/privacy', '_blank')} />
       </Group>
 
       <p className="small muted" style={{ marginTop: 28, textAlign: 'center' }}>
@@ -273,7 +279,7 @@ export function Settings() {
 function Group({ label, foot, children }: { label?: string; foot?: string; children: ReactNode }) {
   return (
     <section className="group">
-      {label && <div className="group-label">{label}</div>}
+      {label && <h2 className="group-label">{label}</h2>}
       <div className="ios-group">{children}</div>
       {foot && <p className="group-foot">{foot}</p>}
     </section>
@@ -283,7 +289,7 @@ function Group({ label, foot, children }: { label?: string; foot?: string; child
 /** iOS Settings-style coloured icon square. */
 function Ico({ icon, bg }: { icon: IconName | ReactNode; bg: string }) {
   return (
-    <span className="ico" style={{ background: bg }}>
+    <span className="ico" style={{ background: bg }} aria-hidden="true">
       {typeof icon === 'string' ? <Icon name={icon as IconName} size={18} stroke={1.9} /> : icon}
     </span>
   )

@@ -11,7 +11,7 @@ import { loadStore } from './lib/store'
 loadStore().then(async () => {
   if (import.meta.env.DEV && location.search.includes('demo')) {
     const { seedDemo } = await import('./lib/demo')
-    seedDemo(location.search.includes('dark') ? 'dark' : 'light')
+    seedDemo(location.search.includes('system') ? 'system' : location.search.includes('dark') ? 'dark' : 'light')
   }
   startAutoBackup()
   warmUp()

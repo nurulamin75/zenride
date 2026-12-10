@@ -52,10 +52,10 @@ export function Home() {
 
       <section className="pcard lilac">
         <div className="pcard-head">
-          <span className="bubble">
+          <span className="bubble" aria-hidden="true">
             <Icon name="odo" size={22} />
           </span>
-          <span className="title">Odometer</span>
+          <h2 className="title">Odometer</h2>
           {stats.avgEconomy != null && (
             <span className="tag num">
               {num(stats.avgEconomy, 1)} {unit} avg
@@ -97,7 +97,7 @@ export function Home() {
 
       <section className="section">
         <div className="section-head">
-          <span className="section-title">Maintenance</span>
+          <h2 className="section-title">Maintenance</h2>
         </div>
         <ReminderCard r={oil} s={s} tone="sky" />
         {others.map((r, i) => (
@@ -107,9 +107,9 @@ export function Home() {
 
       <section className="section">
         <div className="section-head">
-          <span className="section-title">Recent</span>
+          <h2 className="section-title">Recent</h2>
           {recent.length > 0 && (
-            <button className="link" onClick={() => go('/log')}>
+            <button className="link" onClick={() => go('/log')} aria-label="See all entries">
               See all
             </button>
           )}
@@ -140,7 +140,7 @@ function ReminderCard({ r, s, tone }: { r: Reminder; s: Settings; tone: (typeof 
     return (
       <button className="pcard plain" onClick={open}>
         <div className="pcard-head">
-          <span className="bubble">
+          <span className="bubble" aria-hidden="true">
             <Icon name={serviceIcon(r.kind)} size={22} />
           </span>
           <span className="title">{serviceLabel(r.kind)}</span>
@@ -162,9 +162,12 @@ function ReminderCard({ r, s, tone }: { r: Reminder; s: Settings; tone: (typeof 
   if (r.remainingDays != null) when = r.remainingDays >= 0 ? `due ${relDays(r.remainingDays)}` : `${-r.remainingDays} days late`
 
   return (
-    <button className={`pcard ${tone}`} onClick={open}>
+    <button
+      className={`pcard ${tone}`}
+      onClick={open}
+    >
       <div className="pcard-head">
-        <span className="bubble">
+        <span className="bubble" aria-hidden="true">
           <Icon name={serviceIcon(r.kind)} size={22} />
         </span>
         <span className="title">{serviceLabel(r.kind)}</span>
@@ -185,7 +188,11 @@ function ReminderCard({ r, s, tone }: { r: Reminder; s: Settings; tone: (typeof 
           </>
         )}
       </div>
-      <div className={`blocks${r.state === 'due' ? ' due' : ''}`} style={{ ['--n' as string]: BLOCKS }}>
+      <div
+        className={`blocks${r.state === 'due' ? ' due' : ''}`}
+        style={{ ['--n' as string]: BLOCKS }}
+        aria-hidden="true"
+      >
         {Array.from({ length: BLOCKS }, (_, i) => (
           <i key={i} className={i < filled ? 'on' : ''} />
         ))}
