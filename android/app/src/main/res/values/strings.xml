@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ZenRide</string>
+    <string name="title_activity_main">ZenRide</string>
+    <string name="package_name">com.zenride.app</string>
+    <string name="custom_url_scheme">com.zenride.app</string>
+</resources>

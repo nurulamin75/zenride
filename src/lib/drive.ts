@@ -1,0 +1,83 @@
+// Minimal Google Drive v3 client over fetch. No SDK needed.
+
+const API = 'https://www.googleapis.com/drive/v3'
+const UPLOAD = 'https://www.googleapis.com/upload/drive/v3'
+export const FOLDER_NAME = 'ZenRide'
+export const FILE_NAME = 'zenride-backup.json'
+
+export class DriveAuthError extends Error {}
+
+async function call(token: string, url: string, init: RequestInit = {}) {
+  const r = await fetch(url, { ...init, headers: { Authorization: `Bearer ${token}`, ...(init.headers || {}) } })
+  if (r.status === 401 || r.status === 403) {
+    const body = await r.text().catch(() => '')
+    throw new DriveAuthError(body.includes('insufficient') ? 'Drive permission was not granted.' : 'Google session expired.')
+  }
+  if (!r.ok) throw new Error(`Drive error ${r.status}`)
+  return r
+}
+
+async function findOne(token: string, q: string) {
+  const r = await call(token, `${API}/files?${new URLSearchParams({ q, fields: 'files(id,name,modifiedTime,size)', spaces: 'drive', pageSize: '1' })}`)
+  const j = (await r.json()) as { files: { id: string; name: string; modifiedTime: string; size?: string }[] }
+  return j.files[0] ?? null
+}
+
+async function ensureFolder(token: string) {
+  const existing = await findOne(
+    token,
+    `name='${FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`,
+  )
+  if (existing) return existing.id
+  const r = await call(token, `${API}/files?fields=id`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' }),
+  })
+  return ((await r.json()) as { id: string }).id
+}
+
+export interface RemoteInfo {
+  id: string
+  modifiedTime: string
+}
+
+export async function findBackup(token: string): Promise<RemoteInfo | null> {
+  const f = await findOne(token, `name='${FILE_NAME}' and trashed=false`)
+  return f ? { id: f.id, modifiedTime: f.modifiedTime } : null
+}
+
+export async function upload(token: string, json: string, knownId?: string): Promise<RemoteInfo> {
+  let id = knownId
+  if (!id) id = (await findBackup(token))?.id
+  if (id) {
+    try {
+      const r = await call(token, `${UPLOAD}/files/${id}?uploadType=media&fields=id,modifiedTime`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: json,
+      })
+      return (await r.json()) as RemoteInfo
+    } catch (e) {
+      if (e instanceof DriveAuthError) throw e
+      // File was probably deleted by the user. Fall through and create a fresh one.
+    }
+  }
+  const folder = await ensureFolder(token)
+  const boundary = 'zenride' + Math.random().toString(36).slice(2)
+  const body =
+    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` +
+    JSON.stringify({ name: FILE_NAME, parents: [folder], mimeType: 'application/json' }) +
+    `\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${json}\r\n--${boundary}--`
+  const r = await call(token, `${UPLOAD}/files?uploadType=multipart&fields=id,modifiedTime`, {
+    method: 'POST',
+    headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+    body,
+  })
+  return (await r.json()) as RemoteInfo
+}
+
+export async function download(token: string, id: string): Promise<unknown> {
+  const r = await call(token, `${API}/files/${id}?alt=media`)
+  return r.json()
+}

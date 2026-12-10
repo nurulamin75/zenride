@@ -1,0 +1,26 @@
+import { Capacitor } from '@capacitor/core'
+
+/** Match the native status bar to the app theme (Android/iOS only). */
+export async function setStatusBar(dark: boolean) {
+  if (!Capacitor.isNativePlatform()) return
+  try {
+    const { StatusBar, Style } = await import('@capacitor/status-bar')
+    await StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light })
+    if (Capacitor.getPlatform() === 'android') {
+      await StatusBar.setBackgroundColor({ color: dark ? '#0E0F11' : '#FFFFFF' })
+    }
+  } catch {
+    /* plugin missing on this platform */
+  }
+}
+
+/** Android hardware back: go back in history, or leave the app from a root tab. */
+export async function wireBackButton() {
+  if (Capacitor.getPlatform() !== 'android') return
+  const { App } = await import('@capacitor/app')
+  App.addListener('backButton', () => {
+    const d = (history.state as { d?: number } | null)?.d ?? 0
+    if (d > 0) history.back()
+    else App.exitApp()
+  })
+}

@@ -1,0 +1,320 @@
+import { useRef, type ReactNode } from 'react'
+import { Icon, type IconName } from '../components/Icon'
+import { ToggleRow, confirm, toast } from '../components/ui'
+import {
+  applyRestore,
+  backupNow,
+  connectDrive,
+  disconnectDrive,
+  exportToDevice,
+  fetchRemote,
+  getSync,
+  googleConfigured,
+  hasPendingChanges,
+  readBackupFile,
+  useSync,
+} from '../lib/backup'
+import { CURRENCIES } from '../lib/format'
+import { go } from '../lib/router'
+import { getState, updateSettings, useStore } from '../lib/store'
+import type { AppData, DistanceUnit, Theme, VolumeUnit } from '../types'
+
+const ago = (t?: number) => {
+  if (!t) return 'never'
+  const m = Math.round((Date.now() - t) / 60000)
+  if (m < 1) return 'just now'
+  if (m < 60) return `${m} min ago`
+  const h = Math.round(m / 60)
+  if (h < 24) return `${h} h ago`
+  return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+const summary = (d: AppData) =>
+  `${d.vehicles.length} vehicle${d.vehicles.length === 1 ? '' : 's'}, ${d.fuel.length} fill-ups, ${d.services.length} services`
+
+/** Restore helpers shared with the welcome screen. */
+export function useRestore() {
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  const confirmAndApply = async (data: AppData, source: string) => {
+    const current = getState()
+    const hasLocal = current.vehicles.length > 0
+    const ok = await confirm({
+      title: `Restore from ${source}?`,
+      text: `Backup contains ${summary(data)}.${hasLocal ? ' Everything currently on this device will be replaced.' : ''}`,
+      confirm: 'Restore',
+      danger: hasLocal,
+    })
+    if (!ok) return false
+    applyRestore(data)
+    toast('Restored')
+    return true
+  }
+
+  const fromDrive = async () => {
+    try {
+      if (!getSync().connected) {
+        const r = await connectDrive()
+        if (!r.remoteExists) {
+          toast('No backup found in your Drive yet')
+          return false
+        }
+      }
+      const remote = await fetchRemote()
+      if (!remote) {
+        toast('No backup found in your Drive yet')
+        return false
+      }
+      return confirmAndApply(remote.data, 'Google Drive')
+    } catch (e) {
+      toast((e as Error).message)
+      return false
+    }
+  }
+
+  const fromFile = () => fileRef.current?.click()
+
+  const fileInput = (
+    <input
+      ref={fileRef}
+      type="file"
+      accept="application/json,.json"
+      hidden
+      onChange={async (e) => {
+        const f = e.target.files?.[0]
+        e.target.value = ''
+        if (!f) return
+        try {
+          const data = await readBackupFile(f)
+          await confirmAndApply(data, 'file')
+        } catch (err) {
+          toast((err as Error).message)
+        }
+      }}
+    />
+  )
+
+  return { fromDrive, fromFile, fileInput }
+}
+
+export function Settings() {
+  const s = useStore((d) => d.settings)
+  const data = useStore((d) => d)
+  const sync = useSync()
+  const { fromDrive, fromFile, fileInput } = useRestore()
+  const pending = hasPendingChanges(data)
+  const configured = googleConfigured()
+
+  const connect = async () => {
+    try {
+      const r = await connectDrive()
+      if (r.remoteExists && getState().updatedAt === 0) {
+        await fromDrive()
+      } else if (r.remoteExists) {
+        const ok = await confirm({
+          title: 'A backup already exists',
+          text: 'Your Drive already has a ZenRide backup. Restore it to this device, or overwrite it with what is on this device?',
+          confirm: 'Restore from Drive',
+        })
+        if (ok) await fromDrive()
+        else if (await backupNow()) toast('Backed up to Google Drive')
+      } else if (await backupNow()) toast('Backed up to Google Drive')
+    } catch (e) {
+      toast((e as Error).message)
+    }
+  }
+
+  const status = !sync.connected
+    ? 'Not connected'
+    : sync.busy
+      ? 'Syncing…'
+      : sync.error
+        ? sync.error
+        : pending
+          ? 'Changes waiting to back up'
+          : `Backed up ${ago(sync.lastBackupAt)}`
+
+  return (
+    <div className="screen">
+      <h1 className="headline" style={{ marginTop: 22 }}>
+        App <b>Settings</b>
+      </h1>
+      {fileInput}
+
+      <section className="pcard sky">
+        <div className="pcard-head">
+          <span className="bubble" style={{ position: 'relative' }}>
+            <Icon name="cloud" size={22} />
+          </span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <div className="title" style={{ display: 'block' }}>
+              {sync.connected ? 'Google Drive' : 'Back up to Drive'}
+            </div>
+            <div className="small muted" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {sync.connected ? sync.email || 'Connected' : configured ? 'Keep your log safe if you lose your phone' : 'Not configured in this build'}
+            </div>
+          </span>
+          {sync.connected && (
+            <span className={`tag${sync.error ? ' due' : ''}`}>{sync.busy ? 'Syncing' : sync.error ? 'Error' : pending ? 'Pending' : 'Synced'}</span>
+          )}
+        </div>
+        {sync.connected && (
+          <p className="small muted" style={{ marginTop: 14 }}>
+            {status}
+          </p>
+        )}
+        <div className="row-actions">
+          {sync.connected ? (
+            <>
+              <button className="btn btn-dark" disabled={sync.busy} onClick={async () => (await backupNow()) && toast('Backed up')}>
+                Back up now
+              </button>
+              <button className="btn btn-secondary" disabled={sync.busy} onClick={fromDrive}>
+                Restore
+              </button>
+            </>
+          ) : (
+            <button className="btn btn-dark" disabled={!configured || sync.busy} onClick={connect}>
+              Connect Google Drive
+            </button>
+          )}
+        </div>
+      </section>
+
+      {sync.connected && (
+        <div className="stack" style={{ marginTop: 10 }}>
+          <ToggleRow icon="upload" title="Back up automatically" sub="After every change, when online" checked={s.autoBackup} onChange={(v) => updateSettings({ autoBackup: v })} />
+          <button
+            className="set-row danger"
+            onClick={async () => {
+              if (await confirm({ title: 'Disconnect Google Drive?', text: 'Your backup stays in Drive. This device will stop backing up.', confirm: 'Disconnect' })) {
+                await disconnectDrive()
+                toast('Disconnected')
+              }
+            }}
+          >
+            <span className="rf-icon">
+              <Icon name="logout" size={20} />
+            </span>
+            <span className="grow">
+              <div className="t">Disconnect</div>
+            </span>
+          </button>
+        </div>
+      )}
+      <p className="field-help" style={{ marginTop: 10 }}>
+        Saved as ZenRide/zenride-backup.json in your Drive. ZenRide can only see files it created.
+      </p>
+
+      <Group label="On this device">
+        <Row icon="upload" title="Export backup file" sub="Save a .json copy anywhere" onClick={() => exportToDevice().catch((e) => toast((e as Error).message))} />
+        <Row icon="download" title="Import backup file" sub="Replaces data on this device" onClick={fromFile} />
+      </Group>
+
+      <Group label="Units & display">
+        <PickRow icon={<b>{s.currency.trim()}</b>} label="Currency" value={s.currency} options={CURRENCIES} onChange={(v) => updateSettings({ currency: v })} />
+        <PickRow<DistanceUnit>
+          icon="ruler"
+          label="Distance"
+          value={s.distanceUnit}
+          options={[
+            { value: 'km', label: 'Kilometres' },
+            { value: 'mi', label: 'Miles' },
+          ]}
+          onChange={(v) => updateSettings({ distanceUnit: v })}
+        />
+        <PickRow<VolumeUnit>
+          icon="drop"
+          label="Fuel volume"
+          value={s.volumeUnit}
+          options={[
+            { value: 'L', label: 'Litres' },
+            { value: 'gal', label: 'Gallons' },
+          ]}
+          onChange={(v) => updateSettings({ volumeUnit: v })}
+        />
+        <PickRow<Theme>
+          icon="palette"
+          label="Appearance"
+          value={s.theme}
+          options={[
+            { value: 'system', label: 'Automatic' },
+            { value: 'light', label: 'Light' },
+            { value: 'dark', label: 'Dark' },
+          ]}
+          onChange={(v) => updateSettings({ theme: v })}
+        />
+        <p className="field-help">Changing units relabels your numbers; it does not convert past entries.</p>
+      </Group>
+
+      <Group label="Garage">
+        <Row icon="bike" title="Manage vehicles" value={String(data.vehicles.length)} onClick={() => go('/vehicles')} />
+      </Group>
+
+      <p className="small muted" style={{ marginTop: 32, textAlign: 'center' }}>
+        ZenRide {__APP_VERSION__} · Your data stays on your device and in your own Drive.
+      </p>
+    </div>
+  )
+}
+
+function Group({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <section className="group">
+      <span className="group-label">{label}</span>
+      <div className="stack">{children}</div>
+    </section>
+  )
+}
+
+function Row({ icon, title, sub, value, onClick }: { icon: IconName; title: string; sub?: string; value?: string; onClick: () => void }) {
+  return (
+    <button className="set-row" onClick={onClick}>
+      <span className="rf-icon">
+        <Icon name={icon} size={20} />
+      </span>
+      <span className="grow">
+        <div className="t">{title}</div>
+        {sub && <div className="s">{sub}</div>}
+      </span>
+      <span className="value">
+        {value}
+        <Icon name="chevRight" size={18} />
+      </span>
+    </button>
+  )
+}
+
+function PickRow<T extends string>({
+  icon,
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  icon: IconName | ReactNode
+  label: string
+  value: T
+  options: { value: T; label: string }[]
+  onChange: (v: T) => void
+}) {
+  return (
+    <label className="set-row">
+      <span className="rf-icon">{typeof icon === 'string' ? <Icon name={icon as IconName} size={20} /> : icon}</span>
+      <span className="grow">
+        <div className="t">{label}</div>
+      </span>
+      <span className="value">
+        {options.find((o) => o.value === value)?.label}
+        <Icon name="chevDown" size={16} />
+      </span>
+      <select value={value} onChange={(e) => onChange(e.target.value as T)} aria-label={label}>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
