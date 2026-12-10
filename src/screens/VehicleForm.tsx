@@ -62,6 +62,7 @@ export function VehicleForm({ id, first }: { id?: string; first?: boolean }) {
       tankCapacity: toNum(tank) > 0 ? toNum(tank) : undefined,
       oilIntervalDistance: toNum(oilKm) > 0 ? toNum(oilKm) : 0,
       oilIntervalMonths: toNum(oilMonths) > 0 ? Math.round(toNum(oilMonths)) : 0,
+      cover: existing?.cover,
       createdAt,
     })
     toast(existing ? 'Vehicle updated' : 'Vehicle added')

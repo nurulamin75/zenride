@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { hasPendingChanges, useSync } from '../lib/backup'
 import { currentOdometer } from '../lib/calc'
 import { num } from '../lib/format'
 import { go } from '../lib/router'
 import { getState, updateSettings, useStore } from '../lib/store'
 import { Icon, vehicleIcon } from './Icon'
 import { haptic } from '../lib/haptics'
+import { AddMenu } from './AddMenu'
 import { NavBar, Sheet } from './ui'
 
 /** Black round button with the active vehicle's icon; opens the switcher sheet. */
@@ -90,43 +90,14 @@ export function useActiveVehicle() {
   return vehicles.find((v) => v.id === activeId) ?? vehicles[0] ?? null
 }
 
-/** Shared tab-screen header on a glass nav bar: [● vehicle]  title  [○ backup] [+ action] */
-export function TabHeader({ title, action }: { title?: string; action?: { label: string; to: string } }) {
+/** Shared tab-screen header on a glass nav bar: [● vehicle]  title  [+ add] */
+export function TabHeader({ title }: { title?: string }) {
   return (
     <NavBar
       title={title}
       left={<VehicleSwitcher />}
-      right={
-        <>
-          <BackupButton />
-          {action && (
-            <button className="pill-btn" onClick={() => go(action.to)} aria-label={action.label}>
-              <Icon name="plus" size={20} /> {action.label}
-            </button>
-          )}
-        </>
-      }
+      right={<AddMenu />}
     />
   )
 }
 
-
-function BackupButton() {
-  const sync = useSync()
-  const data = useStore((d) => d)
-  const pending = hasPendingChanges(data)
-  // State is shown by the icon shape (not colour alone) and spoken in the label.
-  const state = sync.error
-    ? { cls: 'err', icon: 'cloudX' as const, text: 'backup failed' }
-    : !sync.connected
-      ? { cls: '', icon: 'cloudOff' as const, text: 'backup off' }
-      : pending || sync.busy
-        ? { cls: 'warn', icon: 'cloudUpload' as const, text: 'changes waiting to back up' }
-        : { cls: 'on', icon: 'cloudCheck' as const, text: 'backed up' }
-  return (
-    <button className="circle-btn outline" onClick={() => go('/settings')} aria-label={`Backup: ${state.text}. Open settings`}>
-      <Icon name={state.icon} size={22} />
-      <span className={`status ${state.cls}`} aria-hidden="true" />
-    </button>
-  )
-}

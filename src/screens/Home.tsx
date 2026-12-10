@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { EntryRow, sortEntries, type Entry } from '../components/Entries'
+import { CoverCard } from '../components/CoverCard'
 import { Icon, serviceIcon } from '../components/Icon'
 import { TabHeader, useActiveVehicle } from '../components/VehiclePicker'
 import { fuelFor, monthlySpend, oilReminder, otherReminders, servicesFor, vehicleStats, type Reminder } from '../lib/calc'
@@ -50,41 +51,26 @@ export function Home() {
         {subtitle && <span className="sub">{subtitle}</span>}
       </h1>
 
-      <section className="pcard lilac">
-        <div className="pcard-head">
-          <span className="bubble" aria-hidden="true">
-            <Icon name="odo" size={22} />
-          </span>
-          <h2 className="title">Odometer</h2>
-          {stats.avgEconomy != null && (
-            <span className="tag num">
-              {num(stats.avgEconomy, 1)} {unit} avg
-            </span>
-          )}
+      <CoverCard v={v} odometer={stats.odometer} unit={s.distanceUnit} />
+
+      <div className="mini-stats" role="group" aria-label="Mileage and spending">
+        <div className="mini lilac">
+          <div className="k">Average</div>
+          <div className={`v${stats.avgEconomy == null ? ' dim' : ''}`}>{stats.avgEconomy == null ? '—' : num(stats.avgEconomy, 1)}</div>
+          <div className="u">{unit}</div>
         </div>
-        <div className="big">
-          <span className="n">{num(stats.odometer)}</span>
-          <span className="of">{s.distanceUnit}</span>
+        <div className="mini sky">
+          <div className="k">Last fill</div>
+          <div className={`v${stats.lastEconomy == null ? ' dim' : ''}`}>{stats.lastEconomy == null ? '—' : num(stats.lastEconomy, 1)}</div>
+          <div className="u">{unit}</div>
         </div>
-        <div className="chips2">
-          <div className="chip2">
-            <div className="k">Last fill</div>
-            <div className={`v${stats.lastEconomy == null ? ' dim' : ''}`}>
-              {stats.lastEconomy == null ? '—' : num(stats.lastEconomy, 1)}
-              <small>{unit}</small>
-            </div>
-          </div>
-          <div className="chip2">
-            <div className="k">This month</div>
-            <div className="v">{money(month.fuel + month.service, s)}</div>
-          </div>
+        <div className="mini rose">
+          <div className="k">This month</div>
+          <div className="v">{money(month.fuel + month.service, s)}</div>
+          <div className="u">spent</div>
         </div>
-        {stats.avgEconomy == null && (
-          <p className="small muted" style={{ marginTop: 12, paddingLeft: 4 }}>
-            Mileage appears after two full-tank fills.
-          </p>
-        )}
-      </section>
+      </div>
+      {stats.avgEconomy == null && <p className="field-help" style={{ marginTop: 8, padding: '0 6px' }}>Mileage appears after two full-tank fills.</p>}
 
       <div className="actions">
         <button className="btn btn-primary" onClick={() => go('/fuel/new')}>

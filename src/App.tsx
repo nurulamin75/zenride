@@ -1,9 +1,9 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import { Icon, type IconName } from './components/Icon'
+import { TabBar, type Tab } from './components/TabBar'
 import { ConfirmHost, ToastHost } from './components/ui'
 import { setStatusBar } from './lib/native'
-import { haptic } from './lib/haptics'
-import { go, match, navKind, useRoute } from './lib/router'
+import { useSync } from './lib/backup'
+import { match, navKind, useRoute } from './lib/router'
 import { isReady, subscribe, useStore } from './lib/store'
 import { FuelForm } from './screens/FuelForm'
 import { History } from './screens/History'
@@ -14,11 +14,11 @@ import { Settings } from './screens/Settings'
 import { Garage, VehicleForm } from './screens/VehicleForm'
 import { Welcome } from './screens/Welcome'
 
-const TABS: { path: string; label: string; icon: IconName }[] = [
-  { path: '/', label: 'Home', icon: 'home' },
-  { path: '/log', label: 'Log', icon: 'list' },
-  { path: '/insights', label: 'Insights', icon: 'chart' },
-  { path: '/settings', label: 'Settings', icon: 'settings' },
+const TABS: Tab[] = [
+  { path: '/', label: 'Home', icon: 'home', iconOn: 'homeFilled' },
+  { path: '/log', label: 'Log', icon: 'list', iconOn: 'listFilled' },
+  { path: '/insights', label: 'Insights', icon: 'pie', iconOn: 'pieFilled' },
+  { path: '/settings', label: 'Settings', icon: 'settings', iconOn: 'settingsFilled' },
 ]
 
 function useTheme() {
@@ -37,7 +37,10 @@ export default function App() {
   const ready = useSyncExternalStore(subscribe, isReady)
   const hasVehicles = useStore((d) => d.vehicles.length > 0)
   const path = useRoute()
+  const sync = useSync()
   useTheme()
+  // Badge only for critical information (Apple HIG): a failed backup.
+  const tabsWithBadge = sync.error ? TABS.map((t) => (t.path === '/settings' ? { ...t, badge: '!' } : t)) : TABS
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -89,44 +92,7 @@ export default function App() {
       <main key={path} className={navKind()}>
         {screen}
       </main>
-      {tabs && (
-        <nav className="tabbar" aria-label="Main">
-          <div className="tabbar-inner">
-            <span
-              aria-hidden="true"
-              className="tab-lens"
-              style={{ width: 'calc((100% - 10px) / 4)', transform: `translateX(${Math.max(0, TABS.findIndex((t) => t.path === path)) * 100}%)` }}
-            />
-            {TABS.map((t) => (
-              <button
-                key={t.path}
-                className="tab"
-                aria-current={path === t.path ? 'page' : undefined}
-                onClick={() => {
-                  if (path === t.path) return
-                  haptic.tap()
-                  go(t.path, { replace: true })
-                }}
-              >
-                <Icon name={t.icon} size={24} stroke={path === t.path ? 2 : 1.7} />
-                <span className="tab-label">{t.label}</span>
-              </button>
-            ))}
-          </div>
-          {hasVehicles && (
-            <button
-              className="fab"
-              aria-label="Add fuel"
-              onClick={() => {
-                haptic.tap()
-                go('/fuel/new')
-              }}
-            >
-              <Icon name="plus" size={28} stroke={2} />
-            </button>
-          )}
-        </nav>
-      )}
+      {tabs && <TabBar tabs={tabsWithBadge} path={path} />}
       <ConfirmHost />
       <ToastHost />
     </div>
