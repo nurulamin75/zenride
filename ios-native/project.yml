@@ -1,0 +1,60 @@
+name: ZenRide
+options:
+  bundleIdPrefix: com.thenurulamin
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+packages:
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS
+    from: 10.1.0
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: 5W3NQRQ83X
+    CODE_SIGN_STYLE: Automatic
+targets:
+  ZenRide:
+    type: application
+    platform: iOS
+    sources:
+      - path: ZenRide
+    dependencies:
+      - package: GoogleSignIn
+        product: GoogleSignIn
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.thenurulamin.zenride
+        PRODUCT_NAME: ZenRide
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: ZenRide
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: ZenRide uses a photo you pick as your vehicle's cover.
+        INFOPLIST_KEY_NSCameraUsageDescription: ZenRide can take a photo of your vehicle for its cover.
+        SWIFT_STRICT_CONCURRENCY: complete
+    info:
+      path: ZenRide/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: ZenRide
+        GIDClientID: 343947684646-n27pr43qeh3n1o4rmin7upnvhn5cs9mf.apps.googleusercontent.com
+        GIDServerClientID: 343947684646-4edp8uujpiibmqlf7lmbd902ggfl9390.apps.googleusercontent.com
+        CFBundleURLTypes:
+          - CFBundleURLName: google
+            CFBundleURLSchemes:
+              - com.googleusercontent.apps.343947684646-n27pr43qeh3n1o4rmin7upnvhn5cs9mf
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSPhotoLibraryUsageDescription: ZenRide uses a photo you pick as your vehicle's cover.
+        NSCameraUsageDescription: ZenRide can take a photo of your vehicle for its cover.
+        ITSAppUsesNonExemptEncryption: false

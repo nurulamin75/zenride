@@ -34,3 +34,7 @@ dist-native
 
 # local tool settings
 .claude/settings.local.json
+
+# Xcode
+ios-native/ZenRide.xcodeproj/xcuserdata
+ios-native/ZenRide.xcodeproj/project.xcworkspace/xcuserdata

@@ -1,0 +1,531 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		06462AA5A5EA56C3EDE84B8D /* VehicleFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96949825846CA05699F36789 /* VehicleFormView.swift */; };
+		0651AE48E0A301C5FBA3F1FB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A08D69A28BE8C209D1799229 /* Assets.xcassets */; };
+		0F296B502C3290A19C76D045 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48E609113F52C4B49C8ED6D4 /* Models.swift */; };
+		134A13740519C4C6F4FE0344 /* ZenRideApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A838C98CCDC7F60BC19CEEEE /* ZenRideApp.swift */; };
+		257CAD76A72251ED21B4AF23 /* DriveClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EE63A5A4B992A6FC3C5B5F5 /* DriveClient.swift */; };
+		289BBF6FB0F9A2796E487CC2 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15DACE99D0C1ED60F064BE1D /* HomeView.swift */; };
+		2A70C83C20C0A453C96109F0 /* Mileage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBB872CF9D9BA08470CC59CA /* Mileage.swift */; };
+		2B4CF054383B8DE9295B8AF3 /* FuelFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B6E49A724D967F56DCFE1F /* FuelFormView.swift */; };
+		4D03AE503303FF154D9B2321 /* LogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DC80D2D08E8F9A2D010EC8B /* LogView.swift */; };
+		4E8BD761C4623FD17D24B43E /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7657FEBE2E0DD507EBF1BB2 /* Store.swift */; };
+		5434C3D94E7BF683541259C3 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576FC4F658D34C89F5D3C642 /* SettingsView.swift */; };
+		56910CF22FDD630A8002C365 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A3EB892C8D499B7764672F0 /* Theme.swift */; };
+		57AE7DE53CDF60C506D2EA84 /* Editor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CA8E16FB4BBA132C7C636ED /* Editor.swift */; };
+		61A1B768F288971C4F4C8609 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = F146F7CBE8FECCA947A020AF /* GoogleSignIn */; };
+		7679064144B2EE6A5707209E /* CoverCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0D6F897E0518A0F8DECEBEB /* CoverCard.swift */; };
+		7DA0B83741E1609A92414E5C /* ServiceFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72FD7C7C5683C7959A71B138 /* ServiceFormView.swift */; };
+		94A45CB920DEF713E4146F42 /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A8F4A4E2718F90418CE970 /* Backup.swift */; };
+		9A2B113DC45856C9DB241294 /* EntryRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 036F26BF560B635DD5575CF4 /* EntryRow.swift */; };
+		B6C688B9CF007FC69A63C15F /* ReminderCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 647B866D2CB5ECD512BA993D /* ReminderCard.swift */; };
+		F4DAB23D09FA3334BB890809 /* Format.swift in Sources */ = {isa = PBXBuildFile; fileRef = A67ECB53AF29D4E2D4138010 /* Format.swift */; };
+		F81541D1F9DB6F15270432FD /* InsightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F56FEE808078BD2A94459C79 /* InsightsView.swift */; };
+		FBD6DF454A92BF998599050B /* Demo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 093C1922BB12C34E375E45A1 /* Demo.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		021E7D12C9ACA20E6BA0300B /* ZenRide.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ZenRide.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		036F26BF560B635DD5575CF4 /* EntryRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryRow.swift; sourceTree = "<group>"; };
+		093C1922BB12C34E375E45A1 /* Demo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Demo.swift; sourceTree = "<group>"; };
+		15DACE99D0C1ED60F064BE1D /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		2CA8E16FB4BBA132C7C636ED /* Editor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Editor.swift; sourceTree = "<group>"; };
+		2DC80D2D08E8F9A2D010EC8B /* LogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogView.swift; sourceTree = "<group>"; };
+		2EE63A5A4B992A6FC3C5B5F5 /* DriveClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveClient.swift; sourceTree = "<group>"; };
+		41A8F4A4E2718F90418CE970 /* Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Backup.swift; sourceTree = "<group>"; };
+		48E609113F52C4B49C8ED6D4 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		4E13EEDDDBC5D1335A890393 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		576FC4F658D34C89F5D3C642 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		647B866D2CB5ECD512BA993D /* ReminderCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderCard.swift; sourceTree = "<group>"; };
+		72FD7C7C5683C7959A71B138 /* ServiceFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceFormView.swift; sourceTree = "<group>"; };
+		8A3EB892C8D499B7764672F0 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		96949825846CA05699F36789 /* VehicleFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleFormView.swift; sourceTree = "<group>"; };
+		A08D69A28BE8C209D1799229 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A67ECB53AF29D4E2D4138010 /* Format.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Format.swift; sourceTree = "<group>"; };
+		A7657FEBE2E0DD507EBF1BB2 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		A838C98CCDC7F60BC19CEEEE /* ZenRideApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZenRideApp.swift; sourceTree = "<group>"; };
+		B2B6E49A724D967F56DCFE1F /* FuelFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelFormView.swift; sourceTree = "<group>"; };
+		DBB872CF9D9BA08470CC59CA /* Mileage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mileage.swift; sourceTree = "<group>"; };
+		F0D6F897E0518A0F8DECEBEB /* CoverCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoverCard.swift; sourceTree = "<group>"; };
+		F56FEE808078BD2A94459C79 /* InsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		11C65381CD0006003F465817 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				61A1B768F288971C4F4C8609 /* GoogleSignIn in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0A417AC90C0B662C94C899F7 /* Sync */ = {
+			isa = PBXGroup;
+			children = (
+				41A8F4A4E2718F90418CE970 /* Backup.swift */,
+				2EE63A5A4B992A6FC3C5B5F5 /* DriveClient.swift */,
+			);
+			path = Sync;
+			sourceTree = "<group>";
+		};
+		0EAC3132755716EBC657C785 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				021E7D12C9ACA20E6BA0300B /* ZenRide.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1A944F30CD6634E23BB0AB71 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				2CA8E16FB4BBA132C7C636ED /* Editor.swift */,
+				036F26BF560B635DD5575CF4 /* EntryRow.swift */,
+				8A3EB892C8D499B7764672F0 /* Theme.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		25F4D2CDF1BC7634B8C2F905 /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				F0D6F897E0518A0F8DECEBEB /* CoverCard.swift */,
+				15DACE99D0C1ED60F064BE1D /* HomeView.swift */,
+				647B866D2CB5ECD512BA993D /* ReminderCard.swift */,
+			);
+			path = Home;
+			sourceTree = "<group>";
+		};
+		41FFAA201BB5CEF71958A15B /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				576FC4F658D34C89F5D3C642 /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		4E428CF8D3087768CF059073 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A08D69A28BE8C209D1799229 /* Assets.xcassets */,
+				4E13EEDDDBC5D1335A890393 /* Info.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		69350E542CF2A99FBB1BC771 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				CB6DE1638AE0955E763492ED /* Forms */,
+				25F4D2CDF1BC7634B8C2F905 /* Home */,
+				8C9CB623A97C40E6D0C3B5CD /* Insights */,
+				A8FA232C53781609036E5246 /* Log */,
+				41FFAA201BB5CEF71958A15B /* Settings */,
+				1A944F30CD6634E23BB0AB71 /* Shared */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		6A7F0E34DA41284F199DC6D1 = {
+			isa = PBXGroup;
+			children = (
+				C1AA2A3EE03D0696DA81A75C /* ZenRide */,
+				0EAC3132755716EBC657C785 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8C9CB623A97C40E6D0C3B5CD /* Insights */ = {
+			isa = PBXGroup;
+			children = (
+				F56FEE808078BD2A94459C79 /* InsightsView.swift */,
+			);
+			path = Insights;
+			sourceTree = "<group>";
+		};
+		A8FA232C53781609036E5246 /* Log */ = {
+			isa = PBXGroup;
+			children = (
+				2DC80D2D08E8F9A2D010EC8B /* LogView.swift */,
+			);
+			path = Log;
+			sourceTree = "<group>";
+		};
+		AA9FE51C1AC3080680E82FAD /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A838C98CCDC7F60BC19CEEEE /* ZenRideApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		B90498B0057B7885CF4258E7 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				093C1922BB12C34E375E45A1 /* Demo.swift */,
+				A67ECB53AF29D4E2D4138010 /* Format.swift */,
+				DBB872CF9D9BA08470CC59CA /* Mileage.swift */,
+				48E609113F52C4B49C8ED6D4 /* Models.swift */,
+				A7657FEBE2E0DD507EBF1BB2 /* Store.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		C1AA2A3EE03D0696DA81A75C /* ZenRide */ = {
+			isa = PBXGroup;
+			children = (
+				AA9FE51C1AC3080680E82FAD /* App */,
+				B90498B0057B7885CF4258E7 /* Model */,
+				4E428CF8D3087768CF059073 /* Resources */,
+				0A417AC90C0B662C94C899F7 /* Sync */,
+				69350E542CF2A99FBB1BC771 /* Views */,
+			);
+			path = ZenRide;
+			sourceTree = "<group>";
+		};
+		CB6DE1638AE0955E763492ED /* Forms */ = {
+			isa = PBXGroup;
+			children = (
+				B2B6E49A724D967F56DCFE1F /* FuelFormView.swift */,
+				72FD7C7C5683C7959A71B138 /* ServiceFormView.swift */,
+				96949825846CA05699F36789 /* VehicleFormView.swift */,
+			);
+			path = Forms;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E39D95C4489CF266460D54EA /* ZenRide */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 445FE28C1034C221E6905C65 /* Build configuration list for PBXNativeTarget "ZenRide" */;
+			buildPhases = (
+				AA6BFDD153416F1C53F5C5FE /* Sources */,
+				AA7546360848B272530ED907 /* Resources */,
+				11C65381CD0006003F465817 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ZenRide;
+			packageProductDependencies = (
+				F146F7CBE8FECCA947A020AF /* GoogleSignIn */,
+			);
+			productName = ZenRide;
+			productReference = 021E7D12C9ACA20E6BA0300B /* ZenRide.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F801528AFF32106DF8D67327 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					E39D95C4489CF266460D54EA = {
+						DevelopmentTeam = 5W3NQRQ83X;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = CBBD11DC4202FF7A677D7BFE /* Build configuration list for PBXProject "ZenRide" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 6A7F0E34DA41284F199DC6D1;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				B30EEF39CF1AE5DAD98FD575 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 0EAC3132755716EBC657C785 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E39D95C4489CF266460D54EA /* ZenRide */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AA7546360848B272530ED907 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0651AE48E0A301C5FBA3F1FB /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AA6BFDD153416F1C53F5C5FE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				94A45CB920DEF713E4146F42 /* Backup.swift in Sources */,
+				7679064144B2EE6A5707209E /* CoverCard.swift in Sources */,
+				FBD6DF454A92BF998599050B /* Demo.swift in Sources */,
+				257CAD76A72251ED21B4AF23 /* DriveClient.swift in Sources */,
+				57AE7DE53CDF60C506D2EA84 /* Editor.swift in Sources */,
+				9A2B113DC45856C9DB241294 /* EntryRow.swift in Sources */,
+				F4DAB23D09FA3334BB890809 /* Format.swift in Sources */,
+				2B4CF054383B8DE9295B8AF3 /* FuelFormView.swift in Sources */,
+				289BBF6FB0F9A2796E487CC2 /* HomeView.swift in Sources */,
+				F81541D1F9DB6F15270432FD /* InsightsView.swift in Sources */,
+				4D03AE503303FF154D9B2321 /* LogView.swift in Sources */,
+				2A70C83C20C0A453C96109F0 /* Mileage.swift in Sources */,
+				0F296B502C3290A19C76D045 /* Models.swift in Sources */,
+				B6C688B9CF007FC69A63C15F /* ReminderCard.swift in Sources */,
+				7DA0B83741E1609A92414E5C /* ServiceFormView.swift in Sources */,
+				5434C3D94E7BF683541259C3 /* SettingsView.swift in Sources */,
+				4E8BD761C4623FD17D24B43E /* Store.swift in Sources */,
+				56910CF22FDD630A8002C365 /* Theme.swift in Sources */,
+				06462AA5A5EA56C3EDE84B8D /* VehicleFormView.swift in Sources */,
+				134A13740519C4C6F4FE0344 /* ZenRideApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		42A3074ADE00F0C959AAB39A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ZenRide/Resources/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ZenRide;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSCameraUsageDescription = "ZenRide can take a photo of your vehicle for its cover.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ZenRide uses a photo you pick as your vehicle's cover.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.thenurulamin.zenride;
+				PRODUCT_NAME = ZenRide;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		9E12849ADC8C3E59BF097E31 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ZenRide/Resources/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ZenRide;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSCameraUsageDescription = "ZenRide can take a photo of your vehicle for its cover.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ZenRide uses a photo you pick as your vehicle's cover.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.thenurulamin.zenride;
+				PRODUCT_NAME = ZenRide;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		B5C83E32B83A96E83570CAE8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 5W3NQRQ83X;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		EB6DC0A881AD23C83E29ABF8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 5W3NQRQ83X;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		445FE28C1034C221E6905C65 /* Build configuration list for PBXNativeTarget "ZenRide" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				42A3074ADE00F0C959AAB39A /* Debug */,
+				9E12849ADC8C3E59BF097E31 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CBBD11DC4202FF7A677D7BFE /* Build configuration list for PBXProject "ZenRide" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B5C83E32B83A96E83570CAE8 /* Debug */,
+				EB6DC0A881AD23C83E29ABF8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		B30EEF39CF1AE5DAD98FD575 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 10.1.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		F146F7CBE8FECCA947A020AF /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B30EEF39CF1AE5DAD98FD575 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = F801528AFF32106DF8D67327 /* Project object */;
+}
