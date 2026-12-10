@@ -12,7 +12,7 @@ function sitePlaceholders(): Plugin {
   const env = loadEnv('production', process.cwd(), '')
   const apk = 'public/download/ZenRide.apk'
   const size = existsSync(apk) ? `${(statSync(apk).size / 1024 / 1024).toFixed(1)} MB` : '5 MB'
-  const email = env.VITE_CONTACT_EMAIL || process.env.VITE_CONTACT_EMAIL || ''
+  const email = env.VITE_CONTACT_EMAIL || process.env.VITE_CONTACT_EMAIL || 'nurulamin.tds@gmail.com'
   return {
     name: 'site-placeholders',
     transformIndexHtml(html) {

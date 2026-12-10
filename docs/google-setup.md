@@ -78,9 +78,7 @@
 ### Vercel deploy (ধাপ ৬-এর আগে)
 
 **অপশন ১ — GitHub দিয়ে:** ফোল্ডারটা GitHub-এ push করো → vercel.com → **Add New → Project** → repo import → Environment Variables:
-- `VITE_GOOGLE_WEB_CLIENT_ID` = Web client ID
-- `VITE_GOOGLE_IOS_CLIENT_ID` = iOS client ID
-- `VITE_CONTACT_EMAIL` = যে ইমেইল ওয়েবসাইটে দেখাবে
+(কোনো env var লাগবে না — client ID আর কন্টাক্ট ইমেইল কোডেই আছে)
 
 → **Deploy**।
 
