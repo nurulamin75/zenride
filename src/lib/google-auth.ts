@@ -6,8 +6,7 @@ import { Capacitor } from '@capacitor/core'
  */
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file'
 
-const WEB_CLIENT_ID = import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID as string | undefined
-const IOS_CLIENT_ID = import.meta.env.VITE_GOOGLE_IOS_CLIENT_ID as string | undefined
+import { GOOGLE_IOS_CLIENT_ID as IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID as WEB_CLIENT_ID } from '../config'
 
 export const isNative = () => Capacitor.isNativePlatform()
 export const googleConfigured = () =>
