@@ -67,7 +67,7 @@ struct Tag: View {
         Text(text)
             .font(.footnote.weight(.semibold))
             .padding(.horizontal, 12).padding(.vertical, 7)
-            .foregroundStyle(danger ? .white : Color(.systemBackground))
-            .background(danger ? Color.dangerFill : Color.primary, in: .capsule)
+            .foregroundStyle(danger ? Color.white : Color(.systemBackground))
+            .background(danger ? Color.dangerFill : Color(.label), in: .capsule)
     }
 }

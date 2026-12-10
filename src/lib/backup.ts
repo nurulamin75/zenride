@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { AppData } from '../types'
 import { DriveAuthError, download, findBackup, upload } from './drive'
-import { cachedToken, googleConfigured, isNative, signIn, signOut, silentToken } from './google-auth'
+import { cachedToken, clearToken, googleConfigured, isNative, signIn, signOut, silentToken } from './google-auth'
 import { getState, normalize, onDataChange, replaceAll } from './store'
 import { today } from './format'
 
@@ -98,6 +98,14 @@ export async function backupNow(interactive = true) {
     setSync({ busy: false, fileId: info.id, lastBackupAt: Date.now(), syncedDataAt: data.updatedAt })
     return true
   } catch (e) {
+    // A background attempt whose Google sign-in has lapsed isn't a failure the
+    // rider needs to be alarmed about: keep the changes pending and retry when
+    // they next tap Back up. Only real failures raise the error badge.
+    if (!interactive && e instanceof DriveAuthError) {
+      clearToken()
+      setSync({ busy: false })
+      return false
+    }
     setSync({ busy: false, error: msg(e) })
     return false
   }

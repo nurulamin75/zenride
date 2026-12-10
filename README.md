@@ -6,7 +6,7 @@ Fuel, mileage and service log for motorcycles, scooters and cars. One codebase s
 | --- | --- |
 | **PWA** (anyone, incl. iPhone users) | Hosted on Vercel → open in Safari/Chrome → *Add to Home Screen* |
 | **Android** | Signed APK (`ZenRide.apk`) |
-| **iOS** (personal) | Xcode → run on your iPhone with a free Apple ID (re-sign every 7 days) |
+| **iOS** (personal) | Native SwiftUI app in `ios-native/` → Xcode → run on your iPhone (re-sign every 7 days) |
 
 Site map (one Vercel deploy):
 
@@ -60,7 +60,7 @@ Step-by-step (Bangla): [docs/google-setup.md](docs/google-setup.md)
      ```
      1D:CC:F6:32:90:8E:9A:DA:B0:51:A6:5B:19:8C:27:F4:E2:EC:DE:16
      ```
-   - **iOS** — bundle ID `com.thenurulamin.zenride` (Android stays `com.zenride.app`). Its client ID goes in `VITE_GOOGLE_IOS_CLIENT_ID`, and its *reversed* client ID must be added as a URL scheme in `ios/App/App/Info.plist`.
+   - **iOS** — bundle ID `com.thenurulamin.zenride` (Android stays `com.zenride.app`). Its client ID goes in `VITE_GOOGLE_IOS_CLIENT_ID`, and its *reversed* client ID is set as the URL scheme in `ios-native/project.yml`.
 
 ## Deploy the PWA on Vercel
 
@@ -76,14 +76,22 @@ npm run apk        # → ZenRide.apk in the root and public/download/ (served by
 
 Signed with `android/zenride-release.keystore` (password in `android/keystore.properties`). **Back both files up** — losing them means you can't ship updates over the installed app and the SHA-1 above changes. Both are git-ignored.
 
-## iOS (free Apple ID, 7-day signing)
+## iOS — native SwiftUI app (`ios-native/`)
+
+The iPhone app is a native SwiftUI app (iOS 26+): system Liquid Glass tab bar (drag between
+tabs), glass toolbar and odometer plate, Swift Charts, native forms and haptics. It reads and
+writes the same JSON as the web app and uses the same Google Drive backup file, so data moves
+freely between iPhone, Android and the web. Mileage logic is a port of `src/lib/calc.ts` in
+`ios-native/ZenRide/Model/Mileage.swift` — keep the two in step.
 
 ```bash
-npm run build && npx cap sync ios
-npx cap open ios
+brew install xcodegen          # once
+cd ios-native && xcodegen generate && open ZenRide.xcodeproj
 ```
 
-In Xcode: *Signing & Capabilities* → pick your Personal Team, change the bundle ID if Xcode asks for a unique one (then use that ID in the iOS OAuth client too), plug in the iPhone, Run. Repeat Run every 7 days to re-sign.
+In Xcode pick your Personal Team, plug in the iPhone and Run (re-run every 7 days with a free
+Apple ID). Bundle ID `com.thenurulamin.zenride`; the Google iOS client must use the same ID.
+Launch with the `-demo` argument (Debug only) to load sample data.
 
 ## Data & backup notes
 

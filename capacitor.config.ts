@@ -5,7 +5,6 @@ const config: CapacitorConfig = {
   appName: 'ZenRide',
   webDir: 'dist-native',
   android: { backgroundColor: '#FFFFFF' },
-  ios: { backgroundColor: '#FFFFFF', contentInset: 'never' },
   plugins: {
     SocialLogin: { providers: { google: true, facebook: false, apple: false, twitter: false } },
   },

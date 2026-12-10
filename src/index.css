@@ -2432,3 +2432,17 @@ body {
   place-items: center;
   margin-top: 4px;
 }
+
+/* A nav bar with no buttons (Home) only needs room for the scrolled title,
+   so the large title sits right under the status bar like iOS. */
+.navbar.bare {
+  min-height: calc(var(--safe-top) + 44px);
+  padding-top: var(--safe-top);
+  padding-bottom: 0;
+}
+.navbar.bare .nav-title {
+  bottom: 11px;
+}
+.navbar.bare + .headline {
+  margin-top: 0;
+}

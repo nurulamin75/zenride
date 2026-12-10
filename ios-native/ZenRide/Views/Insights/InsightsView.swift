@@ -58,7 +58,7 @@ struct InsightsView: View {
                             .annotation(position: .top, overflowResolution: .init(x: .fit, y: .disabled)) {
                                 Text(Num.money(pick.total, s, digits: 0)).font(.caption.weight(.semibold))
                                     .padding(.horizontal, 8).padding(.vertical, 4)
-                                    .background(.primary, in: .capsule).foregroundStyle(Color(.systemBackground))
+                                    .background(Color(.label), in: .capsule).foregroundStyle(Color(.systemBackground))
                             }
                     }
                 }
@@ -92,7 +92,7 @@ struct InsightsView: View {
                         }
                         ForEach(segs) { seg in
                             LineMark(x: .value("Date", Day.date(seg.date)), y: .value(s.economyUnit, seg.economy))
-                                .interpolationMethod(.monotone)
+                                .interpolationMethod(.linear)
                                 .foregroundStyle(Color.primary)
                             PointMark(x: .value("Date", Day.date(seg.date)), y: .value(s.economyUnit, seg.economy))
                                 .foregroundStyle(seg.exact ? Color.primary : Color.lilacBar)

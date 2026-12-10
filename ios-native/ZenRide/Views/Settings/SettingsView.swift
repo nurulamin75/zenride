@@ -43,19 +43,12 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    Image("Logo").resizable().scaledToFit().frame(height: 26)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityLabel("ZenRide")
-                }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
-
-                Section {
                     driveCard
                     if backup.connected {
                         Toggle(isOn: Binding(get: { s.autoBackup }, set: { v in store.update { $0.autoBackup = v } })) {
                             Label("Back up automatically", systemImage: "arrow.triangle.2.circlepath.icloud")
                         }
+                        .tint(.green)
                         Button("Disconnect Google Drive", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) { confirmDisconnect = true }
                     }
                 } footer: {
@@ -96,6 +89,17 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(removing: .title) // the logo stands in for the title
+            .contentMargins(.top, 4, for: .scrollContent)
+            .toolbar {
+                // The brand fills the top bar (no glass capsule behind it).
+                ToolbarItem(placement: .topBarLeading) {
+                    Image("Logo").resizable().scaledToFit().frame(width: 133, height: 22).fixedSize().accessibilityLabel("ZenRide")
+                }
+                .sharedBackgroundVisibility(.hidden)
+            }
+            .tint(Color(.label))
             .fileExporter(isPresented: $exporting, document: BackupFile(data: store.encoded(pretty: true)), contentType: .json, defaultFilename: "zenride-backup-\(Day.today)") { result in
                 if case .success = result { message = "Backup saved" }
             }
@@ -129,12 +133,12 @@ struct SettingsView: View {
             }
             HStack(spacing: 10) {
                 if backup.connected {
-                    Button { Task { await backup.backupNow() } } label: { Text("Back up now").frame(maxWidth: .infinity) }
+                    Button { Task { await backup.backupNow() } } label: { Text("Back up now").frame(maxWidth: .infinity).foregroundStyle(Color(.systemBackground)) }
                         .buttonStyle(.glassProminent)
                     Button { Task { await restoreFromDrive() } } label: { Text("Restore").frame(maxWidth: .infinity) }
                         .buttonStyle(.glass)
                 } else {
-                    Button { Task { await connect() } } label: { Text("Connect Google Drive").frame(maxWidth: .infinity) }
+                    Button { Task { await connect() } } label: { Text("Connect Google Drive").frame(maxWidth: .infinity).foregroundStyle(Color(.systemBackground)) }
                         .buttonStyle(.glassProminent)
                 }
             }

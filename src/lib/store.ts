@@ -46,7 +46,10 @@ export async function loadStore() {
 export function normalize(raw: Partial<AppData>): AppData {
   return {
     schema: 1,
-    vehicles: Array.isArray(raw.vehicles) ? raw.vehicles : [],
+    // Covers must be real image data (a backup file is untrusted input).
+    vehicles: (Array.isArray(raw.vehicles) ? raw.vehicles : []).map((v) =>
+      v.cover && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.cover) ? { ...v, cover: undefined } : v,
+    ),
     fuel: Array.isArray(raw.fuel) ? raw.fuel : [],
     services: Array.isArray(raw.services) ? raw.services : [],
     settings: { ...defaultSettings, ...(raw.settings ?? {}) },

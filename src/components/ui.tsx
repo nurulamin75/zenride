@@ -18,7 +18,7 @@ export function NavBar({ title, left, right, inline }: { title?: string; left?: 
     return () => window.removeEventListener('scroll', on)
   }, [inline])
   return (
-    <header className={`navbar${scrolled ? ' scrolled' : ''}${inline ? ' inline' : ''}`}>
+    <header className={`navbar${scrolled ? ' scrolled' : ''}${inline ? ' inline' : ''}${!left && !right ? ' bare' : ''}`}>
       {left}
       <span className="spacer" />
       {title &&

@@ -19,6 +19,11 @@ export async function wireBackButton() {
   if (Capacitor.getPlatform() !== 'android') return
   const { App } = await import('@capacitor/app')
   App.addListener('backButton', () => {
+    // An open sheet, dialog or menu closes first, like a native app.
+    if (document.querySelector('.sheet, .add-menu')) {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      return
+    }
     const d = (history.state as { d?: number } | null)?.d ?? 0
     if (d > 0) history.back()
     else App.exitApp()
