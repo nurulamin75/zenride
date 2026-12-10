@@ -35,7 +35,7 @@ export function Home() {
 
   return (
     <div className="screen">
-      <TabHeader action={{ label: 'Fuel log', to: '/fuel/new' }} />
+      <TabHeader title={v.name} />
 
       <h1 className="headline">
         {rest.length ? (

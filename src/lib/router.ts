@@ -21,7 +21,16 @@ export function query() {
 
 const depth = () => (history.state as { d?: number } | null)?.d ?? 0
 
+/** How the last navigation happened, so screens can animate like iOS push/pop. */
+export type NavKind = 'push' | 'pop' | 'swap'
+let lastNav: NavKind = 'swap'
+export const navKind = () => lastNav
+window.addEventListener('popstate', () => {
+  lastNav = 'pop'
+})
+
 export function go(path: string, opts: { replace?: boolean } = {}) {
+  lastNav = opts.replace ? 'swap' : 'push'
   if (opts.replace) history.replaceState({ d: depth() }, '', `#${path}`)
   else history.pushState({ d: depth() + 1 }, '', `#${path}`)
   window.dispatchEvent(new HashChangeEvent('hashchange'))

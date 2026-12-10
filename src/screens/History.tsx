@@ -36,7 +36,7 @@ export function History() {
 
   return (
     <div className="screen">
-      <TabHeader action={{ label: 'Fuel log', to: '/fuel/new' }} />
+      <TabHeader title="Log" />
       <h1 className="headline">
         Ride <b>Log</b>
       </h1>

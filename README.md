@@ -55,7 +55,7 @@ Step-by-step (Bangla): [docs/google-setup.md](docs/google-setup.md)
 2. **APIs & Services → Library** → enable **Google Drive API**.
 3. **OAuth consent screen** → External → add scope `.../auth/drive.file`. While the app is in *Testing*, add your Google account(s) as test users. To let anyone use it, click *Publish app* (`drive.file` is a non-sensitive scope, so no security review is needed).
 4. **Credentials → Create OAuth client ID**, three times:
-   - **Web application** — Authorized JavaScript origins: `http://localhost:5174` and your Vercel URL (e.g. `https://zenride.vercel.app`). Its client ID goes in `VITE_GOOGLE_WEB_CLIENT_ID`.
+   - **Web application** — Authorized JavaScript origins: `http://localhost:5174` and your Vercel URL (`https://zen.thenurulamin.com`). Its client ID goes in `VITE_GOOGLE_WEB_CLIENT_ID`.
    - **Android** — package `com.zenride.app`, SHA-1 of the release key:
      ```
      1D:CC:F6:32:90:8E:9A:DA:B0:51:A6:5B:19:8C:27:F4:E2:EC:DE:16

@@ -1,17 +1,44 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { haptic } from '../lib/haptics'
 import { back } from '../lib/router'
 import { Icon, type IconName } from './Icon'
 
-export function TopBar({ title, onBack, right }: { title?: ReactNode; onBack?: () => void; right?: ReactNode }) {
+/**
+ * iOS navigation bar. Sticky; turns into Liquid Glass once content scrolls under it.
+ * `inline` keeps the small centred title visible (pushed screens); otherwise the
+ * title only fades in after the large title has scrolled away.
+ */
+export function NavBar({ title, left, right, inline }: { title?: string; left?: ReactNode; right?: ReactNode; inline?: boolean }) {
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > (inline ? 4 : 44))
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [inline])
   return (
-    <header className="topbar">
-      <button className="circle-btn" onClick={onBack ?? (() => back())} aria-label="Back">
-        <Icon name="back" />
-      </button>
-      <h1 className="topbar-title">{title}</h1>
-      {right}
+    <header className={`navbar${scrolled ? ' scrolled' : ''}${inline ? ' inline' : ''}`}>
+      {left}
+      <span className="spacer" />
+      {title && <span className="nav-title">{title}</span>}
+      <div className="nav-end">{right}</div>
     </header>
+  )
+}
+
+export function TopBar({ title, onBack, right }: { title?: string; onBack?: () => void; right?: ReactNode }) {
+  return (
+    <NavBar
+      inline
+      title={title}
+      left={
+        <button className="circle-btn" onClick={onBack ?? (() => back())} aria-label="Back">
+          <Icon name="back" />
+        </button>
+      }
+      right={right}
+    />
   )
 }
 
@@ -95,6 +122,7 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
       className="switch"
       onClick={(e) => {
         e.stopPropagation()
+        haptic.tap()
         onChange(!checked)
       }}
     />
@@ -115,7 +143,14 @@ export function ToggleRow({
   onChange: (v: boolean) => void
 }) {
   return (
-    <div className="toggle-row" onClick={() => onChange(!checked)} role="presentation">
+    <div
+      className="toggle-row"
+      onClick={() => {
+        haptic.tap()
+        onChange(!checked)
+      }}
+      role="presentation"
+    >
       <Bubble icon={icon} />
       <span className="grow">
         <div className="t">{title}</div>
@@ -140,7 +175,15 @@ export function Tabs<T extends string>({
   return (
     <div className="tabs" role="group" aria-label={label}>
       {options.map((o) => (
-        <button type="button" key={o.value} aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
+        <button
+          type="button"
+          key={o.value}
+          aria-pressed={value === o.value}
+          onClick={() => {
+            if (value !== o.value) haptic.select()
+            onChange(o.value)
+          }}
+        >
           {o.label}
           {o.count != null && <span className="count">{o.count}</span>}
         </button>
@@ -199,7 +242,14 @@ export function ConfirmHost() {
           <div className="sheet-title">{req.title}</div>
           {req.text && <p className="sheet-text">{req.text}</p>}
           <div className="sheet-actions">
-            <button className={`btn btn-block ${req.danger ? 'btn-dark' : 'btn-primary'}`} onClick={() => close(true)} style={req.danger ? { background: 'var(--danger)', color: '#fff' } : undefined}>
+            <button
+              className={`btn btn-block ${req.danger ? 'btn-dark' : 'btn-primary'}`}
+              onClick={() => {
+                if (req.danger) haptic.warn()
+                close(true)
+              }}
+              style={req.danger ? { background: 'var(--ios-red)', color: '#fff' } : undefined}
+            >
               {req.confirm}
             </button>
             <button className="btn btn-block btn-secondary" onClick={() => close(false)}>
@@ -214,16 +264,19 @@ export function ConfirmHost() {
 
 /* ---------- toast ---------- */
 
-let toastImpl: ((m: string) => void) | null = null
-export const toast = (m: string) => toastImpl?.(m)
+let toastImpl: ((m: string, ok: boolean) => void) | null = null
+/** Glass banner at the top. `ok` adds a green check and a success haptic. */
+export const toast = (m: string, ok = true) => toastImpl?.(m, ok)
 
 export function ToastHost() {
-  const [msg, setMsg] = useState<{ text: string; key: number } | null>(null)
+  const [msg, setMsg] = useState<{ text: string; key: number; ok: boolean } | null>(null)
   useEffect(() => {
     let t: ReturnType<typeof setTimeout>
-    toastImpl = (text) => {
+    toastImpl = (text, ok) => {
       clearTimeout(t)
-      setMsg({ text, key: Date.now() })
+      if (ok) haptic.success()
+      else haptic.warn()
+      setMsg({ text, key: Date.now(), ok })
       t = setTimeout(() => setMsg(null), 2400)
     }
     return () => {
@@ -233,6 +286,15 @@ export function ToastHost() {
   }, [])
   return msg ? (
     <div className="toast" key={msg.key} role="status">
+      {msg.ok ? (
+        <span className="ok">
+          <Icon name="check" size={15} stroke={2.6} />
+        </span>
+      ) : (
+        <span className="ok" style={{ background: 'var(--ios-red)' }}>
+          <Icon name="close" size={13} stroke={2.6} />
+        </span>
+      )}
       {msg.text}
     </div>
   ) : null

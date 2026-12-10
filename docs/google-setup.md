@@ -1,6 +1,6 @@
 # Google Auth Platform setup — ধাপে ধাপে
 
-> `DOMAIN` = তোমার Vercel ঠিকানা, যেমন `zenride.vercel.app`। আগে Vercel-এ deploy করে নিলে ধাপ ৬-এ এটা লাগবে।
+> সাইট: `https://zen.thenurulamin.com` — নিচে যেখানে `DOMAIN` লেখা, সেখানে `zen.thenurulamin.com` বসাও।
 
 ## ধাপ ১ — Project configuration (তুমি এখন এখানে আছো)
 
@@ -65,7 +65,7 @@
 - Application home page: `https://DOMAIN/`
 - Application privacy policy link: `https://DOMAIN/privacy`
 - Application terms of service link: `https://DOMAIN/terms`
-- Authorized domains → **+ Add domain**: `DOMAIN`
+- Authorized domains → **+ Add domain**: `thenurulamin.com` (মূল ডোমেইন, subdomain না)
 - Developer contact: তোমার ইমেইল
 - **Save**
 

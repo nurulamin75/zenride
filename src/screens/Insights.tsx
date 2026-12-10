@@ -32,7 +32,7 @@ export function Insights() {
 
   return (
     <div className="screen">
-      <TabHeader />
+      <TabHeader title="Insights" />
       <h1 className="headline">
         Fuel <b>Insights</b>
       </h1>

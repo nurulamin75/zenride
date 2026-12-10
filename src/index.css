@@ -1,7 +1,9 @@
-@import '@fontsource/poppins/latin-300.css';
-@import '@fontsource/poppins/latin-400.css';
-@import '@fontsource/poppins/latin-500.css';
-@import '@fontsource/poppins/latin-600.css';
+/* SF Pro on Apple devices (system font); Inter everywhere else. */
+@import '@fontsource/inter/latin-300.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
 /* Only the Bengali range — loaded lazily by the browser when ৳ appears. */
 @import '@fontsource/noto-sans-bengali/bengali-400.css';
 
@@ -39,7 +41,7 @@
   --on-solid: #ffffff;
   --press: rgba(17, 17, 17, 0.05);
 
-  --sans: 'Poppins', 'Noto Sans Bengali', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Noto Sans Bengali', system-ui, 'Segoe UI', sans-serif;
 
   --r-card: 30px;
   --gutter: 18px;
@@ -1321,5 +1323,584 @@ select.rf-input {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ==================================================================
+   iOS layer — Liquid Glass, navigation bars, transitions
+   ================================================================== */
+:root {
+  --ios-green: #34c759;
+  --ios-red: #ff3b30;
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --spring-bouncy: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+  /* Liquid Glass (light) */
+  --glass-fill: rgba(255, 255, 255, 0.56);
+  --glass-fill-strong: rgba(250, 250, 252, 0.8);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-hi: rgba(255, 255, 255, 0.95);
+  --glass-lo: rgba(255, 255, 255, 0.35);
+  --glass-hair: rgba(0, 0, 0, 0.06);
+  --glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --glass-tint: rgba(17, 17, 17, 0.07);
+  --separator: rgba(60, 60, 67, 0.14);
+}
+:root[data-theme='dark'] {
+  --glass-fill: rgba(38, 39, 44, 0.5);
+  --glass-fill-strong: rgba(32, 33, 37, 0.82);
+  --glass-edge: rgba(255, 255, 255, 0.14);
+  --glass-hi: rgba(255, 255, 255, 0.22);
+  --glass-lo: rgba(255, 255, 255, 0.06);
+  --glass-hair: rgba(255, 255, 255, 0.05);
+  --glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --glass-tint: rgba(255, 255, 255, 0.12);
+  --separator: rgba(84, 84, 88, 0.45);
+  --ios-green: #30d158;
+  --ios-red: #ff453a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --glass-fill: rgba(38, 39, 44, 0.5);
+    --glass-fill-strong: rgba(32, 33, 37, 0.82);
+    --glass-edge: rgba(255, 255, 255, 0.14);
+    --glass-hi: rgba(255, 255, 255, 0.22);
+    --glass-lo: rgba(255, 255, 255, 0.06);
+    --glass-hair: rgba(255, 255, 255, 0.05);
+    --glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+    --glass-tint: rgba(255, 255, 255, 0.12);
+    --separator: rgba(84, 84, 88, 0.45);
+    --ios-green: #30d158;
+    --ios-red: #ff453a;
+  }
+}
+
+html,
+body {
+  font-size: 16px;
+  letter-spacing: -0.011em;
+  overscroll-behavior-y: auto;
+}
+button,
+a,
+.tab,
+.entry,
+.pcard {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The material: blur + saturation, a bright specular rim on top, a faint
+   inner glow at the bottom and a soft floating shadow. No gradients. */
+.glass {
+  background: var(--glass-fill);
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border: 0.5px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0.5px var(--glass-hi),
+    inset 0 -1px 1px var(--glass-lo),
+    inset 0 0 0 0.5px var(--glass-hair),
+    var(--glass-shadow);
+}
+.glass-strong {
+  background: var(--glass-fill-strong);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--glass-fill-strong);
+  }
+}
+
+/* ---------- Navigation bar (sticky, turns to glass on scroll) ---------- */
+.screen {
+  padding-top: 0;
+}
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: calc(var(--safe-top) + 8px) var(--gutter) 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: calc(var(--safe-top) + 72px);
+  transition: background 0.25s, box-shadow 0.25s, backdrop-filter 0.25s;
+}
+.navbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.25s;
+  background: var(--glass-fill-strong);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  box-shadow: 0 0.5px 0 var(--separator);
+}
+.navbar.scrolled::before {
+  opacity: 1;
+}
+.navbar .spacer {
+  flex: 1;
+}
+.nav-title {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 6px);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.3s var(--spring);
+}
+.navbar.scrolled .nav-title,
+.navbar.inline .nav-title {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.navbar .nav-end {
+  min-width: 56px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Round buttons become glass droplets */
+.circle-btn {
+  width: 50px;
+  height: 50px;
+  background: var(--glass-fill);
+  backdrop-filter: blur(20px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  border: 0.5px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0.5px var(--glass-hi),
+    inset 0 -1px 1px var(--glass-lo),
+    0 4px 16px rgba(0, 0, 0, 0.08),
+    0 1px 3px rgba(0, 0, 0, 0.06);
+  transition: transform 0.35s var(--spring-bouncy), background 0.2s;
+}
+.circle-btn:active {
+  transform: scale(0.88);
+  background: var(--glass-tint);
+}
+.circle-btn.outline {
+  border: 0.5px solid var(--glass-edge);
+}
+.circle-btn.solid {
+  background: var(--solid);
+  color: var(--on-solid);
+  border-color: transparent;
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.25), 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+.circle-btn .status {
+  top: 10px;
+  right: 10px;
+  border-color: transparent;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.pill-btn {
+  height: 50px;
+  background: var(--glass-fill);
+  backdrop-filter: blur(20px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  border: 0.5px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0.5px var(--glass-hi),
+    inset 0 -1px 1px var(--glass-lo),
+    0 4px 16px rgba(0, 0, 0, 0.08);
+  font-weight: 500;
+  transition: transform 0.35s var(--spring-bouncy);
+}
+.pill-btn:active {
+  transform: scale(0.94);
+}
+
+/* Large title (iOS) */
+.headline {
+  font-size: 34px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  margin: 4px 0 18px;
+}
+.headline b {
+  font-weight: 700;
+}
+
+/* ---------- Floating glass tab bar (iOS 26 style) ---------- */
+.tabbar {
+  bottom: calc(var(--safe-bottom) + 10px);
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 14px;
+}
+.tabbar-inner,
+:root[data-theme='dark'] .tabbar-inner {
+  flex: 1;
+  max-width: 420px;
+  margin: 0;
+  height: 66px;
+  padding: 0 5px;
+  gap: 0;
+  background: var(--glass-fill);
+  backdrop-filter: blur(24px) saturate(200%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  border: 0.5px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0.5px var(--glass-hi),
+    inset 0 -1px 1px var(--glass-lo),
+    inset 0 0 0 0.5px var(--glass-hair),
+    var(--glass-shadow);
+  position: relative;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .tabbar-inner {
+    background: var(--glass-fill);
+  }
+}
+.tab-lens {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  border-radius: 999px;
+  background: var(--glass-tint);
+  box-shadow: inset 0 1px 0.5px var(--glass-hi), inset 0 0 0 0.5px var(--glass-hair);
+  transition: transform 0.5s var(--spring-bouncy), width 0.5s var(--spring);
+  pointer-events: none;
+}
+.tab,
+.tab[aria-current='page'] {
+  flex: 1;
+  height: 56px;
+  min-width: 0;
+  padding: 0;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  background: transparent;
+  color: var(--muted);
+  position: relative;
+  z-index: 1;
+  transition: color 0.2s, transform 0.3s var(--spring-bouncy);
+}
+.tab:active {
+  transform: scale(0.9);
+}
+.tab .tab-label,
+.tab[aria-current='page'] .tab-label {
+  display: block;
+}
+.tab[aria-current='page'] {
+  color: var(--ink);
+}
+.fab {
+  width: 66px;
+  height: 66px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  color: #111;
+  background: color-mix(in srgb, var(--sun) 82%, transparent);
+  backdrop-filter: blur(24px) saturate(200%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  border: 0.5px solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.3),
+    var(--glass-shadow);
+  transition: transform 0.35s var(--spring-bouncy);
+}
+.fab:active {
+  transform: scale(0.88);
+}
+
+/* ---------- Sheets, alerts, toast ---------- */
+.scrim {
+  background: rgba(0, 0, 0, 0.22);
+}
+.sheet {
+  left: 8px;
+  right: 8px;
+  bottom: calc(8px + var(--safe-bottom));
+  border-radius: 38px;
+  background: var(--glass-fill-strong);
+  backdrop-filter: blur(30px) saturate(190%);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  border: 0.5px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0.5px var(--glass-hi),
+    0 20px 60px rgba(0, 0, 0, 0.22);
+  animation: rise 0.5s var(--spring);
+}
+.sheet .choice,
+.sheet .btn-secondary {
+  background: var(--glass-tint);
+  border-color: transparent;
+}
+.toast {
+  top: calc(var(--safe-top) + 10px);
+  bottom: auto;
+  background: var(--glass-fill-strong);
+  color: var(--ink);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 0.5px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0.5px var(--glass-hi), var(--glass-shadow);
+  padding: 12px 20px 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: toast-drop 0.55s var(--spring-bouncy);
+}
+.toast .ok {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ios-green);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+@keyframes toast-drop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -24px) scale(0.9);
+  }
+}
+
+/* ---------- Form footer: floating glass action ---------- */
+.form-footer {
+  position: sticky;
+  bottom: calc(var(--safe-bottom) + 10px);
+  margin: 18px -6px 0;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--glass-fill);
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border: 0.5px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0.5px var(--glass-hi), var(--glass-shadow);
+}
+.form-footer .btn {
+  height: 56px;
+}
+.form-footer .btn-danger {
+  border: 0;
+  background: transparent;
+  color: var(--ios-red);
+}
+
+/* ---------- Controls ---------- */
+.switch {
+  width: 51px;
+  height: 31px;
+  background: rgba(120, 120, 128, 0.16);
+}
+.switch::after {
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.06);
+  transition: transform 0.35s var(--spring-bouncy), width 0.2s;
+}
+.switch:active::after {
+  width: 33px;
+}
+.switch[aria-checked='true'],
+:root[data-theme='dark'] .switch[aria-checked='true'] {
+  background: var(--ios-green);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .switch[aria-checked='true'] {
+    background: var(--ios-green);
+  }
+}
+.switch[aria-checked='true']::after {
+  transform: translateX(20px);
+  background: #fff;
+}
+.switch[aria-checked='true']:active::after {
+  transform: translateX(14px);
+}
+.btn {
+  transition: transform 0.35s var(--spring-bouncy), background 0.15s, opacity 0.15s;
+}
+.btn:active {
+  transform: scale(0.96);
+}
+.pcard,
+.entry {
+  transition: transform 0.35s var(--spring-bouncy);
+}
+.pcard:active,
+.entry:active {
+  transform: scale(0.98);
+}
+.pills {
+  background: rgba(118, 118, 128, 0.12);
+}
+.pills button {
+  transition: background 0.25s, color 0.2s;
+}
+.pills button[aria-pressed='true'],
+:root[data-theme='dark'] .pills button[aria-pressed='true'] {
+  background: var(--glass-fill-strong);
+  color: var(--ink);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .pills button[aria-pressed='true'] {
+    background: #636366;
+    color: #fff;
+  }
+}
+
+/* ---------- iOS inset grouped lists ---------- */
+.ios-group {
+  background: var(--soft);
+  border-radius: 26px;
+  overflow: hidden;
+}
+.ios-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 16px;
+  text-align: left;
+  position: relative;
+  background: transparent;
+  cursor: pointer;
+}
+.ios-row:active {
+  background: var(--press);
+}
+.ios-row + .ios-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 62px;
+  height: 0.5px;
+  background: var(--separator);
+}
+.ios-row .ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ios-row .grow {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+}
+.ios-row .t {
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ios-row .s {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ios-row .value {
+  color: var(--muted);
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.ios-row .chev {
+  color: var(--faint);
+}
+.ios-row select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+  font-size: 16px;
+}
+.ios-row.danger .t {
+  color: var(--ios-red);
+}
+.group-label {
+  font-size: 13px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  margin: 0 16px 8px;
+}
+.group-foot {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 8px 16px 0;
+}
+
+/* ---------- Screen transitions (push / pop / tab swap) ---------- */
+main.push > * {
+  animation: ios-push 0.5s var(--spring) backwards;
+}
+main.pop > * {
+  animation: ios-pop 0.45s var(--spring) backwards;
+}
+main.swap > * {
+  animation: ios-swap 0.28s ease backwards;
+}
+@keyframes ios-push {
+  from {
+    transform: translateX(32%);
+    opacity: 0.4;
+  }
+}
+@keyframes ios-pop {
+  from {
+    transform: translateX(-24%);
+    opacity: 0.5;
+  }
+}
+@keyframes ios-swap {
+  from {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+}
+.screen {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  main > * {
+    animation: none !important;
   }
 }

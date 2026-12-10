@@ -2,7 +2,8 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { Icon, type IconName } from './components/Icon'
 import { ConfirmHost, ToastHost } from './components/ui'
 import { setStatusBar } from './lib/native'
-import { go, match, useRoute } from './lib/router'
+import { haptic } from './lib/haptics'
+import { go, match, navKind, useRoute } from './lib/router'
 import { isReady, subscribe, useStore } from './lib/store'
 import { FuelForm } from './screens/FuelForm'
 import { History } from './screens/History'
@@ -85,23 +86,45 @@ export default function App() {
 
   return (
     <div className="app">
-      <main key={path}>{screen}</main>
+      <main key={path} className={navKind()}>
+        {screen}
+      </main>
       {tabs && (
         <nav className="tabbar" aria-label="Main">
           <div className="tabbar-inner">
+            <span
+              className="tab-lens"
+              style={{ width: 'calc((100% - 10px) / 4)', transform: `translateX(${Math.max(0, TABS.findIndex((t) => t.path === path)) * 100}%)` }}
+            />
             {TABS.map((t) => (
               <button
                 key={t.path}
                 className="tab"
                 aria-label={t.label}
                 aria-current={path === t.path ? 'page' : undefined}
-                onClick={() => path !== t.path && go(t.path, { replace: true })}
+                onClick={() => {
+                  if (path === t.path) return
+                  haptic.tap()
+                  go(t.path, { replace: true })
+                }}
               >
-                <Icon name={t.icon} size={22} stroke={path === t.path ? 1.9 : 1.6} />
+                <Icon name={t.icon} size={24} stroke={path === t.path ? 2 : 1.7} />
                 <span className="tab-label">{t.label}</span>
               </button>
             ))}
           </div>
+          {hasVehicles && (
+            <button
+              className="fab"
+              aria-label="Add fuel"
+              onClick={() => {
+                haptic.tap()
+                go('/fuel/new')
+              }}
+            >
+              <Icon name="plus" size={28} stroke={2} />
+            </button>
+          )}
         </nav>
       )}
       <ConfirmHost />

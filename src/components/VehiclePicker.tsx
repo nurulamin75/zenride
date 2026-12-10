@@ -5,7 +5,8 @@ import { num } from '../lib/format'
 import { go } from '../lib/router'
 import { getState, updateSettings, useStore } from '../lib/store'
 import { Icon, vehicleIcon } from './Icon'
-import { Sheet } from './ui'
+import { haptic } from '../lib/haptics'
+import { NavBar, Sheet } from './ui'
 
 /** Black round button with the active vehicle's icon; opens the switcher sheet. */
 export function VehicleSwitcher() {
@@ -18,7 +19,12 @@ export function VehicleSwitcher() {
 
   return (
     <>
-      <button className="circle-btn solid" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={`Vehicle: ${active.name}. Switch vehicle`}>
+      <button
+        className="circle-btn solid"
+        onClick={() => {
+          haptic.tap()
+          setOpen(true)
+        }} aria-haspopup="dialog" aria-label={`Vehicle: ${active.name}. Switch vehicle`}>
         <Icon name={vehicleIcon(active.type)} size={24} />
       </button>
       <Sheet open={open} onClose={() => setOpen(false)}>
@@ -30,6 +36,7 @@ export function VehicleSwitcher() {
               className="choice"
               aria-current={v.id === active.id}
               onClick={() => {
+                if (v.id !== active.id) haptic.select()
                 updateSettings({ activeVehicleId: v.id })
                 setOpen(false)
               }}
@@ -79,19 +86,23 @@ export function useActiveVehicle() {
   return vehicles.find((v) => v.id === activeId) ?? vehicles[0] ?? null
 }
 
-/** Shared tab-screen header: [● vehicle]  ……  [○ backup]  [+ action] */
-export function TabHeader({ action }: { action?: { label: string; to: string } }) {
+/** Shared tab-screen header on a glass nav bar: [● vehicle]  title  [○ backup] [+ action] */
+export function TabHeader({ title, action }: { title?: string; action?: { label: string; to: string } }) {
   return (
-    <header className="header-row">
-      <VehicleSwitcher />
-      <span className="spacer" />
-      <BackupButton />
-      {action && (
-        <button className="pill-btn" onClick={() => go(action.to)}>
-          <Icon name="plus" size={20} /> {action.label}
-        </button>
-      )}
-    </header>
+    <NavBar
+      title={title}
+      left={<VehicleSwitcher />}
+      right={
+        <>
+          <BackupButton />
+          {action && (
+            <button className="pill-btn" onClick={() => go(action.to)} aria-label={action.label}>
+              <Icon name="plus" size={20} /> {action.label}
+            </button>
+          )}
+        </>
+      }
+    />
   )
 }
 

@@ -1,6 +1,7 @@
 import { useRef, type ReactNode } from 'react'
 import { Icon, type IconName } from '../components/Icon'
-import { ToggleRow, confirm, toast } from '../components/ui'
+import { NavBar, Switch, confirm, toast } from '../components/ui'
+import { haptic } from '../lib/haptics'
 import {
   applyRestore,
   backupNow,
@@ -56,18 +57,18 @@ export function useRestore() {
       if (!getSync().connected) {
         const r = await connectDrive()
         if (!r.remoteExists) {
-          toast('No backup found in your Drive yet')
+          toast('No backup found in your Drive yet', false)
           return false
         }
       }
       const remote = await fetchRemote()
       if (!remote) {
-        toast('No backup found in your Drive yet')
+        toast('No backup found in your Drive yet', false)
         return false
       }
       return confirmAndApply(remote.data, 'Google Drive')
     } catch (e) {
-      toast((e as Error).message)
+      toast((e as Error).message, false)
       return false
     }
   }
@@ -88,7 +89,7 @@ export function useRestore() {
           const data = await readBackupFile(f)
           await confirmAndApply(data, 'file')
         } catch (err) {
-          toast((err as Error).message)
+          toast((err as Error).message, false)
         }
       }}
     />
@@ -120,7 +121,7 @@ export function Settings() {
         else if (await backupNow()) toast('Backed up to Google Drive')
       } else if (await backupNow()) toast('Backed up to Google Drive')
     } catch (e) {
-      toast((e as Error).message)
+      toast((e as Error).message, false)
     }
   }
 
@@ -136,14 +137,15 @@ export function Settings() {
 
   return (
     <div className="screen">
-      <h1 className="headline" style={{ marginTop: 22 }}>
+      <NavBar title="Settings" />
+      <h1 className="headline">
         App <b>Settings</b>
       </h1>
       {fileInput}
 
       <section className="pcard sky">
         <div className="pcard-head">
-          <span className="bubble" style={{ position: 'relative' }}>
+          <span className="bubble">
             <Icon name="cloud" size={22} />
           </span>
           <span style={{ flex: 1, minWidth: 0 }}>
@@ -182,39 +184,41 @@ export function Settings() {
       </section>
 
       {sync.connected && (
-        <div className="stack" style={{ marginTop: 10 }}>
-          <ToggleRow icon="upload" title="Back up automatically" sub="After every change, when online" checked={s.autoBackup} onChange={(v) => updateSettings({ autoBackup: v })} />
+        <Group foot="Saved as ZenRide/zenride-backup.json in your Drive. ZenRide can only see files it created.">
+          <div className="ios-row" onClick={() => updateSettings({ autoBackup: !s.autoBackup })} role="presentation">
+            <Ico icon="upload" bg="#34C759" />
+            <span className="grow">
+              <div className="t">Back up automatically</div>
+            </span>
+            <Switch checked={s.autoBackup} onChange={(v) => updateSettings({ autoBackup: v })} label="Back up automatically" />
+          </div>
           <button
-            className="set-row danger"
+            className="ios-row danger"
             onClick={async () => {
-              if (await confirm({ title: 'Disconnect Google Drive?', text: 'Your backup stays in Drive. This device will stop backing up.', confirm: 'Disconnect' })) {
+              if (await confirm({ title: 'Disconnect Google Drive?', text: 'Your backup stays in Drive. This device will stop backing up.', confirm: 'Disconnect', danger: true })) {
                 await disconnectDrive()
                 toast('Disconnected')
               }
             }}
           >
-            <span className="rf-icon">
-              <Icon name="logout" size={20} />
-            </span>
+            <Ico icon="logout" bg="#FF3B30" />
             <span className="grow">
-              <div className="t">Disconnect</div>
+              <div className="t">Disconnect Google Drive</div>
             </span>
           </button>
-        </div>
+        </Group>
       )}
-      <p className="field-help" style={{ marginTop: 10 }}>
-        Saved as ZenRide/zenride-backup.json in your Drive. ZenRide can only see files it created.
-      </p>
 
-      <Group label="On this device">
-        <Row icon="upload" title="Export backup file" sub="Save a .json copy anywhere" onClick={() => exportToDevice().catch((e) => toast((e as Error).message))} />
-        <Row icon="download" title="Import backup file" sub="Replaces data on this device" onClick={fromFile} />
+      <Group label="On this device" foot="A backup file is a plain .json copy of everything. Importing replaces what's on this device.">
+        <Row icon="upload" bg="#007AFF" title="Export backup file" onClick={() => exportToDevice().catch((e) => toast((e as Error).message, false))} />
+        <Row icon="download" bg="#5856D6" title="Import backup file" onClick={fromFile} />
       </Group>
 
-      <Group label="Units & display">
-        <PickRow icon={<b>{s.currency.trim()}</b>} label="Currency" value={s.currency} options={CURRENCIES} onChange={(v) => updateSettings({ currency: v })} />
+      <Group label="Units & display" foot="Changing units relabels your numbers; it does not convert past entries.">
+        <PickRow icon={<b>{s.currency.trim()}</b>} bg="#34C759" label="Currency" value={s.currency} options={CURRENCIES} onChange={(v) => updateSettings({ currency: v })} />
         <PickRow<DistanceUnit>
           icon="ruler"
+          bg="#FF9500"
           label="Distance"
           value={s.distanceUnit}
           options={[
@@ -225,6 +229,7 @@ export function Settings() {
         />
         <PickRow<VolumeUnit>
           icon="drop"
+          bg="#0A84FF"
           label="Fuel volume"
           value={s.volumeUnit}
           options={[
@@ -235,6 +240,7 @@ export function Settings() {
         />
         <PickRow<Theme>
           icon="palette"
+          bg="#AF52DE"
           label="Appearance"
           value={s.theme}
           options={[
@@ -244,42 +250,57 @@ export function Settings() {
           ]}
           onChange={(v) => updateSettings({ theme: v })}
         />
-        <p className="field-help">Changing units relabels your numbers; it does not convert past entries.</p>
       </Group>
 
       <Group label="Garage">
-        <Row icon="bike" title="Manage vehicles" value={String(data.vehicles.length)} onClick={() => go('/vehicles')} />
+        <Row icon="bike" bg="#111111" title="Vehicles" value={String(data.vehicles.length)} onClick={() => go('/vehicles')} />
       </Group>
 
-      <p className="small muted" style={{ marginTop: 32, textAlign: 'center' }}>
-        ZenRide {__APP_VERSION__} · Your data stays on your device and in your own Drive.
+      <Group label="About">
+        <Row icon="info" bg="#8E8E93" title="Website" value="zen.thenurulamin.com" onClick={() => window.open('https://zen.thenurulamin.com', '_blank')} />
+        <Row icon="note" bg="#8E8E93" title="Privacy policy" onClick={() => window.open('https://zen.thenurulamin.com/privacy', '_blank')} />
+      </Group>
+
+      <p className="small muted" style={{ marginTop: 28, textAlign: 'center' }}>
+        ZenRide {__APP_VERSION__}
+        <br />
+        Your data stays on your device and in your own Drive.
       </p>
     </div>
   )
 }
 
-function Group({ label, children }: { label: string; children: ReactNode }) {
+function Group({ label, foot, children }: { label?: string; foot?: string; children: ReactNode }) {
   return (
     <section className="group">
-      <span className="group-label">{label}</span>
-      <div className="stack">{children}</div>
+      {label && <div className="group-label">{label}</div>}
+      <div className="ios-group">{children}</div>
+      {foot && <p className="group-foot">{foot}</p>}
     </section>
   )
 }
 
-function Row({ icon, title, sub, value, onClick }: { icon: IconName; title: string; sub?: string; value?: string; onClick: () => void }) {
+/** iOS Settings-style coloured icon square. */
+function Ico({ icon, bg }: { icon: IconName | ReactNode; bg: string }) {
   return (
-    <button className="set-row" onClick={onClick}>
-      <span className="rf-icon">
-        <Icon name={icon} size={20} />
-      </span>
+    <span className="ico" style={{ background: bg }}>
+      {typeof icon === 'string' ? <Icon name={icon as IconName} size={18} stroke={1.9} /> : icon}
+    </span>
+  )
+}
+
+function Row({ icon, bg, title, value, onClick }: { icon: IconName; bg: string; title: string; value?: string; onClick: () => void }) {
+  return (
+    <button className="ios-row" onClick={onClick}>
+      <Ico icon={icon} bg={bg} />
       <span className="grow">
         <div className="t">{title}</div>
-        {sub && <div className="s">{sub}</div>}
       </span>
       <span className="value">
         {value}
-        <Icon name="chevRight" size={18} />
+        <span className="chev">
+          <Icon name="chevRight" size={18} />
+        </span>
       </span>
     </button>
   )
@@ -287,28 +308,39 @@ function Row({ icon, title, sub, value, onClick }: { icon: IconName; title: stri
 
 function PickRow<T extends string>({
   icon,
+  bg,
   label,
   value,
   options,
   onChange,
 }: {
   icon: IconName | ReactNode
+  bg: string
   label: string
   value: T
   options: { value: T; label: string }[]
   onChange: (v: T) => void
 }) {
   return (
-    <label className="set-row">
-      <span className="rf-icon">{typeof icon === 'string' ? <Icon name={icon as IconName} size={20} /> : icon}</span>
+    <label className="ios-row">
+      <Ico icon={icon} bg={bg} />
       <span className="grow">
         <div className="t">{label}</div>
       </span>
       <span className="value">
         {options.find((o) => o.value === value)?.label}
-        <Icon name="chevDown" size={16} />
+        <span className="chev">
+          <Icon name="chevDown" size={16} />
+        </span>
       </span>
-      <select value={value} onChange={(e) => onChange(e.target.value as T)} aria-label={label}>
+      <select
+        value={value}
+        onChange={(e) => {
+          haptic.select()
+          onChange(e.target.value as T)
+        }}
+        aria-label={label}
+      >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
