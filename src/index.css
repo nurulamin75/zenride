@@ -2183,9 +2183,7 @@ body {
 .summary {
   margin-top: 4px;
   border-radius: var(--r-card);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
+  background: var(--soft);
   overflow: hidden;
 }
 .summary-head {
@@ -2224,7 +2222,7 @@ body {
 .summary-cols {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--separator);
 }
 .summary-col {
   display: flex;
@@ -2237,7 +2235,7 @@ body {
   color: inherit;
 }
 .summary-col + .summary-col {
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--separator);
 }
 .summary-col .k,
 .summary-col .u {
@@ -2269,7 +2267,7 @@ body {
   width: 100%;
   height: 4px;
   border-radius: 2px;
-  background: var(--soft-2);
+  background: var(--surface);
   overflow: hidden;
 }
 .summary-col .bar i {

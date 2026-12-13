@@ -44,8 +44,7 @@ struct SummaryCard: View {
             }
             .fixedSize(horizontal: false, vertical: true)
         }
-        .background(Color(.systemBackground), in: .rect(cornerRadius: 28, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(Color(.separator).opacity(0.5), lineWidth: 1))
+        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 28, style: .continuous))
     }
 
     private func oilColumn(_ unit: String) -> some View {
