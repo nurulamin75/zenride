@@ -59,7 +59,7 @@ export function Home() {
         {subtitle && <span className="sub">{subtitle}</span>}
       </h1>
 
-      <SummaryCard monthKey={month.key} spent={month.fuel + month.service + month.expense} ridden={ridden} stats={stats} oil={oil} s={s} />
+      <SummaryCard monthKey={month.key} spent={month.fuel + month.service + month.expense} ridden={ridden} stats={stats} s={s} />
 
       {stats.avgEconomy == null ? (
         <p className="field-help" style={{ marginTop: 8, padding: '0 6px' }}>

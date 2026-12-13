@@ -55,11 +55,6 @@ enum Num {
         v.formatted(.number.precision(.fractionLength(0...digits)).locale(Locale(identifier: "en_US")))
     }
 
-    /// 950, 1.2k, 13k
-    static func compact(_ v: Double) -> String {
-        v >= 10000 ? "\(n(v / 1000))k" : v >= 1000 ? "\(n(v / 1000, 1))k" : n(v)
-    }
-
     /// For text fields and CSV: no thousands separators.
     static func plain(_ v: Double, _ digits: Int = 2) -> String {
         n(v, digits).replacingOccurrences(of: ",", with: "")

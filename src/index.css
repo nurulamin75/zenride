@@ -557,6 +557,19 @@ p {
 .chip2 .v.dim {
   color: var(--faint);
 }
+.summary-chips {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.summary-chips .chip2 {
+  padding: 12px 12px 13px;
+}
+.summary-chips .chip2 small {
+  display: block;
+  margin: 1px 0 0;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--muted);
+}
 
 /* ------------------------------------------------------------------
    Buttons
@@ -2177,118 +2190,6 @@ body {
 .doc-row .tag {
   flex: none;
 }
-/* ==================================================================
-   Home summary card
-   ================================================================== */
-.summary {
-  margin-top: 4px;
-  border-radius: var(--r-card);
-  background: var(--soft);
-  overflow: hidden;
-}
-.summary-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 20px 20px 16px;
-}
-.summary-head h2 {
-  font-size: 1.375rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-.summary-head .sub {
-  margin-top: 2px;
-  font-size: 0.9375rem;
-  color: var(--muted);
-}
-.summary-pill {
-  flex: none;
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 2px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: var(--sky);
-  color: var(--sky-bar);
-  font-size: 0.875rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.summary-cols {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--separator);
-}
-.summary-col {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  min-width: 0;
-  padding: 16px 14px 18px;
-  text-align: left;
-  color: inherit;
-}
-.summary-col + .summary-col {
-  border-left: 1px solid var(--separator);
-}
-.summary-col .k,
-.summary-col .u {
-  max-width: 100%;
-  font-size: 0.8125rem;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.summary-col .v {
-  max-width: 100%;
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.summary-col .v.good {
-  color: var(--ok);
-}
-.summary-col .v.dim {
-  color: var(--faint);
-}
-.summary-col .bar {
-  width: 100%;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--surface);
-  overflow: hidden;
-}
-.summary-col .bar i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--ok);
-}
-.summary-col.soon .bar i {
-  background: var(--warn);
-}
-.summary-col.soon .v {
-  color: var(--warn);
-}
-.summary-col.due .bar i {
-  background: var(--danger);
-}
-.summary-col.due .v {
-  color: var(--danger);
-}
-
 /* ==================================================================
    "+" toolbar button and its glass menu
    ================================================================== */

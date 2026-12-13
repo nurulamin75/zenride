@@ -1941,6 +1941,17 @@
         }
       }
     },
+    "Last mileage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শেষ মাইলেজ"
+          }
+        }
+      }
+    },
     "Last paid %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3785,6 +3796,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "গতকাল"
+          }
+        }
+      }
+    },
+    "Avg. mileage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গড় মাইলেজ"
+          }
+        }
+      }
+    },
+    "Avg. mileage ≈" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গড় মাইলেজ ≈"
           }
         }
       }

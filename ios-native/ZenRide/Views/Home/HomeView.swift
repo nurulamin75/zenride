@@ -51,7 +51,7 @@ struct HomeView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 SummaryCard(monthKey: thisMonth, stats: stats, spent: month?.total ?? 0,
-                            ridden: store.data.distance(v, in: thisMonth), oil: oil) { editor = .service(nil, .engine_oil) }
+                            ridden: store.data.distance(v, in: thisMonth))
 
                 if stats.avgEconomy == nil {
                     Text(stats.fills == 0 ? L("Log a fill-up to start tracking mileage.") : L("Mileage appears after your next fill-up — any amount works."))
