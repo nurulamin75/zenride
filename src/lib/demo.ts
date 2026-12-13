@@ -31,6 +31,16 @@ export function seedDemo(theme: 'light' | 'dark' | 'system' = 'light') {
     id: uid(), vehicleId: vid, date: iso(ago), odometer: odo, kind, cost, createdAt: ago, ...extra,
   })
   d.services = [svc(58, 14150, 'engine_oil', 950, { note: 'Motul 10W-40' }), svc(30, 14650, 'chain', 350, { nextDueDistance: 16000 })]
+  d.expenses = [
+    { id: uid(), vehicleId: vid, date: iso(20), kind: 'wash', amount: 150, createdAt: 1 },
+    { id: uid(), vehicleId: vid, date: iso(9), kind: 'parking', amount: 60, createdAt: 2 },
+    { id: uid(), vehicleId: vid, date: iso(40), kind: 'accessory', title: 'Helmet visor', amount: 1200, createdAt: 3 },
+  ]
+  d.trips = [{ id: uid(), vehicleId: vid, date: iso(5), startOdometer: 15200, endOdometer: 15284, purpose: 'work', note: 'Client visit, Gulshan', createdAt: 1 }]
+  d.docs = [
+    { id: uid(), kind: 'licence', number: 'DK0123456', expiresOn: iso(-400), createdAt: 1 },
+    { id: uid(), kind: 'tax_token', vehicleId: vid, expiresOn: iso(-12), createdAt: 2 },
+  ]
   d.settings.activeVehicleId = vid
   d.settings.theme = theme
   d.updatedAt = Date.now()

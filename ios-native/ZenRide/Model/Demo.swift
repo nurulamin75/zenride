@@ -24,6 +24,17 @@ enum Demo {
             ServiceLog(id: "s1", vehicleId: vid, date: iso(60), odometer: 8200, kind: .engine_oil, title: nil, cost: 650, nextDueDistance: nil, nextDueDate: nil, note: "Motul 10W-40", createdAt: 1),
             ServiceLog(id: "s2", vehicleId: vid, date: iso(30), odometer: 8500, kind: .brakes, title: nil, cost: 300, nextDueDistance: 10500, nextDueDate: nil, note: nil, createdAt: 2),
         ]
+        d.expenses = [
+            ExpenseLog(id: "x1", vehicleId: vid, date: iso(20), kind: .parking, title: nil, amount: 60, odometer: nil, note: "Bashundhara City", createdAt: 1),
+            ExpenseLog(id: "x2", vehicleId: vid, date: iso(5), kind: .wash, title: nil, amount: 150, odometer: 8880, note: nil, createdAt: 2),
+        ]
+        d.trips = [
+            Trip(id: "t1", vehicleId: vid, date: iso(3), startOdometer: 8880, endOdometer: 8942, purpose: .work, note: "Client visit, Uttara", createdAt: 1),
+        ]
+        d.docs = [
+            RideDocument(id: "d1", kind: .licence, vehicleId: nil, title: nil, number: "DK0123456", expiresOn: Day.string(Calendar.current.date(byAdding: .year, value: 3, to: .now)!), createdAt: 1),
+            RideDocument(id: "d2", kind: .tax_token, vehicleId: vid, title: nil, number: nil, expiresOn: iso(-12), createdAt: 2),
+        ]
         d.settings.activeVehicleId = vid
         d.updatedAt = 1
         return d

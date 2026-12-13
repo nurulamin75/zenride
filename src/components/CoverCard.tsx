@@ -6,6 +6,7 @@ import { saveVehicle } from '../lib/store'
 import type { Vehicle } from '../types'
 import { Icon, vehicleIcon } from './Icon'
 import { Sheet, confirm, toast } from './ui'
+import { t } from '../lib/i18n'
 
 /**
  * Rounded cover photo for the active vehicle, with the odometer on a glass plate.
@@ -27,7 +28,7 @@ export function CoverCard({ v, odometer, unit }: { v: Vehicle; odometer: number;
     try {
       const cover = await compressCover(file)
       saveVehicle({ ...v, cover })
-      toast('Cover photo updated')
+      toast(t('Cover photo updated'))
     } catch (e) {
       toast((e as Error).message, false)
     } finally {
@@ -37,16 +38,16 @@ export function CoverCard({ v, odometer, unit }: { v: Vehicle; odometer: number;
 
   const remove = async () => {
     setMenu(false)
-    if (await confirm({ title: 'Remove cover photo?', confirm: 'Remove', danger: true })) {
+    if (await confirm({ title: t('Remove cover photo?'), confirm: t('Remove'), danger: true })) {
       saveVehicle({ ...v, cover: undefined })
-      toast('Cover photo removed')
+      toast(t('Cover photo removed'))
     }
   }
 
   return (
     <section className={`cover${v.cover ? '' : ' empty'}`} aria-labelledby={`cover-${v.id}`}>
       {v.cover ? (
-        <img className="cover-img" src={v.cover} alt={`Cover photo of ${v.name}`} />
+        <img className="cover-img" src={v.cover} alt={t('Cover photo of {name}', { name: v.name })} />
       ) : (
         <div className="cover-glyph" aria-hidden="true">
           <Icon name={vehicleIcon(v.type)} size={120} stroke={1.1} />
@@ -56,7 +57,7 @@ export function CoverCard({ v, odometer, unit }: { v: Vehicle; odometer: number;
       {v.cover ? (
         <button
           className="circle-btn cover-cam"
-          aria-label="Change cover photo"
+          aria-label={t('Change cover photo')}
           aria-haspopup="dialog"
           onClick={() => {
             haptic.tap()
@@ -68,13 +69,13 @@ export function CoverCard({ v, odometer, unit }: { v: Vehicle; odometer: number;
         </button>
       ) : (
         <button className="pill-btn cover-cam" onClick={pick} disabled={busy}>
-          <Icon name="photoPlus" size={20} /> {busy ? 'Adding…' : 'Add cover photo'}
+          <Icon name="photoPlus" size={20} /> {busy ? t('Adding…') : t('Add cover photo')}
         </button>
       )}
 
       <div className="cover-plate">
         <h2 className="k" id={`cover-${v.id}`}>
-          Odometer
+          {t('Odometer')}
         </h2>
         <div className="v">
           {num(odometer)}
@@ -94,17 +95,17 @@ export function CoverCard({ v, odometer, unit }: { v: Vehicle; odometer: number;
         }}
       />
 
-      <Sheet open={menu} onClose={() => setMenu(false)} label="Cover photo">
-        <h2 className="sheet-title">Cover photo</h2>
+      <Sheet open={menu} onClose={() => setMenu(false)} label={t('Cover photo')}>
+        <h2 className="sheet-title">{t('Cover photo')}</h2>
         <div className="sheet-actions">
           <button className="btn btn-primary btn-block" onClick={pick}>
-            <Icon name="photo" size={20} /> Choose a new photo
+            <Icon name="photo" size={20} /> {t('Choose a new photo')}
           </button>
           <button className="btn btn-secondary btn-block" onClick={remove} style={{ color: 'var(--ios-red)' }}>
-            <Icon name="photoX" size={20} /> Remove photo
+            <Icon name="photoX" size={20} /> {t('Remove photo')}
           </button>
           <button className="btn btn-ghost btn-block" onClick={() => setMenu(false)}>
-            Cancel
+            {t('Cancel')}
           </button>
         </div>
       </Sheet>

@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
-import { EntryRow, sortEntries, type Entry } from '../components/Entries'
+import { EntryRow, entryCost, vehicleEntries, type Entry } from '../components/Entries'
 import { Tabs } from '../components/ui'
 import { TabHeader, useActiveVehicle } from '../components/VehiclePicker'
-import { economySegments, fuelFor, servicesFor } from '../lib/calc'
-import { fmtMonth, money } from '../lib/format'
+import { economySegments, fuelFor } from '../lib/calc'
+import { fmtMonth, money, num } from '../lib/format'
+import { t } from '../lib/i18n'
 import { useStore } from '../lib/store'
 
-type Filter = 'all' | 'fuel' | 'service'
+type Filter = 'all' | Entry['t']
 
 export function History() {
   const data = useStore((d) => d)
@@ -14,47 +15,45 @@ export function History() {
   const s = data.settings
   const [filter, setFilter] = useState<Filter>('all')
 
-  const { groups, counts } = useMemo(() => {
-    if (!v) return { groups: [], counts: { fuel: 0, service: 0 } }
-    const fuel = fuelFor(data, v.id)
-    const services = servicesFor(data, v.id)
-    const econ = new Map(economySegments(fuel).map((x) => [x.endId, x.economy]))
-    const list = sortEntries([
-      ...(filter !== 'service' ? fuel.map((e): Entry => ({ t: 'fuel', e })) : []),
-      ...(filter !== 'fuel' ? services.map((e): Entry => ({ t: 'service', e })) : []),
-    ])
-    const out: { key: string; total: number; items: Entry[]; econ: Map<string, number> }[] = []
-    for (const item of list) {
+  const { groups, counts, econ } = useMemo(() => {
+    const counts = { all: 0, fuel: 0, service: 0, expense: 0, trip: 0 }
+    if (!v) return { groups: [], counts, econ: new Map<string, number>() }
+    const all = vehicleEntries(data, v.id)
+    for (const x of all) counts[x.t]++
+    counts.all = all.length
+    const out: { key: string; total: number; distance: number; items: Entry[] }[] = []
+    for (const item of all) {
+      if (filter !== 'all' && item.t !== filter) continue
       const key = item.e.date.slice(0, 7)
       let g = out.at(-1)
-      if (!g || g.key !== key) out.push((g = { key, total: 0, items: [], econ }))
+      if (!g || g.key !== key) out.push((g = { key, total: 0, distance: 0, items: [] }))
       g.items.push(item)
-      g.total += item.t === 'fuel' ? item.e.total : item.e.cost
+      g.total += entryCost(item)
+      if (item.t === 'trip') g.distance += item.e.endOdometer - item.e.startOdometer
     }
-    return { groups: out, counts: { fuel: fuel.length, service: services.length } }
+    return { groups: out, counts, econ: new Map(economySegments(fuelFor(data, v.id)).map((x) => [x.endId, x.economy])) }
   }, [data, v, filter])
+
+  const options: { value: Filter; label: string; count: number }[] = [
+    { value: 'all', label: t('All'), count: counts.all },
+    { value: 'fuel', label: t('Fuel'), count: counts.fuel },
+    { value: 'service', label: t('Service'), count: counts.service },
+    { value: 'expense', label: t('Expense'), count: counts.expense },
+    { value: 'trip', label: t('Trip'), count: counts.trip },
+  ]
 
   return (
     <div className="screen">
-      <TabHeader title="Log" />
+      <TabHeader title={t('Log')} />
       <h1 className="headline">
-        Ride <b>Log</b>
+        {t('Ride')} <b>{t('Log')}</b>
       </h1>
-      <Tabs
-        label="Filter"
-        value={filter}
-        onChange={setFilter}
-        options={[
-          { value: 'all', label: 'All', count: counts.fuel + counts.service },
-          { value: 'fuel', label: 'Fuel', count: counts.fuel },
-          { value: 'service', label: 'Service', count: counts.service },
-        ]}
-      />
+      <Tabs label={t('Filter')} value={filter} onChange={setFilter} options={options.filter((o) => o.value === 'all' || o.value === filter || o.count > 0)} />
 
       {groups.length === 0 ? (
         <div className="empty" style={{ marginTop: 18 }}>
-          <div className="empty-title">No entries yet</div>
-          Fill-ups and services you log will show up here.
+          <div className="empty-title">{t('No entries yet')}</div>
+          {t('Fill-ups, services, expenses and trips you log will show up here.')}
         </div>
       ) : (
         groups.map((g) => {
@@ -66,13 +65,13 @@ export function History() {
                   {m.short} {m.year}
                 </span>
                 <span className="num">
-                  <span className="sr-only">total </span>
-                  {money(g.total, s)}
+                  <span className="sr-only">{t('total')} </span>
+                  {filter === 'trip' ? `${num(g.distance)} ${s.distanceUnit}` : money(g.total, s)}
                 </span>
               </h2>
               <div className="entries">
                 {g.items.map((item) => (
-                  <EntryRow key={item.e.id} item={item} s={s} economy={item.t === 'fuel' ? g.econ.get(item.e.id) : undefined} />
+                  <EntryRow key={item.e.id} item={item} s={s} economy={item.t === 'fuel' ? econ.get(item.e.id) : undefined} />
                 ))}
               </div>
             </section>

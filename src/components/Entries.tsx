@@ -1,61 +1,114 @@
-import type { FuelLog, ServiceLog, Settings } from '../types'
-import { fmtDate, money, num, serviceLabel } from '../lib/format'
+import type { AppData, ExpenseLog, FuelLog, ServiceLog, Settings, Trip } from '../types'
+import { expenseLabel, fmtDate, money, num, purposeLabel, serviceLabel } from '../lib/format'
+import { t } from '../lib/i18n'
 import { go } from '../lib/router'
-import { Icon, serviceIcon } from './Icon'
+import { Icon, expenseIcon, serviceIcon, type IconName } from './Icon'
 
-export type Entry = { t: 'fuel'; e: FuelLog } | { t: 'service'; e: ServiceLog }
+export type Entry =
+  | { t: 'fuel'; e: FuelLog }
+  | { t: 'service'; e: ServiceLog }
+  | { t: 'expense'; e: ExpenseLog }
+  | { t: 'trip'; e: Trip }
+
+const odometerOf = (x: Entry) => (x.t === 'trip' ? x.e.endOdometer : (x.e.odometer ?? 0))
 
 export const sortEntries = (list: Entry[]) =>
-  list.sort((a, b) => b.e.date.localeCompare(a.e.date) || b.e.odometer - a.e.odometer || b.e.createdAt - a.e.createdAt)
+  list.sort((a, b) => b.e.date.localeCompare(a.e.date) || odometerOf(b) - odometerOf(a) || b.e.createdAt - a.e.createdAt)
+
+/** Every logged entry for a vehicle, newest first. */
+export const vehicleEntries = (d: AppData, vehicleId: string) => {
+  const mine = <T extends { vehicleId: string }>(xs: T[]) => xs.filter((x) => x.vehicleId === vehicleId)
+  return sortEntries([
+    ...mine(d.fuel).map((e): Entry => ({ t: 'fuel', e })),
+    ...mine(d.services).map((e): Entry => ({ t: 'service', e })),
+    ...mine(d.expenses).map((e): Entry => ({ t: 'expense', e })),
+    ...mine(d.trips).map((e): Entry => ({ t: 'trip', e })),
+  ])
+}
+
+/** What an entry cost; trips cost nothing on their own. */
+export const entryCost = (x: Entry) => (x.t === 'fuel' ? x.e.total : x.t === 'service' ? x.e.cost : x.t === 'expense' ? x.e.amount : 0)
 
 export function EntryRow({ item, s, economy }: { item: Entry; s: Settings; economy?: number }) {
+  const unit = s.distanceUnit
   if (item.t === 'fuel') {
     const f = item.e
     return (
-      <button
-        className="entry"
-        onClick={() => go(`/fuel/${f.id}`)}
-      >
-        <span className="entry-icon" aria-hidden="true">
-          <Icon name="fuel" size={20} />
-        </span>
-        <span className="entry-main">
-          <span className="t num">
-            <span className="sr-only">Fuel, </span>
-            {money(f.total, s)}
-          </span>
-          <span className="s num">
-            {num(f.volume, 2)} {s.volumeUnit === 'L' ? 'Litre' : 'gal'}
-            {!f.full && ' · partial'}
-          </span>
-        </span>
-        <span className="entry-end">
-          <span className="t">{fmtDate(f.date)}</span>
-          <span className="s num">
-            {economy != null ? `${num(economy, 1)} ${s.distanceUnit}/${s.volumeUnit}` : `${num(f.odometer)} ${s.distanceUnit}`}
-          </span>
-        </span>
-      </button>
+      <Row
+        to={`/fuel/${f.id}`}
+        icon="fuel"
+        kind={t('Fuel')}
+        title={money(f.total, s)}
+        sub={`${num(f.volume, 2)} ${s.volumeUnit === 'L' ? t('Litre') : 'gal'}${f.full ? '' : ` · ${t('partial')}`}`}
+        date={f.date}
+        end={economy != null ? `${num(economy, 1)} ${unit}/${s.volumeUnit}` : `${num(f.odometer)} ${unit}`}
+        photo={Boolean(f.photo)}
+      />
     )
   }
-  const v = item.e
+  if (item.t === 'service') {
+    const v = item.e
+    return (
+      <Row
+        to={`/service/${v.id}`}
+        icon={serviceIcon(v.kind)}
+        title={v.title?.trim() || serviceLabel(v.kind)}
+        sub={v.cost ? money(v.cost, s) : t('No cost')}
+        date={v.date}
+        end={`${num(v.odometer)} ${unit}`}
+        photo={Boolean(v.photo)}
+      />
+    )
+  }
+  if (item.t === 'expense') {
+    const x = item.e
+    return (
+      <Row
+        to={`/expense/${x.id}`}
+        icon={expenseIcon(x.kind)}
+        title={x.title?.trim() || expenseLabel(x.kind)}
+        sub={money(x.amount, s)}
+        date={x.date}
+        end={x.odometer ? `${num(x.odometer)} ${unit}` : expenseLabel(x.kind)}
+        photo={Boolean(x.photo)}
+      />
+    )
+  }
+  const tr = item.e
   return (
-    <button
-      className="entry"
-      onClick={() => go(`/service/${v.id}`)}
-    >
+    <Row
+      to={`/trip/${tr.id}`}
+      icon="route"
+      kind={t('Trip')}
+      title={`${num(tr.endOdometer - tr.startOdometer, 1)} ${unit}`}
+      sub={tr.note?.trim() || purposeLabel(tr.purpose)}
+      date={tr.date}
+      end={purposeLabel(tr.purpose)}
+    />
+  )
+}
+
+function Row({ to, icon, kind, title, sub, date, end, photo }: { to: string; icon: IconName; kind?: string; title: string; sub: string; date: string; end: string; photo?: boolean }) {
+  return (
+    <button className="entry" onClick={() => go(to)}>
       <span className="entry-icon" aria-hidden="true">
-        <Icon name={serviceIcon(v.kind)} size={20} />
+        <Icon name={icon} size={20} />
       </span>
       <span className="entry-main">
-        <span className="t">{v.title?.trim() || serviceLabel(v.kind)}</span>
-        <span className="s num">{v.cost ? money(v.cost, s) : 'No cost'}</span>
+        <span className="t num">
+          {kind && <span className="sr-only">{kind}, </span>}
+          {title}
+          {photo && (
+            <span className="entry-photo" title={t('Has a receipt photo')}>
+              <Icon name="photo" size={14} />
+            </span>
+          )}
+        </span>
+        <span className="s num">{sub}</span>
       </span>
       <span className="entry-end">
-        <span className="t">{fmtDate(v.date)}</span>
-        <span className="s num">
-          {num(v.odometer)} {s.distanceUnit}
-        </span>
+        <span className="t">{fmtDate(date)}</span>
+        <span className="s num">{end}</span>
       </span>
     </button>
   )

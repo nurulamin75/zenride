@@ -56,6 +56,11 @@ export default defineConfig({
           { src: '/pwa-512.png', sizes: '512x512', type: 'image/png' },
           { src: '/pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        shortcuts: [
+          { name: 'Log fuel', url: '/app/#/fuel/new', icons: [{ src: '/pwa-192.png', sizes: '192x192' }] },
+          { name: 'Log service', url: '/app/#/service/new', icons: [{ src: '/pwa-192.png', sizes: '192x192' }] },
+          { name: 'Log expense', url: '/app/#/expense/new', icons: [{ src: '/pwa-192.png', sizes: '192x192' }] },
+        ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],

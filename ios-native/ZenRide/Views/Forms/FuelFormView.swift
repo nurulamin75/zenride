@@ -1,24 +1,5 @@
 import SwiftUI
 
-/// Number field that keeps the user's text (so "4." or "4,5" don't get reformatted while typing).
-struct NumberField: View {
-    let title: String
-    @Binding var text: String
-    var unit: String? = nil
-    var prompt: String = "0"
-    var body: some View {
-        LabeledContent {
-            HStack(spacing: 6) {
-                TextField(title, text: $text, prompt: Text(prompt))
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
-                    .monospacedDigit()
-                if let unit { Text(unit).foregroundStyle(.secondary) }
-            }
-        } label: { Text(title) }
-    }
-}
-
 struct FuelFormView: View {
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -33,48 +14,48 @@ struct FuelFormView: View {
     @State private var full = false
     @State private var station = ""
     @State private var note = ""
+    @State private var photo: String?
     @State private var confirmDelete = false
     @State private var tried = false
     @State private var saved = 0
 
-    private func str(_ v: Double?) -> String { v.map { $0 == 0 ? "" : Num.n($0, 2).replacingOccurrences(of: ",", with: "") } ?? "" }
+    private func str(_ v: Double?) -> String { v.map { $0 == 0 ? "" : Num.plain($0) } ?? "" }
 
     var body: some View {
         let s = store.settings
         let vehicle = store.data.vehicles.first { $0.id == vehicleId }
-        let lastOdo = vehicle.map { v in store.data.fuel(for: v.id).filter { $0.id != existing?.id }.map(\.odometer).max() ?? store.data.currentOdometer(v) } ?? 0
+        let guess = vehicle.flatMap { store.data.estimatedOdometer($0) } ?? vehicle.map { store.data.currentOdometer($0) } ?? 0
         let nOdo = Num.parse(odo), nVol = Num.parse(vol), nTotal = Num.parse(total)
         let valid = vehicle != nil && (nOdo ?? -1) >= 0 && (nVol ?? 0) > 0 && (nTotal ?? -1) >= 0
 
         NavigationStack {
             Form {
                 if store.data.vehicles.count > 1 && existing == nil {
-                    Picker("Vehicle", selection: $vehicleId) {
+                    Picker(L("Vehicle"), selection: $vehicleId) {
                         ForEach(store.data.vehicles) { Text($0.name).tag($0.id) }
                     }
                 }
                 Section {
-                    NumberField(title: "Odometer", text: $odo, unit: s.distanceUnit.rawValue, prompt: lastOdo > 0 ? Num.n(lastOdo).replacingOccurrences(of: ",", with: "") : "0")
-                    if let n = nOdo, existing == nil, n < lastOdo {
-                        Text("Lower than the last reading (\(Num.n(lastOdo)))").font(.footnote).foregroundStyle(Color.warnText)
-                    }
-                    NumberField(title: "Fuel added", text: Binding(get: { vol }, set: { vol = $0; recalc(from: .volume) }), unit: s.volumeUnit.rawValue, prompt: "0.00")
-                    NumberField(title: "Price / \(s.volumeUnit.rawValue)", text: Binding(get: { price }, set: { price = $0; recalc(from: .price) }), unit: s.currency.trimmingCharacters(in: .whitespaces), prompt: "0.00")
-                    NumberField(title: "Total paid", text: Binding(get: { total }, set: { total = $0; recalc(from: .total) }), unit: s.currency.trimmingCharacters(in: .whitespaces))
-                    DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
+                    NumberField(title: L("Odometer"), text: $odo, unit: s.distanceUnit.rawValue, prompt: guess > 0 ? Num.plain(guess, 0) : "0")
+                    OdometerWarning(vehicleId: vehicleId, odometer: nOdo, date: date, excluding: existing?.id)
+                    NumberField(title: L("Fuel added"), text: Binding(get: { vol }, set: { vol = $0; recalc(from: .volume) }), unit: s.volumeUnit.rawValue, prompt: "0.00")
+                    NumberField(title: L("Price / %@", s.volumeUnit.rawValue), text: Binding(get: { price }, set: { price = $0; recalc(from: .price) }),
+                                unit: s.currency.trimmingCharacters(in: .whitespaces), prompt: "0.00")
+                    NumberField(title: L("Total paid"), text: Binding(get: { total }, set: { total = $0; recalc(from: .total) }), unit: s.currency.trimmingCharacters(in: .whitespaces))
+                    DatePicker(L("Date"), selection: $date, in: ...Date.now, displayedComponents: .date)
                 } footer: {
-                    if tried && !valid { Text("Enter the odometer, fuel added and total paid.").foregroundStyle(.red) }
+                    if tried && !valid { Text(L("Enter the odometer, fuel added and total paid.")).foregroundStyle(.red) }
                 }
 
                 Section {
-                    Toggle("Filled the tank to full", isOn: $full)
+                    Toggle(L("Filled the tank to full"), isOn: $full)
                 } footer: {
-                    Text("Optional. Mileage works either way — full fills make it exact.")
+                    Text(L("Optional. Mileage works either way — full fills make it exact."))
                 }
 
                 if let seg = preview(vehicle) {
                     Section {
-                        LabeledContent(seg.exact ? "Mileage since last full tank" : "Mileage since last fill (estimate)") {
+                        LabeledContent(seg.exact ? L("Mileage since last full tank") : L("Mileage since last fill (estimate)")) {
                             Text("\(Num.n(seg.economy, 1)) \(s.economyUnit)").fontWeight(.semibold).monospacedDigit()
                         }
                     }
@@ -82,26 +63,28 @@ struct FuelFormView: View {
                 }
 
                 Section {
-                    TextField("Station (optional)", text: $station)
-                    TextField("Note (optional)", text: $note, axis: .vertical).lineLimit(2...5)
+                    TextField(L("Station (optional)"), text: $station)
+                    TextField(L("Note (optional)"), text: $note, axis: .vertical).lineLimit(2...5)
                 }
 
+                PhotoField(photo: $photo)
+
                 if existing != nil {
-                    Section { Button("Delete fill-up", role: .destructive) { confirmDelete = true } }
+                    Section { Button(L("Delete fill-up"), role: .destructive) { confirmDelete = true } }
                 }
             }
-            .navigationTitle(existing == nil ? "New fuel log" : "Edit fuel log")
+            .navigationTitle(existing == nil ? L("New fuel log") : L("Edit fuel log"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(L("Cancel"), systemImage: "xmark") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", systemImage: "checkmark") {
+                    Button(L("Save"), systemImage: "checkmark") {
                         tried = true
                         guard valid, let v = vehicle, let nOdo, let nVol, let nTotal else { return }
                         let p = Num.parse(price) ?? 0
                         store.save(FuelLog(id: existing?.id ?? newId(), vehicleId: v.id, date: Day.string(date), odometer: nOdo, volume: nVol,
                                            pricePerUnit: p > 0 ? p : nTotal / nVol, total: nTotal, full: full,
-                                           station: station.isEmpty ? nil : station, note: note.isEmpty ? nil : note,
+                                           station: station.nilIfBlank, note: note.nilIfBlank, photo: photo,
                                            createdAt: existing?.createdAt ?? nowMs()))
                         saved += 1
                         dismiss()
@@ -109,12 +92,12 @@ struct FuelFormView: View {
                     .buttonStyle(.glassProminent)
                 }
             }
-            .confirmationDialog("Delete this fill-up?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Delete", role: .destructive) {
+            .confirmationDialog(L("Delete this fill-up?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(L("Delete"), role: .destructive) {
                     if let e = existing { store.deleteFuel(e.id) }
                     dismiss()
                 }
-            } message: { Text("This can't be undone.") }
+            } message: { Text(L("This can't be undone.")) }
             .sensoryFeedback(.success, trigger: saved)
             .onAppear(perform: load)
         }
@@ -147,14 +130,15 @@ struct FuelFormView: View {
         if let e = existing {
             vehicleId = e.vehicleId
             date = Day.date(e.date)
-            odo = Num.n(e.odometer, 1).replacingOccurrences(of: ",", with: "")
+            odo = Num.plain(e.odometer, 1)
             vol = str(e.volume); price = str(e.pricePerUnit); total = str(e.total)
-            full = e.full; station = e.station ?? ""; note = e.note ?? ""
+            full = e.full; station = e.station ?? ""; note = e.note ?? ""; photo = e.photo
         } else {
             vehicleId = store.activeVehicle?.id ?? ""
             let history = store.data.fuel(for: vehicleId).sorted { $0.date < $1.date }
             price = str(history.last?.pricePerUnit)
             full = history.last?.full ?? false // remember what this rider usually does
+            station = store.data.lastStation(vehicleId) ?? ""
         }
     }
 }

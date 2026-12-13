@@ -17,6 +17,7 @@ export interface Vehicle {
   /** Cover photo as a compressed JPEG data URL (kept small so it fits in backups). */
   cover?: string
   createdAt: number
+  updatedAt?: number
 }
 
 export interface FuelLog {
@@ -31,7 +32,11 @@ export interface FuelLog {
   full: boolean
   station?: string
   note?: string
+  /** Receipt or pump photo as a compressed JPEG data URL. */
+  photo?: string
   createdAt: number
+  /** Last edit time; the newer copy wins when two devices' data are merged. */
+  updatedAt?: number
 }
 
 export type ServiceKind =
@@ -59,20 +64,72 @@ export interface ServiceLog {
   nextDueDistance?: number // absolute odometer reading
   nextDueDate?: string
   note?: string
+  photo?: string
   createdAt: number
+  updatedAt?: number
+}
+
+export type ExpenseKind = 'parking' | 'toll' | 'wash' | 'fine' | 'accessory' | 'insurance' | 'tax' | 'other'
+
+export interface ExpenseLog {
+  id: string
+  vehicleId: string
+  date: string
+  kind: ExpenseKind
+  title?: string
+  amount: number
+  odometer?: number
+  note?: string
+  photo?: string
+  createdAt: number
+  updatedAt?: number
+}
+
+export type TripPurpose = 'work' | 'personal'
+
+export interface Trip {
+  id: string
+  vehicleId: string
+  date: string
+  startOdometer: number
+  endOdometer: number
+  purpose: TripPurpose
+  note?: string
+  createdAt: number
+  updatedAt?: number
+}
+
+export type DocKind = 'licence' | 'registration' | 'insurance' | 'tax_token' | 'fitness' | 'other'
+
+/** A paper the rider keeps on file. An attached file lives in Google Drive; only its details are stored here. */
+export interface RideDocument {
+  id: string
+  kind: DocKind
+  /** Empty for personal papers such as a driving licence. */
+  vehicleId?: string
+  title?: string
+  number?: string
+  expiresOn?: string // yyyy-mm-dd
+  driveFileId?: string
+  mimeType?: string
+  createdAt: number
+  updatedAt?: number
 }
 
 export type DistanceUnit = 'km' | 'mi'
 export type VolumeUnit = 'L' | 'gal'
 export type Theme = 'system' | 'light' | 'dark'
+export type Language = 'en' | 'bn'
 
 export interface Settings {
   currency: string
   distanceUnit: DistanceUnit
   volumeUnit: VolumeUnit
   theme: Theme
+  language: Language
   activeVehicleId?: string
   autoBackup: boolean
+  notifications: boolean
 }
 
 export interface AppData {
@@ -80,6 +137,11 @@ export interface AppData {
   vehicles: Vehicle[]
   fuel: FuelLog[]
   services: ServiceLog[]
+  expenses: ExpenseLog[]
+  trips: Trip[]
+  docs: RideDocument[]
+  /** Deleted record ID → deletion time, so a merge doesn't bring deleted entries back. */
+  deleted: Record<string, number>
   settings: Settings
   updatedAt: number
 }

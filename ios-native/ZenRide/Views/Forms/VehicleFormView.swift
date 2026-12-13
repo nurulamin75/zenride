@@ -28,53 +28,59 @@ struct VehicleFormView: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Type", selection: $type) {
+                    Picker(L("Type"), selection: $type) {
                         ForEach(VehicleType.allCases) { Label($0.label, systemImage: $0.symbol).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                     .onChange(of: type) { _, t in
-                        if !touchedOil { oilKm = Num.n(t.defaultOilKm).replacingOccurrences(of: ",", with: ""); oilMonths = "\(t.defaultOilMonths)" }
+                        if !touchedOil { oilKm = Num.plain(t.defaultOilKm, 0); oilMonths = "\(t.defaultOilMonths)" }
                     }
                 }
                 Section {
-                    TextField("Name", text: $name, prompt: Text(type == .car ? "Family car" : "Daily rider"))
-                    TextField("Make (optional)", text: $make, prompt: Text(type == .car ? "Make, e.g. Toyota" : "Make, e.g. Suzuki"))
-                    TextField("Model (optional)", text: $model, prompt: Text(type == .car ? "Model, e.g. Axio" : "Model, e.g. Access 125"))
-                    NumberField(title: "Year", text: $year, prompt: "Optional")
-                    TextField("Plate (optional)", text: $plate)
-                } header: { Text("Details") } footer: {
-                    if tried && !nameOK { Text("Give it a name.").foregroundStyle(.red) }
+                    TextField(L("Name"), text: $name, prompt: Text(type == .car ? L("Family car") : L("Daily rider")))
+                    TextField(L("Make (optional)"), text: $make, prompt: Text(type == .car ? L("Make, e.g. Toyota") : L("Make, e.g. Suzuki")))
+                    TextField(L("Model (optional)"), text: $model, prompt: Text(type == .car ? L("Model, e.g. Axio") : L("Model, e.g. Access 125")))
+                    NumberField(title: L("Year"), text: $year, prompt: L("Optional"))
+                    TextField(L("Plate (optional)"), text: $plate)
+                } header: { Text(L("Details")) } footer: {
+                    if tried && !nameOK { Text(L("Give it a name.")).foregroundStyle(.red) }
                 }
                 Section {
-                    NumberField(title: "Odometer today", text: $odo, unit: s.distanceUnit.rawValue)
-                    NumberField(title: "Tank size", text: $tank, unit: s.volumeUnit.rawValue, prompt: "Optional")
+                    NumberField(title: L("Odometer today"), text: $odo, unit: s.distanceUnit.rawValue)
+                    NumberField(title: L("Tank size"), text: $tank, unit: s.volumeUnit.rawValue, prompt: L("Optional"))
                 }
                 Section {
-                    NumberField(title: "Every", text: Binding(get: { oilKm }, set: { oilKm = $0; touchedOil = true }), unit: s.distanceUnit.rawValue)
-                    NumberField(title: "Or every", text: Binding(get: { oilMonths }, set: { oilMonths = $0; touchedOil = true }), unit: "months")
-                } header: { Text("Engine oil interval") } footer: {
-                    Text("Whichever comes first. Mineral oil usually needs changing sooner than synthetic — check your manual.")
+                    NumberField(title: L("Every"), text: Binding(get: { oilKm }, set: { oilKm = $0; touchedOil = true }), unit: s.distanceUnit.rawValue)
+                    NumberField(title: L("Or every"), text: Binding(get: { oilMonths }, set: { oilMonths = $0; touchedOil = true }), unit: L("months"))
+                } header: { Text(L("Engine oil interval")) } footer: {
+                    Text(L("Whichever comes first. Mineral oil usually needs changing sooner than synthetic — check your manual."))
                 }
-                if existing != nil { Section { Button("Delete vehicle", role: .destructive) { confirmDelete = true } } }
+                if let e = existing {
+                    Section {
+                        ShareLink(item: ExportFile(name: AppData.shareFileName(e), type: .json, data: Store.encode(store.data.sharing(e))),
+                                  preview: SharePreview("ZenRide · \(e.name)")) {
+                            Label(L("Share vehicle"), systemImage: "square.and.arrow.up")
+                        }
+                    } footer: {
+                        Text(L("Sends this vehicle and its whole log as a file. Importing it on another phone combines the two logs."))
+                    }
+                    Section { Button(L("Delete vehicle"), role: .destructive) { confirmDelete = true } }
+                }
             }
-            .navigationTitle(existing == nil ? "New vehicle" : "Edit vehicle")
+            .navigationTitle(existing == nil ? L("New vehicle") : L("Edit vehicle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                if existing != nil || !store.data.vehicles.isEmpty {
-                    ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } }
-                } else {
-                    ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } }
-                }
+                ToolbarItem(placement: .cancellationAction) { Button(L("Cancel"), systemImage: "xmark") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", systemImage: "checkmark") {
+                    Button(L("Save"), systemImage: "checkmark") {
                         tried = true
                         guard nameOK else { return }
                         let y = Int(year) ?? 0
                         store.save(Vehicle(id: existing?.id ?? newId(), name: name.trimmingCharacters(in: .whitespaces).isEmpty ? fallback : name,
-                                           type: type, make: make.isEmpty ? nil : make, model: model.isEmpty ? nil : model,
-                                           year: y > 1900 ? y : nil, plate: plate.isEmpty ? nil : plate,
+                                           type: type, make: make.nilIfBlank, model: model.nilIfBlank,
+                                           year: y > 1900 ? y : nil, plate: plate.nilIfBlank,
                                            tankCapacity: Num.parse(tank).flatMap { $0 > 0 ? $0 : nil }, startOdometer: Num.parse(odo) ?? 0,
                                            oilIntervalDistance: Num.parse(oilKm) ?? 0, oilIntervalMonths: Int(oilMonths) ?? 0,
                                            cover: existing?.cover, createdAt: existing?.createdAt ?? nowMs()))
@@ -83,16 +89,16 @@ struct VehicleFormView: View {
                     .buttonStyle(.glassProminent)
                 }
             }
-            .confirmationDialog("Delete \(existing?.name ?? "vehicle")?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Delete vehicle", role: .destructive) { if let e = existing { store.deleteVehicle(e.id) }; dismiss() }
-            } message: { Text("This also deletes its fill-ups and services. This can't be undone.") }
+            .confirmationDialog(L("Delete %@?", existing?.name ?? L("vehicle")), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(L("Delete vehicle"), role: .destructive) { if let e = existing { store.deleteVehicle(e.id) }; dismiss() }
+            } message: { Text(L("This also deletes its fill-ups, services, expenses and trips. Its documents are kept as personal papers.")) }
             .onAppear {
                 guard !loaded, let e = existing else { loaded = true; return }
                 loaded = true
                 type = e.type; name = e.name; make = e.make ?? ""; model = e.model ?? ""; year = e.year.map(String.init) ?? ""
-                plate = e.plate ?? ""; odo = Num.n(e.startOdometer).replacingOccurrences(of: ",", with: "")
-                tank = e.tankCapacity.map { Num.n($0, 1) } ?? ""
-                oilKm = Num.n(e.oilIntervalDistance).replacingOccurrences(of: ",", with: ""); oilMonths = "\(e.oilIntervalMonths)"
+                plate = e.plate ?? ""; odo = Num.plain(e.startOdometer, 0)
+                tank = e.tankCapacity.map { Num.plain($0, 1) } ?? ""
+                oilKm = Num.plain(e.oilIntervalDistance, 0); oilMonths = "\(e.oilIntervalMonths)"
                 touchedOil = true
             }
         }

@@ -4,6 +4,7 @@ options:
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
+  developmentLanguage: en
 packages:
   GoogleSignIn:
     url: https://github.com/google/GoogleSignIn-iOS
@@ -37,13 +38,17 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
-        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: ZenRide uses a photo you pick as your vehicle's cover.
-        INFOPLIST_KEY_NSCameraUsageDescription: ZenRide can take a photo of your vehicle for its cover.
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: ZenRide uses photos you pick for vehicle covers, receipts and documents.
+        INFOPLIST_KEY_NSCameraUsageDescription: ZenRide can take photos of your vehicle, receipts and documents.
         SWIFT_STRICT_CONCURRENCY: complete
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     info:
       path: ZenRide/Resources/Info.plist
       properties:
         CFBundleDisplayName: ZenRide
+        CFBundleLocalizations:
+          - en
+          - bn
         GIDClientID: 343947684646-n27pr43qeh3n1o4rmin7upnvhn5cs9mf.apps.googleusercontent.com
         GIDServerClientID: 343947684646-4edp8uujpiibmqlf7lmbd902ggfl9390.apps.googleusercontent.com
         CFBundleURLTypes:
@@ -55,6 +60,6 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
-        NSPhotoLibraryUsageDescription: ZenRide uses a photo you pick as your vehicle's cover.
-        NSCameraUsageDescription: ZenRide can take a photo of your vehicle for its cover.
+        NSPhotoLibraryUsageDescription: ZenRide uses photos you pick for vehicle covers, receipts and documents.
+        NSCameraUsageDescription: ZenRide can take photos of your vehicle, receipts and documents.
         ITSAppUsesNonExemptEncryption: false

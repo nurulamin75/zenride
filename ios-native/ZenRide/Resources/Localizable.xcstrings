@@ -1,0 +1,3790 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%1$@ in %2$@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ সালে %1$@"
+          }
+        }
+      }
+    },
+    "%1$@ per %2$@ · %3$@ this month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রতি %2$@ %1$@ · এই মাসে %3$@"
+          }
+        }
+      }
+    },
+    "%1$@: fuel %2$@ · service %3$@ · other %4$@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: জ্বালানি %2$@ · সার্ভিস %3$@ · অন্যান্য %4$@"
+          }
+        }
+      }
+    },
+    "%@ avg" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গড় %@"
+          }
+        }
+      }
+    },
+    "%@ days ago" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ দিন আগে"
+          }
+        }
+      }
+    },
+    "%@ days late" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ দিন দেরি"
+          }
+        }
+      }
+    },
+    "%@ expenses" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@টি খরচ"
+          }
+        }
+      }
+    },
+    "%@ fill-ups" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@টি ফিল-আপ"
+          }
+        }
+      }
+    },
+    "%@ fills" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ বার"
+          }
+        }
+      }
+    },
+    "%@ in %@ days — check the reading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ দিনে %1$@ — রিডিংটা দেখে নিন"
+          }
+        }
+      }
+    },
+    "%@ is due in 3 days" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — 3 দিন পর সময় হবে"
+          }
+        }
+      }
+    },
+    "%@ is due today" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — আজ সময় হয়েছে"
+          }
+        }
+      }
+    },
+    "%@ left" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ বাকি"
+          }
+        }
+      }
+    },
+    "%@ months ago" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ মাস আগে"
+          }
+        }
+      }
+    },
+    "%@ over" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ বেশি"
+          }
+        }
+      }
+    },
+    "%@ services" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@টি সার্ভিস"
+          }
+        }
+      }
+    },
+    "%@ trips" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@টি ট্রিপ"
+          }
+        }
+      }
+    },
+    "%@ vehicles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@টি গাড়ি"
+          }
+        }
+      }
+    },
+    "%@%% used" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%% ব্যবহৃত"
+          }
+        }
+      }
+    },
+    ",\nevery " : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ",\nপ্রতিটি "
+          }
+        }
+      }
+    },
+    "1 fill" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 বার"
+          }
+        }
+      }
+    },
+    "1 vehicle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1টি গাড়ি"
+          }
+        }
+      }
+    },
+    "12M" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 মাস"
+          }
+        }
+      }
+    },
+    "3M" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 মাস"
+          }
+        }
+      }
+    },
+    "6M" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 মাস"
+          }
+        }
+      }
+    },
+    "A full tank goes about %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ফুল ট্যাংকে প্রায় %@ চলে"
+          }
+        }
+      }
+    },
+    "A quiet logbook for your bike, scooter or car." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনার বাইক, স্কুটার বা গাড়ির একটি শান্ত লগবুক।"
+          }
+        }
+      }
+    },
+    "Accessory" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এক্সেসরিজ"
+          }
+        }
+      }
+    },
+    "Add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "যোগ করুন"
+          }
+        }
+      }
+    },
+    "Add a photo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছবি যোগ করুন"
+          }
+        }
+      }
+    },
+    "Add cover photo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কভার ছবি যোগ করুন"
+          }
+        }
+      }
+    },
+    "Add document" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কাগজ যোগ করুন"
+          }
+        }
+      }
+    },
+    "Add expense" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "খরচ যোগ করুন"
+          }
+        }
+      }
+    },
+    "Add fuel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জ্বালানি যোগ করুন"
+          }
+        }
+      }
+    },
+    "Add receipt photo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "রসিদের ছবি যোগ করুন"
+          }
+        }
+      }
+    },
+    "Add service" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সার্ভিস যোগ করুন"
+          }
+        }
+      }
+    },
+    "Add trip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ট্রিপ যোগ করুন"
+          }
+        }
+      }
+    },
+    "Add vehicle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গাড়ি যোগ করুন"
+          }
+        }
+      }
+    },
+    "Add your driving licence, registration, insurance or tax token to keep them in one place." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ড্রাইভিং লাইসেন্স, রেজিস্ট্রেশন, ইন্স্যুরেন্স বা ট্যাক্স টোকেন যোগ করে সব এক জায়গায় রাখুন।"
+          }
+        }
+      }
+    },
+    "Add your first vehicle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রথম গাড়ি যোগ করুন"
+          }
+        }
+      }
+    },
+    "Air filter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এয়ার ফিল্টার"
+          }
+        }
+      }
+    },
+    "All" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সব"
+          }
+        }
+      }
+    },
+    "All time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সব সময়"
+          }
+        }
+      }
+    },
+    "Allow notifications for ZenRide in the iPhone Settings app to get reminders." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "রিমাইন্ডার পেতে iPhone-এর Settings অ্যাপে ZenRide-এর নোটিফিকেশন চালু করুন।"
+          }
+        }
+      }
+    },
+    "Amount" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পরিমাণ"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "থিম"
+          }
+        }
+      }
+    },
+    "At odometer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ওডোমিটারে"
+          }
+        }
+      }
+    },
+    "Attached files are saved in your Google Drive, in ZenRide/Documents." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সংযুক্ত ফাইল আপনার Google Drive-এর ZenRide/Documents ফোল্ডারে থাকে।"
+          }
+        }
+      }
+    },
+    "Automatic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "স্বয়ংক্রিয়"
+          }
+        }
+      }
+    },
+    "Average" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গড়"
+          }
+        }
+      }
+    },
+    "Average mileage: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গড় মাইলেজ: %@"
+          }
+        }
+      }
+    },
+    "Average ≈" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গড় ≈"
+          }
+        }
+      }
+    },
+    "Avg price / %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গড় দাম / %@"
+          }
+        }
+      }
+    },
+    "Back up automatically" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "স্বয়ংক্রিয় ব্যাকআপ"
+          }
+        }
+      }
+    },
+    "Back up now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এখনই ব্যাকআপ"
+          }
+        }
+      }
+    },
+    "Back up to Drive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drive-এ ব্যাকআপ"
+          }
+        }
+      }
+    },
+    "Backed up %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যাকআপ হয়েছে %@"
+          }
+        }
+      }
+    },
+    "Backed up to your own Drive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনার নিজের Drive-এ ব্যাকআপ"
+          }
+        }
+      }
+    },
+    "Backup contains %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যাকআপে আছে %@।"
+          }
+        }
+      }
+    },
+    "Backup saved" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যাকআপ সংরক্ষিত"
+          }
+        }
+      }
+    },
+    "Battery" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যাটারি"
+          }
+        }
+      }
+    },
+    "Belongs to" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কার"
+          }
+        }
+      }
+    },
+    "Best %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সেরা %@"
+          }
+        }
+      }
+    },
+    "Best month for mileage: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সেরা মাইলেজের মাস: %@"
+          }
+        }
+      }
+    },
+    "Brakes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্রেক"
+          }
+        }
+      }
+    },
+    "Brand and grade, e.g. 10W-40" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্র্যান্ড ও গ্রেড, যেমন 10W-40"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বাতিল"
+          }
+        }
+      }
+    },
+    "Car" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গাড়ি"
+          }
+        }
+      }
+    },
+    "Chain & sprocket" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "চেইন ও স্প্রোকেট"
+          }
+        }
+      }
+    },
+    "Change cover photo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কভার ছবি বদলান"
+          }
+        }
+      }
+    },
+    "Changes waiting to back up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পরিবর্তন ব্যাকআপের অপেক্ষায়"
+          }
+        }
+      }
+    },
+    "Choose a PDF or image file" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF বা ছবির ফাইল বেছে নিন"
+          }
+        }
+      }
+    },
+    "Choose a new photo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নতুন ছবি বেছে নিন"
+          }
+        }
+      }
+    },
+    "Choose a photo or a PDF." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "একটি ছবি বা PDF বেছে নিন।"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বন্ধ"
+          }
+        }
+      }
+    },
+    "Compare vehicles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গাড়ির তুলনা"
+          }
+        }
+      }
+    },
+    "Connect Google Drive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Drive যুক্ত করুন"
+          }
+        }
+      }
+    },
+    "Connect Google Drive in Settings to attach a photo or PDF." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছবি বা PDF যুক্ত করতে সেটিংসে Google Drive যুক্ত করুন।"
+          }
+        }
+      }
+    },
+    "Connect Google Drive in Settings to attach photos and PDFs. Expiry reminders work without it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছবি ও PDF যুক্ত করতে সেটিংসে Google Drive যুক্ত করুন। মেয়াদের রিমাইন্ডার এটা ছাড়াই কাজ করে।"
+          }
+        }
+      }
+    },
+    "Connected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "যুক্ত"
+          }
+        }
+      }
+    },
+    "Coolant" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কুল্যান্ট"
+          }
+        }
+      }
+    },
+    "Cost" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "খরচ"
+          }
+        }
+      }
+    },
+    "Couldn't read that file." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ফাইলটি পড়া যায়নি।"
+          }
+        }
+      }
+    },
+    "Cover photo of %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@-এর কভার ছবি"
+          }
+        }
+      }
+    },
+    "Currency" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মুদ্রা"
+          }
+        }
+      }
+    },
+    "Daily rider" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "রোজকার বাইক"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ডার্ক"
+          }
+        }
+      }
+    },
+    "Date" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "তারিখ"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মুছুন"
+          }
+        }
+      }
+    },
+    "Delete %@?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ মুছবেন?"
+          }
+        }
+      }
+    },
+    "Delete document" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কাগজ মুছুন"
+          }
+        }
+      }
+    },
+    "Delete expense" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "খরচ মুছুন"
+          }
+        }
+      }
+    },
+    "Delete fill-up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ফিল-আপ মুছুন"
+          }
+        }
+      }
+    },
+    "Delete service" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সার্ভিস মুছুন"
+          }
+        }
+      }
+    },
+    "Delete this document?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই কাগজটি মুছবেন?"
+          }
+        }
+      }
+    },
+    "Delete this expense?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই খরচটি মুছবেন?"
+          }
+        }
+      }
+    },
+    "Delete this fill-up?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই ফিল-আপটি মুছবেন?"
+          }
+        }
+      }
+    },
+    "Delete this service?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই সার্ভিসটি মুছবেন?"
+          }
+        }
+      }
+    },
+    "Delete this trip?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই ট্রিপটি মুছবেন?"
+          }
+        }
+      }
+    },
+    "Delete trip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ট্রিপ মুছুন"
+          }
+        }
+      }
+    },
+    "Delete vehicle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গাড়ি মুছুন"
+          }
+        }
+      }
+    },
+    "Details" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বিবরণ"
+          }
+        }
+      }
+    },
+    "Dirham (AED)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "দিরহাম (AED)"
+          }
+        }
+      }
+    },
+    "Disconnect" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বিচ্ছিন্ন করুন"
+          }
+        }
+      }
+    },
+    "Disconnect Google Drive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Drive বিচ্ছিন্ন করুন"
+          }
+        }
+      }
+    },
+    "Disconnect Google Drive?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Drive বিচ্ছিন্ন করবেন?"
+          }
+        }
+      }
+    },
+    "Distance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "দূরত্ব"
+          }
+        }
+      }
+    },
+    "Distance measured" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মাপা দূরত্ব"
+          }
+        }
+      }
+    },
+    "Distance: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "দূরত্ব: %@"
+          }
+        }
+      }
+    },
+    "Documents" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কাগজপত্র"
+          }
+        }
+      }
+    },
+    "Dollar ($)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ডলার ($)"
+          }
+        }
+      }
+    },
+    "Drive access wasn't allowed. Tap Connect again and tick the Google Drive box on Google's screen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drive-এর অনুমতি দেওয়া হয়নি। আবার Connect চাপুন এবং Google-এর স্ক্রিনে Google Drive বক্সে টিক দিন।"
+          }
+        }
+      }
+    },
+    "Driving licence" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ড্রাইভিং লাইসেন্স"
+          }
+        }
+      }
+    },
+    "Due now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এখনই করুন"
+          }
+        }
+      }
+    },
+    "Due on" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নির্ধারিত তারিখ"
+          }
+        }
+      }
+    },
+    "Edit %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ সম্পাদনা"
+          }
+        }
+      }
+    },
+    "Edit expense" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "খরচ সম্পাদনা"
+          }
+        }
+      }
+    },
+    "Edit fuel log" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জ্বালানি সম্পাদনা"
+          }
+        }
+      }
+    },
+    "Edit service" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সার্ভিস সম্পাদনা"
+          }
+        }
+      }
+    },
+    "Edit trip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ট্রিপ সম্পাদনা"
+          }
+        }
+      }
+    },
+    "Edit vehicle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গাড়ি সম্পাদনা"
+          }
+        }
+      }
+    },
+    "End odometer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শেষ ওডোমিটার"
+          }
+        }
+      }
+    },
+    "Engine oil" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ইঞ্জিন অয়েল"
+          }
+        }
+      }
+    },
+    "Engine oil interval" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ইঞ্জিন অয়েল বদলানোর সময়"
+          }
+        }
+      }
+    },
+    "Enter the amount." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "টাকার পরিমাণ লিখুন।"
+          }
+        }
+      }
+    },
+    "Enter the odometer reading." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ওডোমিটার রিডিং লিখুন।"
+          }
+        }
+      }
+    },
+    "Enter the odometer, fuel added and total paid." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ওডোমিটার, জ্বালানির পরিমাণ ও মোট দাম লিখুন।"
+          }
+        }
+      }
+    },
+    "Entries from the backup are combined with this device. Nothing here is lost; the newest edit wins." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যাকআপের এন্ট্রিগুলো এই ডিভাইসের সাথে মিলিয়ে নেওয়া হবে। এখানকার কিছুই হারাবে না; সবচেয়ে নতুন পরিবর্তনটি থাকবে।"
+          }
+        }
+      }
+    },
+    "Euro (€)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ইউরো (€)"
+          }
+        }
+      }
+    },
+    "Every" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রতি"
+          }
+        }
+      }
+    },
+    "Every " : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রতিটি "
+          }
+        }
+      }
+    },
+    "Expense" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "খরচ"
+          }
+        }
+      }
+    },
+    "Expired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মেয়াদ শেষ"
+          }
+        }
+      }
+    },
+    "Expires %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মেয়াদ শেষ %@"
+          }
+        }
+      }
+    },
+    "Expires in 14 days" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 দিন পর মেয়াদ শেষ"
+          }
+        }
+      }
+    },
+    "Expires on" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মেয়াদ শেষ"
+          }
+        }
+      }
+    },
+    "Expires today" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আজ মেয়াদ শেষ"
+          }
+        }
+      }
+    },
+    "Export CSV" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSV এক্সপোর্ট"
+          }
+        }
+      }
+    },
+    "Export backup file" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যাকআপ ফাইল এক্সপোর্ট"
+          }
+        }
+      }
+    },
+    "Family car" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পারিবারিক গাড়ি"
+          }
+        }
+      }
+    },
+    "File" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ফাইল"
+          }
+        }
+      }
+    },
+    "Fill-ups" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ফিল-আপ"
+          }
+        }
+      }
+    },
+    "Fill-ups, services, expenses and trips you log will show up here." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনার লেখা ফিল-আপ, সার্ভিস, খরচ ও ট্রিপ এখানে দেখাবে।"
+          }
+        }
+      }
+    },
+    "Filled the tank to full" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ট্যাংক ফুল করেছি"
+          }
+        }
+      }
+    },
+    "Fine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জরিমানা"
+          }
+        }
+      }
+    },
+    "Fitness certificate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ফিটনেস সার্টিফিকেট"
+          }
+        }
+      }
+    },
+    "Fuel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জ্বালানি"
+          }
+        }
+      }
+    },
+    "Fuel added" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জ্বালানি নেওয়া"
+          }
+        }
+      }
+    },
+    "Fuel bought" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কেনা জ্বালানি"
+          }
+        }
+      }
+    },
+    "Fuel price" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জ্বালানির দাম"
+          }
+        }
+      }
+    },
+    "Fuel spend" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জ্বালানি খরচ"
+          }
+        }
+      }
+    },
+    "Fuel volume" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জ্বালানির একক"
+          }
+        }
+      }
+    },
+    "Fuel: %1$@ (%2$@ fill-ups)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জ্বালানি: %1$@ (%2$@টি ফিল-আপ)"
+          }
+        }
+      }
+    },
+    "Full-tank range" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ফুল ট্যাংকে দূরত্ব"
+          }
+        }
+      }
+    },
+    "Gallons" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গ্যালন"
+          }
+        }
+      }
+    },
+    "Garage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গ্যারেজ"
+          }
+        }
+      }
+    },
+    "General service" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জেনারেল সার্ভিস"
+          }
+        }
+      }
+    },
+    "Give it a name." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "একটি নাম দিন।"
+          }
+        }
+      }
+    },
+    "Google Drive API is turned off for this app. Enable it in Google Cloud Console." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই অ্যাপের জন্য Google Drive API বন্ধ আছে। Google Cloud Console-এ চালু করুন।"
+          }
+        }
+      }
+    },
+    "Google Drive returned an error (%@). Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Drive ত্রুটি দিয়েছে (%@)। আবার চেষ্টা করুন।"
+          }
+        }
+      }
+    },
+    "Has a file" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ফাইল আছে"
+          }
+        }
+      }
+    },
+    "Has an expiry date" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মেয়াদ আছে"
+          }
+        }
+      }
+    },
+    "Has photo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছবি আছে"
+          }
+        }
+      }
+    },
+    "Helmet, phone mount…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "হেলমেট, ফোন হোল্ডার…"
+          }
+        }
+      }
+    },
+    "Higher than a later reading (%@)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পরের রিডিংয়ের (%@) চেয়ে বেশি"
+          }
+        }
+      }
+    },
+    "Home" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "হোম"
+          }
+        }
+      }
+    },
+    "Import a backup file" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যাকআপ ফাইল ইমপোর্ট করুন"
+          }
+        }
+      }
+    },
+    "Import backup file" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যাকআপ ফাইল ইমপোর্ট"
+          }
+        }
+      }
+    },
+    "Importing combines the file with this device. The CSV opens in Excel or Google Sheets." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ইমপোর্ট করলে ফাইলটি এই ডিভাইসের সাথে মিলিয়ে নেওয়া হয়। CSV ফাইল Excel বা Google Sheets-এ খোলে।"
+          }
+        }
+      }
+    },
+    "Insights" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বিশ্লেষণ"
+          }
+        }
+      }
+    },
+    "Insurance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ইন্স্যুরেন্স"
+          }
+        }
+      }
+    },
+    "Keep your licence and papers here" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "লাইসেন্স ও কাগজপত্র এখানে রাখুন"
+          }
+        }
+      }
+    },
+    "Keep your log safe if you lose your phone" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ফোন হারালেও লগ নিরাপদ থাকবে"
+          }
+        }
+      }
+    },
+    "Kilometres" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কিলোমিটার"
+          }
+        }
+      }
+    },
+    "Language" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ভাষা"
+          }
+        }
+      }
+    },
+    "Last %1$@ · %2$@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শেষ %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Last %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শেষ %@"
+          }
+        }
+      }
+    },
+    "Last fill" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শেষ ফিল"
+          }
+        }
+      }
+    },
+    "Last paid %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শেষবার দাম %@"
+          }
+        }
+      }
+    },
+    "Leave empty to use this vehicle's interval: every %1$@ or %2$@ months%3$@, whichever comes first." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "খালি রাখলে গাড়ির নিয়মে হবে: প্রতি %1$@ বা %2$@ মাসে%3$@, যেটা আগে আসে।"
+          }
+        }
+      }
+    },
+    "Leave empty to use this vehicle's interval: every %1$@%2$@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "খালি রাখলে গাড়ির নিয়মে হবে: প্রতি %1$@%2$@।"
+          }
+        }
+      }
+    },
+    "Light" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "লাইট"
+          }
+        }
+      }
+    },
+    "Litre" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "লিটার"
+          }
+        }
+      }
+    },
+    "Litres" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "লিটার"
+          }
+        }
+      }
+    },
+    "Log" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "লগ"
+          }
+        }
+      }
+    },
+    "Log a fill-up to start tracking mileage." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মাইলেজ দেখতে একটি ফিল-আপ লিখুন।"
+          }
+        }
+      }
+    },
+    "Log expense" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "খরচ লিখুন"
+          }
+        }
+      }
+    },
+    "Log fuel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জ্বালানি লিখুন"
+          }
+        }
+      }
+    },
+    "Log two fill-ups to see your mileage trend." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মাইলেজের ধারা দেখতে দুটি ফিল-আপ লিখুন।"
+          }
+        }
+      }
+    },
+    "Log your last oil change and ZenRide will tell you when the next one is due." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শেষ অয়েল বদলের তথ্য লিখুন, পরেরটা কবে ZenRide জানিয়ে দেবে।"
+          }
+        }
+      }
+    },
+    "Logged with ZenRide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZenRide-এ লেখা"
+          }
+        }
+      }
+    },
+    "Lower than the previous reading (%@)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আগের রিডিংয়ের (%@) চেয়ে কম"
+          }
+        }
+      }
+    },
+    "Maintenance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "রক্ষণাবেক্ষণ"
+          }
+        }
+      }
+    },
+    "Make (optional)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কোম্পানি (ঐচ্ছিক)"
+          }
+        }
+      }
+    },
+    "Make, e.g. Suzuki" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কোম্পানি, যেমন Suzuki"
+          }
+        }
+      }
+    },
+    "Make, e.g. Toyota" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কোম্পানি, যেমন Toyota"
+          }
+        }
+      }
+    },
+    "Me (personal)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আমার (ব্যক্তিগত)"
+          }
+        }
+      }
+    },
+    "Mileage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মাইলেজ"
+          }
+        }
+      }
+    },
+    "Mileage appears after your next fill-up — any amount works." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পরের ফিল-আপের পর মাইলেজ দেখাবে — যেকোনো পরিমাণ চলবে।"
+          }
+        }
+      }
+    },
+    "Mileage dropped %@%% — check tyre pressure, chain and air filter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মাইলেজ %@%% কমেছে — টায়ারের হাওয়া, চেইন ও এয়ার ফিল্টার দেখুন"
+          }
+        }
+      }
+    },
+    "Mileage since last fill (estimate)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শেষ ফিলের পর মাইলেজ (আনুমানিক)"
+          }
+        }
+      }
+    },
+    "Mileage since last full tank" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শেষ ফুল ট্যাংকের পর মাইলেজ"
+          }
+        }
+      }
+    },
+    "Miles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মাইল"
+          }
+        }
+      }
+    },
+    "Model (optional)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মডেল (ঐচ্ছিক)"
+          }
+        }
+      }
+    },
+    "Model, e.g. Access 125" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মডেল, যেমন Access 125"
+          }
+        }
+      }
+    },
+    "Model, e.g. Axio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মডেল, যেমন Axio"
+          }
+        }
+      }
+    },
+    "Motorcycle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মোটরসাইকেল"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নাম"
+          }
+        }
+      }
+    },
+    "New document" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নতুন কাগজ"
+          }
+        }
+      }
+    },
+    "New expense" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নতুন খরচ"
+          }
+        }
+      }
+    },
+    "New fuel log" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নতুন জ্বালানি"
+          }
+        }
+      }
+    },
+    "New service" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নতুন সার্ভিস"
+          }
+        }
+      }
+    },
+    "New trip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নতুন ট্রিপ"
+          }
+        }
+      }
+    },
+    "New vehicle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নতুন গাড়ি"
+          }
+        }
+      }
+    },
+    "Next oil change" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পরবর্তী অয়েল বদল"
+          }
+        }
+      }
+    },
+    "No backup found in your Drive yet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনার Drive-এ এখনো কোনো ব্যাকআপ নেই।"
+          }
+        }
+      }
+    },
+    "No cost" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "খরচ নেই"
+          }
+        }
+      }
+    },
+    "No documents yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এখনো কোনো কাগজ নেই"
+          }
+        }
+      }
+    },
+    "No entries yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এখনো কোনো এন্ট্রি নেই"
+          }
+        }
+      }
+    },
+    "No fill-up logged in 2 weeks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 সপ্তাহ ধরে কোনো ফিল-আপ লেখা হয়নি"
+          }
+        }
+      }
+    },
+    "Not backed up yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এখনো ব্যাকআপ হয়নি"
+          }
+        }
+      }
+    },
+    "Not set" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সেট করা নেই"
+          }
+        }
+      }
+    },
+    "Note (optional)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নোট (ঐচ্ছিক)"
+          }
+        }
+      }
+    },
+    "Nothing expiring soon" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শিগগির কিছুর মেয়াদ শেষ হচ্ছে না"
+          }
+        }
+      }
+    },
+    "Nothing logged yet. Start with your next fill-up." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এখনো কিছু লেখা হয়নি। পরের ফিল-আপ দিয়ে শুরু করুন।"
+          }
+        }
+      }
+    },
+    "Notifications" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নোটিফিকেশন"
+          }
+        }
+      }
+    },
+    "Number (optional)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নম্বর (ঐচ্ছিক)"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ঠিক আছে"
+          }
+        }
+      }
+    },
+    "Odometer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ওডোমিটার"
+          }
+        }
+      }
+    },
+    "Odometer today" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আজকের ওডোমিটার"
+          }
+        }
+      }
+    },
+    "Oil filter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অয়েল ফিল্টার"
+          }
+        }
+      }
+    },
+    "Oil reminders by km or date" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কিমি বা তারিখ ধরে অয়েলের রিমাইন্ডার"
+          }
+        }
+      }
+    },
+    "On this device" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই ডিভাইসে"
+          }
+        }
+      }
+    },
+    "On track for %@ this month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই মাসে প্রায় %@ খরচ হবে"
+          }
+        }
+      }
+    },
+    "One more fill-up to draw the trend." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ধারা দেখাতে আর একটি ফিল-আপ দরকার।"
+          }
+        }
+      }
+    },
+    "Open PDF" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF খুলুন"
+          }
+        }
+      }
+    },
+    "Opens to edit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সম্পাদনার জন্য খোলে"
+          }
+        }
+      }
+    },
+    "Optional" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ঐচ্ছিক"
+          }
+        }
+      }
+    },
+    "Optional. Mileage works either way — full fills make it exact." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ঐচ্ছিক। দুইভাবেই মাইলেজ হিসাব হয় — ফুল ট্যাংকে হিসাব নিখুঁত হয়।"
+          }
+        }
+      }
+    },
+    "Or every" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অথবা প্রতি"
+          }
+        }
+      }
+    },
+    "Other" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অন্যান্য"
+          }
+        }
+      }
+    },
+    "Other expenses" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অন্যান্য খরচ"
+          }
+        }
+      }
+    },
+    "Other expenses: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অন্যান্য খরচ: %@"
+          }
+        }
+      }
+    },
+    "PDF ready to upload" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF আপলোডের জন্য প্রস্তুত"
+          }
+        }
+      }
+    },
+    "Parking" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পার্কিং"
+          }
+        }
+      }
+    },
+    "Per %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রতি %@"
+          }
+        }
+      }
+    },
+    "Personal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যক্তিগত"
+          }
+        }
+      }
+    },
+    "Plate (optional)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নম্বর প্লেট (ঐচ্ছিক)"
+          }
+        }
+      }
+    },
+    "Pound (£)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পাউন্ড (£)"
+          }
+        }
+      }
+    },
+    "Price / %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "দাম / %@"
+          }
+        }
+      }
+    },
+    "Privacy policy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গোপনীয়তা নীতি"
+          }
+        }
+      }
+    },
+    "Purpose" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "উদ্দেশ্য"
+          }
+        }
+      }
+    },
+    "Range" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সময়সীমা"
+          }
+        }
+      }
+    },
+    "Real mileage, even from partial fills" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আংশিক তেলেও আসল মাইলেজ"
+          }
+        }
+      }
+    },
+    "Recent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সাম্প্রতিক"
+          }
+        }
+      }
+    },
+    "Registration" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "রেজিস্ট্রেশন"
+          }
+        }
+      }
+    },
+    "Remind by date" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "তারিখ ধরে মনে করান"
+          }
+        }
+      }
+    },
+    "Remind me next time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পরের বার মনে করান"
+          }
+        }
+      }
+    },
+    "Reminds you before services and papers fall due, and if no fill-up is logged for 2 weeks." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সার্ভিস ও কাগজের সময় হওয়ার আগে, আর 2 সপ্তাহ কোনো ফিল-আপ না লিখলে মনে করিয়ে দেয়।"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সরান"
+          }
+        }
+      }
+    },
+    "Remove cover photo?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কভার ছবি সরাবেন?"
+          }
+        }
+      }
+    },
+    "Remove photo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছবি সরান"
+          }
+        }
+      }
+    },
+    "Repair" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মেরামত"
+          }
+        }
+      }
+    },
+    "Replace with a photo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছবি দিয়ে বদলান"
+          }
+        }
+      }
+    },
+    "Restore" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "রিস্টোর"
+          }
+        }
+      }
+    },
+    "Restore from %@?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ থেকে রিস্টোর করবেন?"
+          }
+        }
+      }
+    },
+    "Restore from Google Drive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Drive থেকে রিস্টোর"
+          }
+        }
+      }
+    },
+    "Ringgit (RM)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "রিঙ্গিত (RM)"
+          }
+        }
+      }
+    },
+    "Route permit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "রুট পারমিট"
+          }
+        }
+      }
+    },
+    "Rupee (Rs)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "রুপি (Rs)"
+          }
+        }
+      }
+    },
+    "Rupee (₹)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "রুপি (₹)"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সংরক্ষণ"
+          }
+        }
+      }
+    },
+    "Saved as ZenRide/zenride-backup.json in your Drive — the same backup the web and Android apps use. ZenRide can only see files it created." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনার Drive-এ ZenRide/zenride-backup.json নামে থাকে — ওয়েব ও Android অ্যাপও এই ব্যাকআপ ব্যবহার করে। ZenRide শুধু নিজের তৈরি ফাইল দেখতে পারে।"
+          }
+        }
+      }
+    },
+    "Saved in your Google Drive, in ZenRide/Documents. Only ZenRide and you can see it there." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনার Google Drive-এর ZenRide/Documents ফোল্ডারে থাকে। শুধু আপনি ও ZenRide এটি দেখতে পারেন।"
+          }
+        }
+      }
+    },
+    "Scooter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "স্কুটার"
+          }
+        }
+      }
+    },
+    "Sends this vehicle and its whole log as a file. Importing it on another phone combines the two logs." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই গাড়ি ও এর পুরো লগ একটি ফাইল হিসেবে পাঠায়। অন্য ফোনে ইমপোর্ট করলে দুটি লগ মিলে যায়।"
+          }
+        }
+      }
+    },
+    "Service" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সার্ভিস"
+          }
+        }
+      }
+    },
+    "Service spend" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সার্ভিস খরচ"
+          }
+        }
+      }
+    },
+    "Service: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সার্ভিস: %@"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সেটিংস"
+          }
+        }
+      }
+    },
+    "Share" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শেয়ার"
+          }
+        }
+      }
+    },
+    "Share vehicle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গাড়ি শেয়ার করুন"
+          }
+        }
+      }
+    },
+    "Show" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "দেখান"
+          }
+        }
+      }
+    },
+    "Spark plug" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "স্পার্ক প্লাগ"
+          }
+        }
+      }
+    },
+    "Spending" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "খরচ"
+          }
+        }
+      }
+    },
+    "Spent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "খরচ"
+          }
+        }
+      }
+    },
+    "Start odometer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শুরুর ওডোমিটার"
+          }
+        }
+      }
+    },
+    "Station (optional)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পাম্প (ঐচ্ছিক)"
+          }
+        }
+      }
+    },
+    "Stations" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পাম্প"
+          }
+        }
+      }
+    },
+    "Syncing…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সিঙ্ক হচ্ছে…"
+          }
+        }
+      }
+    },
+    "Taka (৳)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "টাকা (৳)"
+          }
+        }
+      }
+    },
+    "Take photo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছবি তুলুন"
+          }
+        }
+      }
+    },
+    "Tank size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ট্যাংকের মাপ"
+          }
+        }
+      }
+    },
+    "Tax & papers" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ট্যাক্স ও কাগজপত্র"
+          }
+        }
+      }
+    },
+    "Tax token" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ট্যাক্স টোকেন"
+          }
+        }
+      }
+    },
+    "That PDF is over 5 MB. Try a photo of the page instead." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF-টি 5 MB-এর বেশি। বরং পাতার একটি ছবি দিন।"
+          }
+        }
+      }
+    },
+    "That file is no longer in your Google Drive." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ফাইলটি আর আপনার Google Drive-এ নেই।"
+          }
+        }
+      }
+    },
+    "That file isn't a ZenRide backup." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এটি ZenRide-এর ব্যাকআপ ফাইল নয়।"
+          }
+        }
+      }
+    },
+    "The end reading must be higher than the start." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শেষ রিডিং শুরুর চেয়ে বেশি হতে হবে।"
+          }
+        }
+      }
+    },
+    "The file moves to the trash in your Google Drive." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ফাইলটি আপনার Google Drive-এর ট্র্যাশে যাবে।"
+          }
+        }
+      }
+    },
+    "This also deletes its fill-ups, services, expenses and trips. Its documents are kept as personal papers." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এর ফিল-আপ, সার্ভিস, খরচ ও ট্রিপও মুছে যাবে। কাগজপত্র ব্যক্তিগত হিসেবে থেকে যাবে।"
+          }
+        }
+      }
+    },
+    "This can't be undone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এটি আর ফেরানো যাবে না।"
+          }
+        }
+      }
+    },
+    "This month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই মাস"
+          }
+        }
+      }
+    },
+    "This year" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই বছর"
+          }
+        }
+      }
+    },
+    "Till %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ পর্যন্ত"
+          }
+        }
+      }
+    },
+    "Title (optional)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শিরোনাম (ঐচ্ছিক)"
+          }
+        }
+      }
+    },
+    "Toll" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "টোল"
+          }
+        }
+      }
+    },
+    "Total cost per %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রতি %@ মোট খরচ"
+          }
+        }
+      }
+    },
+    "Total paid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মোট দাম"
+          }
+        }
+      }
+    },
+    "Trip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ট্রিপ"
+          }
+        }
+      }
+    },
+    "Trip distance: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ট্রিপের দূরত্ব: %@"
+          }
+        }
+      }
+    },
+    "Type" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ধরন"
+          }
+        }
+      }
+    },
+    "Tyres" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "টায়ার"
+          }
+        }
+      }
+    },
+    "Units & display" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "একক ও ডিসপ্লে"
+          }
+        }
+      }
+    },
+    "Vehicle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গাড়ি"
+          }
+        }
+      }
+    },
+    "Vehicles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গাড়ি"
+          }
+        }
+      }
+    },
+    "View photo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছবি দেখুন"
+          }
+        }
+      }
+    },
+    "Wash" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ওয়াশ"
+          }
+        }
+      }
+    },
+    "Website" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ওয়েবসাইট"
+          }
+        }
+      }
+    },
+    "What was it for?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কীসের জন্য?"
+          }
+        }
+      }
+    },
+    "Whichever comes first. Mineral oil usually needs changing sooner than synthetic — check your manual." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "যেটা আগে আসে। মিনারেল অয়েল সাধারণত সিনথেটিকের চেয়ে আগে বদলাতে হয় — ম্যানুয়াল দেখে নিন।"
+          }
+        }
+      }
+    },
+    "Work" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কাজ"
+          }
+        }
+      }
+    },
+    "Year" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সাল"
+          }
+        }
+      }
+    },
+    "Your Google session expired. Sign in again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google সেশনের মেয়াদ শেষ। আবার সাইন ইন করুন।"
+          }
+        }
+      }
+    },
+    "Your backup stays in Drive. This iPhone will stop backing up." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যাকআপ Drive-এ থেকে যাবে। এই iPhone আর ব্যাকআপ নেবে না।"
+          }
+        }
+      }
+    },
+    "ZenRide %@ · Your data stays on your iPhone and in your own Drive." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZenRide %@ · আপনার তথ্য শুধু আপনার iPhone ও নিজের Drive-এ থাকে।"
+          }
+        }
+      }
+    },
+    "ZenRide reminds you 30 days before it expires." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মেয়াদ শেষের 30 দিন আগে ZenRide মনে করিয়ে দেবে।"
+          }
+        }
+      }
+    },
+    "about %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আনুমানিক %@"
+          }
+        }
+      }
+    },
+    "backup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যাকআপ"
+          }
+        }
+      }
+    },
+    "days late" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "দিন দেরি"
+          }
+        }
+      }
+    },
+    "days left" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "দিন বাকি"
+          }
+        }
+      }
+    },
+    "due %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সময় %@"
+          }
+        }
+      }
+    },
+    "file" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ফাইল"
+          }
+        }
+      }
+    },
+    "full" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ফুল"
+          }
+        }
+      }
+    },
+    "in %@ days" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ দিন পর"
+          }
+        }
+      }
+    },
+    "in %@ months" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ মাস পর"
+          }
+        }
+      }
+    },
+    "kilometre" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কিলোমিটার"
+          }
+        }
+      }
+    },
+    "litre" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "লিটার"
+          }
+        }
+      }
+    },
+    "months" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মাস"
+          }
+        }
+      }
+    },
+    "spent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "খরচ"
+          }
+        }
+      }
+    },
+    "today" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আজ"
+          }
+        }
+      }
+    },
+    "tomorrow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আগামীকাল"
+          }
+        }
+      }
+    },
+    "vehicle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গাড়ি"
+          }
+        }
+      }
+    },
+    "yesterday" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গতকাল"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -16,12 +16,14 @@ struct ServiceFormView: View {
     @State private var useNextDate = false
     @State private var nextDate = Date.now
     @State private var note = ""
+    @State private var photo: String?
     @State private var confirmDelete = false
     @State private var tried = false
     @State private var saved = 0
 
     var body: some View {
         let s = store.settings
+        let unit = s.distanceUnit.rawValue
         let vehicle = store.data.vehicles.first { $0.id == vehicleId }
         let isOil = k == .engine_oil
         let nOdo = Num.parse(odo)
@@ -31,70 +33,77 @@ struct ServiceFormView: View {
         NavigationStack {
             Form {
                 if store.data.vehicles.count > 1 && existing == nil {
-                    Picker("Vehicle", selection: $vehicleId) { ForEach(store.data.vehicles) { Text($0.name).tag($0.id) } }
+                    Picker(L("Vehicle"), selection: $vehicleId) { ForEach(store.data.vehicles) { Text($0.name).tag($0.id) } }
                 }
                 Section {
-                    Picker("Service", selection: $k) {
+                    Picker(L("Service"), selection: $k) {
                         ForEach(ServiceKind.allCases) { Label($0.label, systemImage: $0.symbol).tag($0) }
                     }
-                    if [.other, .repair, .general].contains(k) { TextField("Title (optional)", text: $title) }
-                    NumberField(title: "Odometer", text: $odo, unit: s.distanceUnit.rawValue,
-                                prompt: vehicle.map { Num.n(store.data.currentOdometer($0)).replacingOccurrences(of: ",", with: "") } ?? "0")
-                    NumberField(title: "Cost", text: $cost, unit: s.currency.trimmingCharacters(in: .whitespaces))
-                    DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
+                    if [.other, .repair, .general].contains(k) { TextField(L("Title (optional)"), text: $title) }
+                    NumberField(title: L("Odometer"), text: $odo, unit: unit,
+                                prompt: vehicle.map { Num.plain(store.data.currentOdometer($0), 0) } ?? "0")
+                    OdometerWarning(vehicleId: vehicleId, odometer: nOdo, date: date, excluding: existing?.id)
+                    NumberField(title: L("Cost"), text: $cost, unit: s.currency.trimmingCharacters(in: .whitespaces))
+                    DatePicker(L("Date"), selection: $date, in: ...Date.now, displayedComponents: .date)
                 } footer: {
-                    if tried && nOdo == nil { Text("Enter the odometer reading.").foregroundStyle(.red) }
+                    if tried && nOdo == nil { Text(L("Enter the odometer reading.")).foregroundStyle(.red) }
                 }
 
                 Section {
-                    NumberField(title: "At odometer", text: $nextOdo, unit: s.distanceUnit.rawValue, prompt: suggestOdo.map { Num.n($0).replacingOccurrences(of: ",", with: "") } ?? "—")
-                    Toggle("Remind by date", isOn: $useNextDate)
-                    if useNextDate { DatePicker("Due on", selection: $nextDate, in: date..., displayedComponents: .date) }
+                    NumberField(title: L("At odometer"), text: $nextOdo, unit: unit, prompt: suggestOdo.map { Num.plain($0, 0) } ?? "—")
+                    Toggle(L("Remind by date"), isOn: $useNextDate)
+                    if useNextDate { DatePicker(L("Due on"), selection: $nextDate, in: date..., displayedComponents: .date) }
                 } header: {
-                    Text(isOil ? "Next oil change" : "Remind me next time")
+                    Text(isOil ? L("Next oil change") : L("Remind me next time"))
                 } footer: {
                     if isOil, let v = vehicle {
-                        Text("Leave empty to use this vehicle's interval: every \(Num.n(v.oilIntervalDistance)) \(s.distanceUnit.rawValue)\(v.oilIntervalMonths > 0 ? " or \(v.oilIntervalMonths) months" : "")\(suggestDate.map { " (\(Day.short($0)))" } ?? ""), whichever comes first.")
+                        let every = "\(Num.n(v.oilIntervalDistance)) \(unit)"
+                        let when = suggestDate.map { " (\(Day.short($0)))" } ?? ""
+                        Text(v.oilIntervalMonths > 0
+                            ? L("Leave empty to use this vehicle's interval: every %1$@ or %2$@ months%3$@, whichever comes first.", every, "\(v.oilIntervalMonths)", when)
+                            : L("Leave empty to use this vehicle's interval: every %1$@%2$@.", every, when))
                     }
                 }
 
-                Section { TextField(isOil ? "Brand and grade, e.g. 10W-40" : "Note (optional)", text: $note, axis: .vertical).lineLimit(2...5) }
+                Section { TextField(isOil ? L("Brand and grade, e.g. 10W-40") : L("Note (optional)"), text: $note, axis: .vertical).lineLimit(2...5) }
 
-                if existing != nil { Section { Button("Delete service", role: .destructive) { confirmDelete = true } } }
+                PhotoField(photo: $photo)
+
+                if existing != nil { Section { Button(L("Delete service"), role: .destructive) { confirmDelete = true } } }
             }
-            .navigationTitle(existing == nil ? "New service" : "Edit service")
+            .navigationTitle(existing == nil ? L("New service") : L("Edit service"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(L("Cancel"), systemImage: "xmark") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", systemImage: "checkmark") {
+                    Button(L("Save"), systemImage: "checkmark") {
                         tried = true
                         guard let v = vehicle, let nOdo else { return }
                         let n = Num.parse(nextOdo)
                         store.save(ServiceLog(id: existing?.id ?? newId(), vehicleId: v.id, date: Day.string(date), odometer: nOdo, kind: k,
-                                              title: title.isEmpty ? nil : title, cost: Num.parse(cost) ?? 0,
+                                              title: title.nilIfBlank, cost: Num.parse(cost) ?? 0,
                                               nextDueDistance: (n ?? 0) > 0 ? n : nil, nextDueDate: useNextDate ? Day.string(nextDate) : nil,
-                                              note: note.isEmpty ? nil : note, createdAt: existing?.createdAt ?? nowMs()))
+                                              note: note.nilIfBlank, photo: photo, createdAt: existing?.createdAt ?? nowMs()))
                         saved += 1
                         dismiss()
                     }
                     .buttonStyle(.glassProminent)
                 }
             }
-            .confirmationDialog("Delete this service?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Delete", role: .destructive) { if let e = existing { store.deleteService(e.id) }; dismiss() }
-            } message: { Text("This can't be undone.") }
+            .confirmationDialog(L("Delete this service?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(L("Delete"), role: .destructive) { if let e = existing { store.deleteService(e.id) }; dismiss() }
+            } message: { Text(L("This can't be undone.")) }
             .sensoryFeedback(.success, trigger: saved)
             .onAppear {
                 guard vehicleId.isEmpty else { return }
                 k = existing?.kind ?? kind
                 vehicleId = existing?.vehicleId ?? store.activeVehicle?.id ?? ""
                 if let e = existing {
-                    title = e.title ?? ""; date = Day.date(e.date); odo = Num.n(e.odometer).replacingOccurrences(of: ",", with: "")
-                    cost = e.cost > 0 ? Num.n(e.cost, 2).replacingOccurrences(of: ",", with: "") : ""
-                    nextOdo = e.nextDueDistance.map { Num.n($0).replacingOccurrences(of: ",", with: "") } ?? ""
+                    title = e.title ?? ""; date = Day.date(e.date); odo = Num.plain(e.odometer, 0)
+                    cost = e.cost > 0 ? Num.plain(e.cost) : ""
+                    nextOdo = e.nextDueDistance.map { Num.plain($0, 0) } ?? ""
                     if let d = e.nextDueDate { useNextDate = true; nextDate = Day.date(d) }
-                    note = e.note ?? ""
+                    note = e.note ?? ""; photo = e.photo
                 }
             }
         }

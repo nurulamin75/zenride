@@ -7,6 +7,7 @@ import { Capacitor } from '@capacitor/core'
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file'
 
 import { GOOGLE_IOS_CLIENT_ID as IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID as WEB_CLIENT_ID } from '../config'
+import { t } from './i18n'
 
 export const isNative = () => Capacitor.isNativePlatform()
 export const googleConfigured = () =>
@@ -103,7 +104,7 @@ function loadGis() {
     s.onload = () => resolve()
     s.onerror = () => {
       gisLoading = null
-      reject(new Error('Could not load Google sign-in. Check your connection.'))
+      reject(new Error(t('Could not load Google sign-in. Check your connection.')))
     }
     document.head.appendChild(s)
   })
@@ -169,7 +170,7 @@ async function nativeToken(interactive: boolean): Promise<{ token: string; email
     options: { scopes: [DRIVE_SCOPE], ...(needConsent() ? { forcePrompt: true } : {}) },
   })
   const r = res.result as { accessToken: { token: string } | null; profile?: { email: string | null } }
-  if (!r.accessToken?.token) throw new Error('Google did not return an access token.')
+  if (!r.accessToken?.token) throw new Error(t('Google did not return an access token.'))
   if (!(await tokenHasDrive(r.accessToken.token))) {
     markConsentNeeded()
     throw new ScopeMissingError()

@@ -5,8 +5,11 @@ import App from './App'
 import './index.css'
 import { startAutoBackup } from './lib/backup'
 import { warmUp } from './lib/google-auth'
-import { wireBackButton } from './lib/native'
+import { wireBackButton, wireDeepLinks } from './lib/native'
+import { startNotifications } from './lib/notify'
+import { go } from './lib/router'
 import { loadStore } from './lib/store'
+import { startWidget } from './lib/widget'
 
 loadStore().then(async () => {
   if (import.meta.env.DEV && location.search.includes('demo')) {
@@ -15,6 +18,9 @@ loadStore().then(async () => {
   }
   startAutoBackup()
   warmUp()
+  startNotifications(go)
+  startWidget()
+  wireDeepLinks(go)
 })
 wireBackButton()
 

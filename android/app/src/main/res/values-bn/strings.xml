@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="shortcut_fuel">জ্বালানি লিখুন</string>
+    <string name="shortcut_service">সার্ভিস লিখুন</string>
+    <string name="shortcut_expense">খরচ লিখুন</string>
+    <string name="widget_description">ওডোমিটার, পরের অয়েল চেঞ্জ আর মাইলেজ</string>
+    <string name="widget_empty">সেট আপ করতে ZenRide খুলুন</string>
+</resources>

@@ -7,29 +7,29 @@ struct ReminderCard: View {
     private let blocks = 8
 
     var body: some View {
-        let s = store.settings
+        let unit = store.settings.distanceUnit.rawValue
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
                 Bubble(symbol: reminder.kind.symbol)
                 Text(reminder.kind.label).font(.headline)
                 Spacer()
                 switch reminder.state {
-                case .unknown: Tag(text: "Not set")
-                case .due: Tag(text: "Due now", danger: true)
-                default: Tag(text: "\(Int((reminder.progress * 100).rounded()))% used")
+                case .unknown: Tag(text: L("Not set"))
+                case .due: Tag(text: L("Due now"), danger: true)
+                default: Tag(text: L("%@%% used", "\(Int((reminder.progress * 100).rounded()))"))
                 }
             }
             if reminder.state == .unknown {
-                Text("Log your last oil change and ZenRide will tell you when the next one is due.")
+                Text(L("Log your last oil change and ZenRide will tell you when the next one is due."))
                     .font(.subheadline).foregroundStyle(.secondary).padding(.top, 12)
             } else {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     if let left = reminder.remainingDistance {
                         Text(Num.n(abs(left))).font(.system(size: 46, weight: .bold, design: .rounded)).monospacedDigit()
-                        Text(left >= 0 ? "\(s.distanceUnit.rawValue) left" : "\(s.distanceUnit.rawValue) over").foregroundStyle(.secondary)
+                        Text(left >= 0 ? L("%@ left", unit) : L("%@ over", unit)).foregroundStyle(.secondary)
                     } else if let d = reminder.remainingDays {
                         Text("\(abs(d))").font(.system(size: 46, weight: .bold, design: .rounded))
-                        Text(d >= 0 ? "days left" : "days late").foregroundStyle(.secondary)
+                        Text(d >= 0 ? L("days left") : L("days late")).foregroundStyle(.secondary)
                     }
                 }
                 .padding(.top, 14)
@@ -47,10 +47,12 @@ struct ReminderCard: View {
                 .padding(.top, 16)
                 .accessibilityHidden(true)
                 HStack {
-                    if let last = reminder.last { Text("Last \(Day.short(last.date)) · \(Num.n(last.odometer))") }
+                    if let last = reminder.last { Text(L("Last %1$@ · %2$@", Day.short(last.date), Num.n(last.odometer))) }
                     Spacer()
                     if let d = reminder.remainingDays, reminder.remainingDistance != nil {
-                        Text(d >= 0 ? "due \(Day.relative(d))" : "\(-d) days late")
+                        Text(d >= 0 ? L("due %@", Day.relative(d)) : L("%@ days late", "\(-d)"))
+                    } else if let due = store.data.estimatedDueDate(reminder) {
+                        Text(L("about %@", Day.short(due)))
                     }
                 }
                 .font(.footnote).foregroundStyle(.secondary).padding(.top, 10)

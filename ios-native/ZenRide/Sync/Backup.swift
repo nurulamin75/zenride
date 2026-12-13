@@ -98,15 +98,28 @@ final class Backup {
         }
     }
 
+    /// A Drive client for document uploads and downloads, signing in if needed.
+    func drive() async throws -> DriveClient {
+        DriveClient(token: try await token(interactive: true))
+    }
+
+    /// Pulls in whatever another device backed up, then uploads the combined log.
     @discardableResult
     func backupNow(interactive: Bool = true) async -> Bool {
         guard connected, !busy, let store else { return false }
         busy = true; error = nil
         defer { busy = false }
-        let snapshot = store.data.updatedAt
         do {
-            let t = try await token(interactive: interactive)
-            let info = try await DriveClient(token: t).upload(store.encoded(), knownId: fileId)
+            let client = DriveClient(token: try await token(interactive: interactive))
+            if let fileId {
+                do {
+                    let remote = try JSONDecoder().decode(AppData.self, from: try await client.download(fileId))
+                    let merged = AppData.merge(local: store.data, remote: remote)
+                    if merged.differs(from: store.data) { store.replaceAll(with: merged) }
+                } catch DriveClient.Failure.notFound {}
+            }
+            let snapshot = store.data.updatedAt
+            let info = try await client.upload(store.encoded(), knownId: fileId)
             fileId = info.id
             lastBackupAt = .now
             syncedDataAt = snapshot
@@ -132,9 +145,18 @@ final class Backup {
         }
     }
 
+    /// Combines a backup with this device; nothing logged here is lost.
     func applyRestore(_ data: AppData) {
-        store?.replaceAll(with: data)
-        syncedDataAt = data.updatedAt
+        guard let store else { return }
+        var merged = AppData.merge(local: store.data, remote: data)
+        if merged.differs(from: data) {
+            // Anything only this device had still needs to reach Drive, so it stays pending.
+            merged.updatedAt = nowMs()
+            store.replaceAll(with: merged)
+        } else {
+            store.replaceAll(with: merged)
+            syncedDataAt = merged.updatedAt
+        }
     }
 
     func disconnect() {

@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from 'react'
 import type { AppData } from '../types'
-import { DriveAuthError, download, findBackup, upload } from './drive'
+import { DriveAuthError, DriveNotFoundError, download, findBackup, upload } from './drive'
 import { cachedToken, clearToken, googleConfigured, isNative, signIn, signOut, silentToken } from './google-auth'
-import { getState, normalize, onDataChange, replaceAll } from './store'
+import { differs, getState, mergeData, normalize, onDataChange, replaceAll } from './store'
 import { today } from './format'
+import { t } from './i18n'
 
 /* ---------- sync state (device-local, never backed up) ---------- */
 
@@ -76,26 +77,44 @@ async function tokenFor(interactive: boolean) {
   return (await signIn(sync.email)).token
 }
 
-/** Upload the current data. `interactive` must be true only inside a user tap on the web. */
+/** Runs a Drive call with a token, signing in again once if the session lapsed (taps only). */
+export async function withDrive<T>(fn: (token: string) => Promise<T>, interactive = true): Promise<T | null> {
+  const token = await tokenFor(interactive)
+  if (!token) return null
+  try {
+    return await fn(token)
+  } catch (e) {
+    if (!(e instanceof DriveAuthError) || !interactive) throw e
+    return fn((await signIn(sync.email)).token)
+  }
+}
+
+/**
+ * Pulls in whatever another device backed up, then uploads the combined log.
+ * `interactive` must be true only inside a user tap on the web.
+ */
 export async function backupNow(interactive = true) {
   if (!sync.connected || sync.busy) return false
-  const data = getState()
   setSync({ busy: true, error: undefined })
   try {
-    let token = await tokenFor(interactive)
-    if (!token) {
+    const info = await withDrive(async (token) => {
+      let data = getState()
+      if (sync.fileId) {
+        try {
+          const merged = mergeData(data, validate(await download(token, sync.fileId)))
+          if (differs(merged, data)) replaceAll(merged)
+          data = getState()
+        } catch (e) {
+          if (!(e instanceof DriveNotFoundError)) throw e
+        }
+      }
+      return { ...(await upload(token, JSON.stringify(data), sync.fileId)), dataAt: data.updatedAt }
+    }, interactive)
+    if (!info) {
       setSync({ busy: false })
       return false
     }
-    let info
-    try {
-      info = await upload(token, JSON.stringify(data), sync.fileId)
-    } catch (e) {
-      if (!(e instanceof DriveAuthError) || !interactive) throw e
-      token = (await signIn(sync.email)).token
-      info = await upload(token, JSON.stringify(data), sync.fileId)
-    }
-    setSync({ busy: false, fileId: info.id, lastBackupAt: Date.now(), syncedDataAt: data.updatedAt })
+    setSync({ busy: false, fileId: info.id, lastBackupAt: Date.now(), syncedDataAt: info.dataAt })
     return true
   } catch (e) {
     // A background attempt whose Google sign-in has lapsed isn't a failure the
@@ -115,7 +134,7 @@ export async function fetchRemote(): Promise<{ data: AppData; modifiedTime: stri
   setSync({ busy: true, error: undefined })
   try {
     const token = await tokenFor(true)
-    if (!token) throw new Error('Not signed in')
+    if (!token) throw new Error(t('Not signed in'))
     const remote = await findBackup(token)
     if (!remote) {
       setSync({ busy: false })
@@ -131,9 +150,16 @@ export async function fetchRemote(): Promise<{ data: AppData; modifiedTime: stri
   }
 }
 
+/** Combines a backup with this device; nothing logged here is lost. */
 export function applyRestore(data: AppData) {
-  replaceAll(data)
-  setSync({ syncedDataAt: data.updatedAt, lastBackupAt: sync.lastBackupAt })
+  const merged = mergeData(getState(), data)
+  // Anything only this device had still needs to reach Drive, so it stays pending.
+  if (differs(merged, data)) {
+    replaceAll({ ...merged, updatedAt: Date.now() })
+    return
+  }
+  replaceAll(merged)
+  setSync({ syncedDataAt: merged.updatedAt })
 }
 
 /* ---------- auto backup ---------- */
@@ -165,23 +191,24 @@ export function backupFileName() {
   return `zenride-backup-${today()}.json`
 }
 
-export async function exportToDevice() {
-  const json = JSON.stringify(getState(), null, 2)
-  const name = backupFileName()
+export const exportToDevice = () => saveTextFile(JSON.stringify(getState(), null, 2), backupFileName(), 'application/json', 'ZenRide backup')
+
+/** Hands a text file to the share sheet (phones) or downloads it (desktop). */
+export async function saveTextFile(text: string, name: string, type: string, title: string) {
   if (isNative()) {
     const [{ Filesystem, Directory, Encoding }, { Share }] = await Promise.all([
       import('@capacitor/filesystem'),
       import('@capacitor/share'),
     ])
-    const res = await Filesystem.writeFile({ path: name, data: json, directory: Directory.Cache, encoding: Encoding.UTF8 })
-    await Share.share({ title: 'ZenRide backup', files: [res.uri], dialogTitle: 'Save backup' })
+    const res = await Filesystem.writeFile({ path: name, data: text, directory: Directory.Cache, encoding: Encoding.UTF8 })
+    await Share.share({ title, files: [res.uri], dialogTitle: title })
     return
   }
-  const file = new File([json], name, { type: 'application/json' })
+  const file = new File([text], name, { type })
   const coarse = matchMedia('(pointer: coarse)').matches
   if (coarse && navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: 'ZenRide backup' })
+      await navigator.share({ files: [file], title })
       return
     } catch (e) {
       if ((e as Error).name === 'AbortError') return
@@ -195,13 +222,37 @@ export async function exportToDevice() {
   setTimeout(() => URL.revokeObjectURL(url), 2000)
 }
 
+/**
+ * One vehicle and its whole log, for a second rider. Importing it on their
+ * phone merges it in; sending it back and forth keeps both logs in step.
+ */
+export function shareVehicle(vehicleId: string) {
+  const d = getState()
+  const v = d.vehicles.find((x) => x.id === vehicleId)
+  if (!v) return Promise.resolve()
+  const mine = <T extends { vehicleId?: string }>(xs: T[]) => xs.filter((x) => x.vehicleId === vehicleId)
+  const data: AppData = {
+    ...d,
+    vehicles: [v],
+    fuel: mine(d.fuel),
+    services: mine(d.services),
+    expenses: mine(d.expenses),
+    trips: mine(d.trips),
+    // Attached files live in the sender's Drive, which the other rider can't open.
+    docs: [],
+    settings: { ...d.settings, activeVehicleId: v.id },
+  }
+  const slug = v.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'vehicle'
+  return saveTextFile(JSON.stringify(data), `zenride-${slug}-${today()}.json`, 'application/json', `ZenRide · ${v.name}`)
+}
+
 export async function readBackupFile(file: File): Promise<AppData> {
   const text = await file.text()
   let raw: unknown
   try {
     raw = JSON.parse(text)
   } catch {
-    throw new Error('That file is not a valid backup.')
+    throw new Error(t('That file is not a valid backup.'))
   }
   return validate(raw)
 }
@@ -209,7 +260,7 @@ export async function readBackupFile(file: File): Promise<AppData> {
 function validate(raw: unknown): AppData {
   const r = raw as Partial<AppData> | null
   if (!r || typeof r !== 'object' || !Array.isArray(r.vehicles) || !Array.isArray(r.fuel)) {
-    throw new Error('That file is not a ZenRide backup.')
+    throw new Error(t('That file is not a ZenRide backup.'))
   }
   return normalize(r)
 }

@@ -4,18 +4,20 @@ import Foundation
 /// app, so the backup is shared across iPhone, Android and the web.
 struct DriveClient: Sendable {
     static let folderName = "ZenRide"
+    static let docsFolderName = "Documents"
     static let fileName = "zenride-backup.json"
     private static let api = "https://www.googleapis.com/drive/v3"
     private static let upload = "https://www.googleapis.com/upload/drive/v3"
 
     enum Failure: LocalizedError {
-        case scopeMissing, apiDisabled, expired, http(Int)
+        case scopeMissing, apiDisabled, expired, notFound, http(Int)
         var errorDescription: String? {
             switch self {
-            case .scopeMissing: "Drive access wasn't allowed. Tap Connect again and tick the Google Drive box on Google's screen."
-            case .apiDisabled: "Google Drive API is turned off for this app. Enable it in Google Cloud Console."
-            case .expired: "Your Google session expired. Sign in again."
-            case let .http(code): "Google Drive returned an error (\(code)). Try again."
+            case .scopeMissing: L("Drive access wasn't allowed. Tap Connect again and tick the Google Drive box on Google's screen.")
+            case .apiDisabled: L("Google Drive API is turned off for this app. Enable it in Google Cloud Console.")
+            case .expired: L("Your Google session expired. Sign in again.")
+            case .notFound: L("That file is no longer in your Google Drive.")
+            case let .http(code): L("Google Drive returned an error (%@). Try again.", "\(code)")
             }
         }
     }
@@ -35,6 +37,7 @@ struct DriveClient: Sendable {
             if body.range(of: "insufficient|SCOPE_INSUFFICIENT", options: [.regularExpression, .caseInsensitive]) != nil { throw Failure.scopeMissing }
             throw Failure.expired
         }
+        if code == 404 { throw Failure.notFound }
         guard (200..<300).contains(code) else { throw Failure.http(code) }
         return data
     }
@@ -50,13 +53,32 @@ struct DriveClient: Sendable {
         try await findOne("name='\(Self.fileName)' and trashed=false")
     }
 
-    private func ensureFolder() async throws -> String {
-        if let f = try await findOne("name='\(Self.folderName)' and mimeType='application/vnd.google-apps.folder' and trashed=false") { return f.id }
+    private func ensureFolder(_ name: String, parent: String? = nil) async throws -> String {
+        let inParent = parent.map { " and '\($0)' in parents" } ?? ""
+        if let f = try await findOne("name='\(name)' and mimeType='application/vnd.google-apps.folder' and trashed=false\(inParent)") { return f.id }
         var req = URLRequest(url: URL(string: "\(Self.api)/files?fields=id")!)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.httpBody = try JSONSerialization.data(withJSONObject: ["name": Self.folderName, "mimeType": "application/vnd.google-apps.folder"])
+        var meta: [String: Any] = ["name": name, "mimeType": "application/vnd.google-apps.folder"]
+        if let parent { meta["parents"] = [parent] }
+        req.httpBody = try JSONSerialization.data(withJSONObject: meta)
         return try JSONDecoder().decode(RemoteFile.self, from: try await send(req)).id
+    }
+
+    private func createFile(name: String, parent: String, content: Data, type: String) async throws -> RemoteFile {
+        let boundary = "zenride\(UUID().uuidString)"
+        var body = Data()
+        let meta = try JSONSerialization.data(withJSONObject: ["name": name, "parents": [parent], "mimeType": type])
+        body.append(Data("--\(boundary)\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n".utf8))
+        body.append(meta)
+        body.append(Data("\r\n--\(boundary)\r\nContent-Type: \(type)\r\n\r\n".utf8))
+        body.append(content)
+        body.append(Data("\r\n--\(boundary)--".utf8))
+        var req = URLRequest(url: URL(string: "\(Self.upload)/files?uploadType=multipart&fields=id,modifiedTime")!)
+        req.httpMethod = "POST"
+        req.setValue("multipart/related; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        req.httpBody = body
+        return try JSONDecoder().decode(RemoteFile.self, from: try await send(req))
     }
 
     func upload(_ json: Data, knownId: String?) async throws -> RemoteFile {
@@ -70,26 +92,31 @@ struct DriveClient: Sendable {
             do {
                 return try JSONDecoder().decode(RemoteFile.self, from: try await send(req))
             } catch let e as Failure {
-                if case .http = e {} else { throw e } // the file was deleted by the user → create a new one
+                switch e { // the file was deleted by the user → create a new one
+                case .http, .notFound: break
+                default: throw e
+                }
             }
         }
-        let folder = try await ensureFolder()
-        let boundary = "zenride\(UUID().uuidString)"
-        var body = Data()
-        let meta = try JSONSerialization.data(withJSONObject: ["name": Self.fileName, "parents": [folder], "mimeType": "application/json"])
-        body.append(Data("--\(boundary)\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n".utf8))
-        body.append(meta)
-        body.append(Data("\r\n--\(boundary)\r\nContent-Type: application/json\r\n\r\n".utf8))
-        body.append(json)
-        body.append(Data("\r\n--\(boundary)--".utf8))
-        var req = URLRequest(url: URL(string: "\(Self.upload)/files?uploadType=multipart&fields=id,modifiedTime")!)
-        req.httpMethod = "POST"
-        req.setValue("multipart/related; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-        req.httpBody = body
-        return try JSONDecoder().decode(RemoteFile.self, from: try await send(req))
+        return try await createFile(name: Self.fileName, parent: try await ensureFolder(Self.folderName), content: json, type: "application/json")
     }
 
     func download(_ id: String) async throws -> Data {
         try await send(URLRequest(url: URL(string: "\(Self.api)/files/\(id)?alt=media")!))
+    }
+
+    /// Saves a document into ZenRide/Documents and returns its Drive file ID.
+    func uploadDocument(_ content: Data, name: String, type: String) async throws -> String {
+        let root = try await ensureFolder(Self.folderName)
+        let folder = try await ensureFolder(Self.docsFolderName, parent: root)
+        return try await createFile(name: name, parent: folder, content: content, type: type).id
+    }
+
+    func trash(_ id: String) async throws {
+        var req = URLRequest(url: URL(string: "\(Self.api)/files/\(id)")!)
+        req.httpMethod = "PATCH"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = Data(#"{"trashed":true}"#.utf8)
+        do { _ = try await send(req) } catch Failure.notFound {}
     }
 }

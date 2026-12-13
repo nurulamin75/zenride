@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Icon, vehicleIcon } from '../components/Icon'
-import { RowField, TopBar, confirm, toast } from '../components/ui'
+import { FormFooter, RowField, TopBar, confirm, toast } from '../components/ui'
+import { shareVehicle } from '../lib/backup'
 import { currentOdometer } from '../lib/calc'
 import { VEHICLE_TYPES, num, toNum } from '../lib/format'
+import { t, tn } from '../lib/i18n'
 import { back, go } from '../lib/router'
 import { deleteVehicle, getState, saveVehicle, uid, useStore } from '../lib/store'
 import type { VehicleType } from '../types'
@@ -43,7 +45,7 @@ export function VehicleForm({ id, first }: { id?: string; first?: boolean }) {
   }
 
   const fallbackName = [make, model].filter(Boolean).join(' ').trim()
-  const nameError = !name.trim() && !fallbackName ? 'Give it a name' : undefined
+  const nameError = !name.trim() && !fallbackName ? t('Give it a name') : undefined
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -65,23 +67,23 @@ export function VehicleForm({ id, first }: { id?: string; first?: boolean }) {
       cover: existing?.cover,
       createdAt,
     })
-    toast(existing ? 'Vehicle updated' : 'Vehicle added')
+    toast(existing ? t('Vehicle updated') : t('Vehicle added'))
     if (first) go('/', { replace: true })
     else back()
   }
 
   const remove = async () => {
     if (!existing) return
-    const n = data.fuel.filter((f) => f.vehicleId === existing.id).length + data.services.filter((x) => x.vehicleId === existing.id).length
+    const n = [data.fuel, data.services, data.expenses, data.trips].reduce((a, xs) => a + xs.filter((x) => x.vehicleId === existing.id).length, 0)
     const ok = await confirm({
-      title: `Delete ${existing.name}?`,
-      text: n ? `This also deletes ${n} log ${n === 1 ? 'entry' : 'entries'}. This cannot be undone.` : 'This cannot be undone.',
-      confirm: 'Delete vehicle',
+      title: t('Delete {name}?', { name: existing.name }),
+      text: n ? tn(n, 'This also deletes {n} log entry. This cannot be undone.', 'This also deletes {n} log entries. This cannot be undone.') : t('This cannot be undone.'),
+      confirm: t('Delete vehicle'),
       danger: true,
     })
     if (ok) {
       deleteVehicle(existing.id)
-      toast('Vehicle deleted')
+      toast(t('Vehicle deleted'))
       go(data.vehicles.length > 1 ? '/vehicles' : '/', { replace: true })
     }
   }
@@ -90,37 +92,37 @@ export function VehicleForm({ id, first }: { id?: string; first?: boolean }) {
 
   return (
     <div className="screen bare">
-      <TopBar title={existing ? 'Edit vehicle' : first ? '' : 'New vehicle'} />
+      <TopBar title={existing ? t('Edit vehicle') : first ? '' : t('New vehicle')} />
       {first && (
         <h1 className="headline">
-          What do <b>you ride?</b>
+          {t('What do')} <b>{t('you ride?')}</b>
         </h1>
       )}
       <form className="form" onSubmit={submit} noValidate style={{ marginTop: first ? 0 : 18 }}>
-        <div className="type-chips" role="group" aria-label="Vehicle type">
-          {VEHICLE_TYPES.map((t) => (
-            <button type="button" key={t.value} className="type-chip" aria-pressed={type === t.value} onClick={() => onType(t.value)}>
+        <div className="type-chips" role="group" aria-label={t('Vehicle type')}>
+          {VEHICLE_TYPES.map((vt) => (
+            <button type="button" key={vt.value} className="type-chip" aria-pressed={type === vt.value} onClick={() => onType(vt.value)}>
               <span className="rf-icon">
-                <Icon name={vehicleIcon(t.value)} size={20} />
+                <Icon name={vehicleIcon(vt.value)} size={20} />
               </span>
-              {t.label}
+              {t(vt.label)}
             </button>
           ))}
         </div>
 
-        <div className="form-group-label">Details</div>
-        <RowField icon="tag" label="Name" error={tried ? nameError : undefined} value={name} onChange={setName} placeholder={type === 'car' ? 'Family car' : 'Daily rider'} />
-        <RowField icon={vehicleIcon(type)} label="Make" hint="Optional" value={make} onChange={setMake} placeholder={type === 'car' ? 'Toyota' : 'Yamaha'} />
-        <RowField icon="info" label="Model" hint="Optional" value={model} onChange={setModel} placeholder={type === 'car' ? 'Axio' : 'FZ-S V3'} />
-        <RowField icon="calendar" label="Year" hint="Optional" numeric inputMode="numeric" value={year} onChange={setYear} placeholder="2023" />
-        <RowField icon="hash" label="Plate" hint="Optional" value={plate} onChange={setPlate} placeholder="DHA-LA 12-3456" />
-        <RowField icon="odo" label="Odometer" hint="Reading today" numeric value={odo} onChange={setOdo} placeholder="0" suffix={s.distanceUnit} />
-        <RowField icon="fuel" label="Tank size" hint="Optional" numeric value={tank} onChange={setTank} placeholder="—" suffix={s.volumeUnit} />
+        <div className="form-group-label">{t('Details')}</div>
+        <RowField icon="tag" label={t('Name')} error={tried ? nameError : undefined} value={name} onChange={setName} placeholder={type === 'car' ? t('Family car') : t('Daily rider')} />
+        <RowField icon={vehicleIcon(type)} label={t('Make')} hint={t('Optional')} value={make} onChange={setMake} placeholder={type === 'car' ? 'Toyota' : 'Yamaha'} />
+        <RowField icon="info" label={t('Model')} hint={t('Optional')} value={model} onChange={setModel} placeholder={type === 'car' ? 'Axio' : 'FZ-S V3'} />
+        <RowField icon="calendar" label={t('Year')} hint={t('Optional')} numeric inputMode="numeric" value={year} onChange={setYear} placeholder="2023" />
+        <RowField icon="hash" label={t('Plate')} hint={t('Optional')} value={plate} onChange={setPlate} placeholder="DHA-LA 12-3456" />
+        <RowField icon="odo" label={t('Odometer')} hint={t('Reading today')} numeric value={odo} onChange={setOdo} placeholder="0" suffix={s.distanceUnit} />
+        <RowField icon="fuel" label={t('Tank size')} hint={t('Optional')} numeric value={tank} onChange={setTank} placeholder="—" suffix={s.volumeUnit} />
 
-        <div className="form-group-label">Engine oil interval</div>
+        <div className="form-group-label">{t('Engine oil interval')}</div>
         <RowField
           icon="drop"
-          label="Every"
+          label={t('Every')}
           numeric
           value={oilKm}
           onChange={(v) => {
@@ -131,7 +133,7 @@ export function VehicleForm({ id, first }: { id?: string; first?: boolean }) {
         />
         <RowField
           icon="clock"
-          label="Or every"
+          label={t('Or every')}
           numeric
           inputMode="numeric"
           value={oilMonths}
@@ -139,20 +141,20 @@ export function VehicleForm({ id, first }: { id?: string; first?: boolean }) {
             setTouchedOil(true)
             setOilMonths(v)
           }}
-          suffix="months"
+          suffix={t('months')}
         />
-        <p className="field-help">Whichever comes first. Mineral oil usually needs changing sooner than synthetic — check your manual.</p>
+        <p className="field-help">{t('Whichever comes first. Mineral oil usually needs changing sooner than synthetic; check your manual.')}</p>
 
-        <div className="form-footer">
-          {existing && (
-            <button type="button" className="btn btn-danger" onClick={remove}>
-              Delete
+        {existing && (
+          <>
+            <button type="button" className="btn btn-secondary btn-block" style={{ marginTop: 18 }} onClick={() => shareVehicle(existing.id).catch((e) => toast((e as Error).message, false))}>
+              <Icon name="share" size={19} /> {t('Share this vehicle')}
             </button>
-          )}
-          <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
-            {existing ? 'Save changes' : 'Add vehicle'}
-          </button>
-        </div>
+            <p className="field-help">{t('Sends its whole log as a file. When another rider imports it, it is combined with their log; send it back and forth to stay in step.')}</p>
+          </>
+        )}
+
+        <FormFooter editing={Boolean(existing)} onDelete={remove} saveLabel={existing ? undefined : t('Add vehicle')} />
       </form>
     </div>
   )
@@ -164,9 +166,9 @@ export function Garage() {
   return (
     <div className="screen bare">
       <TopBar
-        title="Vehicles"
+        title={t('Vehicles')}
         right={
-          <button className="circle-btn solid" onClick={() => go('/vehicle/new')} aria-label="Add vehicle">
+          <button className="circle-btn solid" onClick={() => go('/vehicle/new')} aria-label={t('Add vehicle')}>
             <Icon name="plus" />
           </button>
         }
@@ -182,7 +184,7 @@ export function Garage() {
               <span className="grow">
                 <div className="t">{v.name}</div>
                 <div className="s num">
-                  {[`${num(currentOdometer(getState(), v))} ${s.distanceUnit}`, v.plate, `${fills} fill-ups`].filter(Boolean).join(' · ')}
+                  {[`${num(currentOdometer(getState(), v))} ${s.distanceUnit}`, v.plate, tn(fills, '{n} fill-up', '{n} fill-ups')].filter(Boolean).join(' · ')}
                 </div>
               </span>
               <Icon name="chevRight" size={18} />

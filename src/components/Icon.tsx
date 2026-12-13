@@ -16,7 +16,14 @@ import {
   IconDownload,
   IconDroplet,
   IconFilter,
+  IconExternalLink,
+  IconFileCertificate,
+  IconFileText,
+  IconFiles,
   IconGasStation,
+  IconId,
+  IconLicense,
+  IconShieldCheck,
   IconGauge,
   IconHash,
   IconHome,
@@ -51,9 +58,21 @@ import {
   IconUpload,
   IconWorld,
   IconX,
+  IconBell,
+  IconChartLine,
+  IconFlag,
+  IconHelmet,
+  IconLanguage,
+  IconParking,
+  IconReceipt,
+  IconRoute,
+  IconShare,
+  IconTable,
+  IconTrendingDown,
+  IconWash,
   type Icon as TablerIcon,
 } from '@tabler/icons-react'
-import type { ServiceKind, VehicleType } from '../types'
+import type { DocKind, ExpenseKind, ServiceKind, VehicleType } from '../types'
 
 // Every icon in the app comes from Tabler Icons (outline set): https://tabler.io/icons
 const icons = {
@@ -109,9 +128,52 @@ const icons = {
   photo: IconPhoto,
   photoPlus: IconPhotoPlus,
   photoX: IconPhotoX,
+  docs: IconFiles,
+  doc: IconFileText,
+  idCard: IconId,
+  license: IconLicense,
+  certificate: IconFileCertificate,
+  shieldCheck: IconShieldCheck,
+  external: IconExternalLink,
+  bell: IconBell,
+  chartLine: IconChartLine,
+  flag: IconFlag,
+  helmet: IconHelmet,
+  language: IconLanguage,
+  parking: IconParking,
+  receipt: IconReceipt,
+  route: IconRoute,
+  share: IconShare,
+  table: IconTable,
+  trendDown: IconTrendingDown,
+  wash: IconWash,
 } satisfies Record<string, TablerIcon>
 
 export type IconName = keyof typeof icons
+
+const DOC_ICONS: Record<DocKind, IconName> = {
+  licence: 'idCard',
+  registration: 'license',
+  insurance: 'shieldCheck',
+  tax_token: 'tag',
+  fitness: 'certificate',
+  other: 'doc',
+}
+
+export const docIcon = (k: DocKind) => DOC_ICONS[k]
+
+const EXPENSE_ICONS: Record<ExpenseKind, IconName> = {
+  parking: 'parking',
+  toll: 'route',
+  wash: 'wash',
+  fine: 'alert',
+  accessory: 'helmet',
+  insurance: 'shieldCheck',
+  tax: 'certificate',
+  other: 'receipt',
+}
+
+export const expenseIcon = (k: ExpenseKind) => EXPENSE_ICONS[k]
 
 /** Decorative by default (hidden from screen readers); pass `label` when the icon is the only content. */
 export function Icon({ name, size = 22, stroke = 1.75, label }: { name: IconName; size?: number; stroke?: number; label?: string }) {

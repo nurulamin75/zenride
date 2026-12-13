@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="fuel"
+        android:shortcutShortLabel="@string/shortcut_fuel">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="zenride://fuel/new"
+            android:targetClass="com.zenride.app.MainActivity"
+            android:targetPackage="com.zenride.app" />
+    </shortcut>
+    <shortcut
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="service"
+        android:shortcutShortLabel="@string/shortcut_service">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="zenride://service/new"
+            android:targetClass="com.zenride.app.MainActivity"
+            android:targetPackage="com.zenride.app" />
+    </shortcut>
+    <shortcut
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="expense"
+        android:shortcutShortLabel="@string/shortcut_expense">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="zenride://expense/new"
+            android:targetClass="com.zenride.app.MainActivity"
+            android:targetPackage="com.zenride.app" />
+    </shortcut>
+</shortcuts>

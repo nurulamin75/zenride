@@ -1266,7 +1266,8 @@ select.rf-input {
 }
 .legend {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: 8px;
   margin-top: 12px;
 }
@@ -1303,6 +1304,17 @@ select.rf-input {
 }
 .kv .num {
   font-weight: 600;
+  white-space: nowrap;
+}
+.kv-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px 0;
+}
+.kv-label small {
+  color: var(--muted);
+  font-size: 13px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2139,6 +2151,67 @@ body {
   right: 12px;
   z-index: 1;
 }
+
+/* Document photo / PDF preview */
+.doc-file {
+  position: relative;
+  border-radius: 32px;
+  overflow: hidden;
+  background: var(--soft);
+  border: 1px solid transparent;
+}
+.doc-file.empty {
+  aspect-ratio: 16 / 10;
+}
+.doc-file.invalid {
+  border-color: var(--danger);
+}
+.doc-file img {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+}
+.doc-file-glyph {
+  height: 100%;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 24px 64px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+  word-break: break-word;
+}
+.doc-file-actions {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.doc-file-actions .pill-btn {
+  height: 48px;
+  background: var(--bg);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
+}
+.field-help.err {
+  color: var(--danger);
+}
+.doc-row .t,
+.doc-row .s {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.doc-row .tag {
+  flex: none;
+}
 .cover-plate {
   text-align: left;
   position: absolute;
@@ -2445,4 +2518,65 @@ body {
 }
 .navbar.bare + .headline {
   margin-top: 0;
+}
+
+/* Receipt photo on entry forms */
+.photo-field {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 8px 18px 8px 8px;
+  border-radius: 32px;
+  background: var(--soft);
+}
+.photo-field > .pill-btn {
+  margin: 0 auto;
+  background: var(--bg);
+}
+.photo-field .grow {
+  flex: 1;
+  font-size: 0.9375rem;
+}
+.photo-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
+  overflow: hidden;
+  flex: none;
+}
+.photo-thumb img,
+.photo-full {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.photo-thumb img {
+  height: 100%;
+}
+.photo-full {
+  max-height: 65vh;
+  object-fit: contain;
+  border-radius: 24px;
+  margin-bottom: 14px;
+}
+.entry-photo {
+  display: inline-flex;
+  margin-left: 6px;
+  color: var(--muted);
+  vertical-align: -1px;
+}
+
+/* Mileage-drop warning on Home */
+.alert-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 14px 18px 14px 14px;
+  border-radius: 28px;
+  background: var(--rose);
+  color: var(--card-ink);
+  font-size: 0.875rem;
+  line-height: 1.4;
 }

@@ -25,12 +25,19 @@ Stack: React 19 + Vite + TypeScript, `vite-plugin-pwa`, Capacitor 9. No backend.
 ## Features
 
 - Multiple vehicles, switch from the title bar
-- Fuel log: litres / price / total (any two fill the third), full vs. partial fills
-- Mileage by the full-to-full method (partial fills are carried into the next full fill)
+- Fuel log: litres / price / total (any two fill the third), full vs. partial fills, last station prefilled, today's odometer estimated from your riding pace
+- Mileage by the full-to-full method (partial fills are carried into the next full fill), tank range, alert when mileage drops ≥15%
+- Odometer sanity checks (lower than an earlier entry, unusually large jump)
 - Engine oil reminder by distance **or** months, whichever comes first; per-vehicle interval
 - Optional reminders for any other service (chain, tyres, brakes…)
-- Insights: mileage trend, 6-month spend (fuel vs. service), cost per km
-- Backup: Google Drive (auto after changes) + export/import a `.json` file
+- Other expenses (parking, toll, wash, fine, accessories, insurance, tax) and work/personal trips
+- Receipt photo on any fuel, service or expense entry (stored compressed inside the backup)
+- Documents (licence, registration, insurance, tax token, fitness) with expiry reminders; photos/PDFs go to `ZenRide/Documents` in Drive
+- Insights: spend per month (fuel / service / other) with this month's projection, mileage and fuel-price trends, station comparison, vehicle comparison, year summary you can share
+- Reminder notifications on Android and iOS (service due, document expiry, no fill-up in 2 weeks)
+- Android home-screen widget and app shortcuts; `zenride://fuel/new` style deep links; PWA shortcuts
+- English and Bangla
+- Backup: Google Drive (auto after changes, merges with what's already there) + export/import a `.json` file, CSV export, share one vehicle as a file
 - Light/dark, km/mi, L/gal, currency (default ৳)
 
 ## Development
@@ -95,6 +102,9 @@ Launch with the `-demo` argument (Debug only) to load sample data.
 
 ## Data & backup notes
 
-- Restore always **replaces** what's on the device (after a confirmation showing what the backup contains).
+- Sync, restore and import **merge** instead of overwriting: every record carries an `updatedAt`, the newer copy wins, and deletions are kept as tombstones (`deleted`) so they spread to other devices. Settings stay per device.
+- Sharing a vehicle exports a backup file with just that vehicle and its entries; importing it on another phone merges it in. There is no live shared vehicle — `drive.file` can't see files another account created and there is no backend.
+- Any new field must be added to `src/types.ts` **and** `ios-native/ZenRide/Model/Models.swift`; Swift's `Codable` drops keys it doesn't know, which would erase them on the next iPhone sync.
+- UI text goes through `t('English text')` (`src/lib/i18n.ts`); add the Bangla line to `src/lib/bn.ts`. Missing keys fall back to English.
 - Google Drive keeps revision history of the backup file for ~30 days, so an accidental overwrite can be recovered from Drive's *Manage versions*.
 - On the web, Google tokens last ~1 hour. Auto-backup uses the token silently while it's valid; after that the home-screen dot turns amber and one tap on *Back up* in Settings refreshes it.

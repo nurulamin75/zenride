@@ -4,14 +4,32 @@ struct LogView: View {
     @Environment(Store.self) private var store
     @State private var filter = Filter.all
     @State private var editor: Editor?
-    enum Filter: String, CaseIterable { case all = "All", fuel = "Fuel", service = "Service" }
+
+    enum Filter: CaseIterable {
+        case all, fuel, service, expense, trip
+        var label: String {
+            switch self {
+            case .all: L("All")
+            case .fuel: L("Fuel")
+            case .service: L("Service")
+            case .expense: L("Expense")
+            case .trip: L("Trip")
+            }
+        }
+        func includes(_ e: Entry) -> Bool {
+            switch (self, e) {
+            case (.all, _), (.fuel, .fuel), (.service, .service), (.expense, .expense), (.trip, .trip): true
+            default: false
+            }
+        }
+    }
 
     var body: some View {
         NavigationStack {
             Group {
                 if let v = store.activeVehicle { list(v) }
             }
-            .navigationTitle("Log")
+            .navigationTitle(L("Log"))
             .toolbar { ToolbarItem(placement: .topBarTrailing) { AddMenu(editor: $editor) } }
             .editorSheet($editor)
         }
@@ -19,50 +37,38 @@ struct LogView: View {
 
     private func list(_ v: Vehicle) -> some View {
         let s = store.settings
-        let fuel = store.data.fuel(for: v.id)
-        let econ = Dictionary(uniqueKeysWithValues: economySegments(fuel).map { ($0.endId, $0.economy) })
-        let all = Entry.sorted(
-            (filter == .service ? [] : fuel.map(Entry.fuel)) + (filter == .fuel ? [] : store.data.services(for: v.id).map(Entry.service))
-        )
+        let econ = Dictionary(uniqueKeysWithValues: economySegments(store.data.fuel(for: v.id)).map { ($0.endId, $0.economy) })
+        let all = Entry.sorted(Entry.all(store.data, v.id).filter(filter.includes))
         let groups = Dictionary(grouping: all) { String($0.date.prefix(7)) }.sorted { $0.key > $1.key }
 
         return List {
             Section {
-                Picker("Show", selection: $filter) {
-                    ForEach(Filter.allCases, id: \.self) { Text($0.rawValue) }
+                Picker(L("Show"), selection: $filter) {
+                    ForEach(Filter.allCases, id: \.self) { Text($0.label) }
                 }
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             }
             if groups.isEmpty {
-                ContentUnavailableView("No entries yet", systemImage: "list.bullet.rectangle", description: Text("Fill-ups and services you log will show up here."))
+                ContentUnavailableView(L("No entries yet"), systemImage: "list.bullet.rectangle",
+                                       description: Text(L("Fill-ups, services, expenses and trips you log will show up here.")))
                     .listRowBackground(Color.clear)
             }
             ForEach(groups, id: \.key) { key, items in
                 Section {
                     ForEach(items) { e in
-                        Button {
-                            switch e {
-                            case let .fuel(f): editor = .fuel(f)
-                            case let .service(x): editor = .service(x, x.kind)
-                            }
-                        } label: {
+                        Button { editor = Editor(e) } label: {
                             EntryRow(entry: e, economy: { if case let .fuel(f) = e { econ[f.id] } else { nil } }())
                         }
                         .buttonStyle(.plain)
                         .swipeActions {
-                            Button("Delete", systemImage: "trash", role: .destructive) {
-                                switch e {
-                                case let .fuel(f): store.deleteFuel(f.id)
-                                case let .service(x): store.deleteService(x.id)
-                                }
-                            }
+                            Button(L("Delete"), systemImage: "trash", role: .destructive) { delete(e) }
                         }
                     }
                 } header: {
                     HStack {
-                        Text(Day.date(key + "-01").formatted(.dateTime.month(.wide).year()))
+                        Text(Day.month(key))
                         Spacer()
                         Text(Num.money(items.reduce(0) { $0 + $1.amount }, s)).monospacedDigit()
                     }
@@ -72,5 +78,14 @@ struct LogView: View {
         .listStyle(.insetGrouped)
         .listSectionSpacing(.compact)
         .animation(.snappy, value: filter)
+    }
+
+    private func delete(_ e: Entry) {
+        switch e {
+        case let .fuel(f): store.deleteFuel(f.id)
+        case let .service(x): store.deleteService(x.id)
+        case let .expense(x): store.deleteExpense(x.id)
+        case let .trip(t): store.deleteTrip(t.id)
+        }
     }
 }

@@ -4,21 +4,25 @@ import { ConfirmHost, ToastHost } from './components/ui'
 import { setStatusBar } from './lib/native'
 import { useSync } from './lib/backup'
 import { match, navKind, useRoute } from './lib/router'
+import { t } from './lib/i18n'
 import { isReady, subscribe, useStore } from './lib/store'
+import { DocumentForm, Documents } from './screens/Documents'
+import { ExpenseForm } from './screens/ExpenseForm'
 import { FuelForm } from './screens/FuelForm'
 import { History } from './screens/History'
 import { Home } from './screens/Home'
 import { Insights } from './screens/Insights'
 import { ServiceForm } from './screens/ServiceForm'
 import { Settings } from './screens/Settings'
+import { TripForm } from './screens/TripForm'
 import { Garage, VehicleForm } from './screens/VehicleForm'
 import { Welcome } from './screens/Welcome'
 
-const TABS: Tab[] = [
-  { path: '/', label: 'Home', icon: 'home', iconOn: 'homeFilled' },
-  { path: '/log', label: 'Log', icon: 'list', iconOn: 'listFilled' },
-  { path: '/insights', label: 'Insights', icon: 'pie', iconOn: 'pieFilled' },
-  { path: '/settings', label: 'Settings', icon: 'settings', iconOn: 'settingsFilled' },
+const tabList = (): Tab[] => [
+  { path: '/', label: t('Home'), icon: 'home', iconOn: 'homeFilled' },
+  { path: '/log', label: t('Log'), icon: 'list', iconOn: 'listFilled' },
+  { path: '/insights', label: t('Insights'), icon: 'pie', iconOn: 'pieFilled' },
+  { path: '/settings', label: t('Settings'), icon: 'settings', iconOn: 'settingsFilled' },
 ]
 
 function useTheme() {
@@ -33,14 +37,23 @@ function useTheme() {
   }, [theme])
 }
 
+function useLanguage() {
+  const lang = useStore((d) => d.settings.language)
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
+  return lang
+}
+
 export default function App() {
   const ready = useSyncExternalStore(subscribe, isReady)
   const hasVehicles = useStore((d) => d.vehicles.length > 0)
   const path = useRoute()
   const sync = useSync()
   useTheme()
+  const lang = useLanguage()
   // Badge only for critical information (Apple HIG): a failed backup.
-  const tabsWithBadge = sync.error ? TABS.map((t) => (t.path === '/settings' ? { ...t, badge: '!' } : t)) : TABS
+  const tabsWithBadge = tabList().map((x) => (sync.error && x.path === '/settings' ? { ...x, badge: '!' } : x))
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -68,6 +81,12 @@ export default function App() {
   } else if (path === '/insights') {
     screen = <Insights />
     tabs = true
+  } else if (path === '/documents') {
+    screen = <Documents />
+  } else if (path === '/document/new') {
+    screen = <DocumentForm key={`new${location.hash}`} />
+  } else if ((p = match('/document/:id', path))) {
+    screen = <DocumentForm key={p.id} id={p.id} />
   } else if (path === '/vehicles') {
     screen = <Garage />
   } else if (path === '/vehicle/new') {
@@ -82,6 +101,14 @@ export default function App() {
     screen = <ServiceForm key={`new${location.hash}`} />
   } else if ((p = match('/service/:id', path))) {
     screen = <ServiceForm key={p.id} id={p.id} />
+  } else if (path === '/expense/new') {
+    screen = <ExpenseForm key={`new${location.hash}`} />
+  } else if ((p = match('/expense/:id', path))) {
+    screen = <ExpenseForm key={p.id} id={p.id} />
+  } else if (path === '/trip/new') {
+    screen = <TripForm key="new" />
+  } else if ((p = match('/trip/:id', path))) {
+    screen = <TripForm key={p.id} id={p.id} />
   } else {
     screen = <Home />
     tabs = true
@@ -89,7 +116,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <main key={path} className={navKind()}>
+      <main key={`${path}:${lang}`} className={navKind()}>
         {screen}
       </main>
       {tabs && <TabBar tabs={tabsWithBadge} path={path} />}

@@ -15,40 +15,45 @@ import {
   readBackupFile,
   useSync,
 } from '../lib/backup'
-import { CURRENCIES } from '../lib/format'
+import { exportCsv } from '../lib/csv'
+import { CURRENCIES, translated } from '../lib/format'
+import { t, tn } from '../lib/i18n'
+import { enableNotifications, notificationsSupported } from '../lib/notify'
 import { go } from '../lib/router'
 import { getState, updateSettings, useStore } from '../lib/store'
-import type { AppData, DistanceUnit, Theme, VolumeUnit } from '../types'
+import type { AppData, DistanceUnit, Language, Theme, VolumeUnit } from '../types'
 
-const ago = (t?: number) => {
-  if (!t) return 'never'
-  const m = Math.round((Date.now() - t) / 60000)
-  if (m < 1) return 'just now'
-  if (m < 60) return `${m} min ago`
+const ago = (ts?: number) => {
+  if (!ts) return t('never')
+  const m = Math.round((Date.now() - ts) / 60000)
+  if (m < 1) return t('just now')
+  if (m < 60) return t('{n} min ago', { n: m })
   const h = Math.round(m / 60)
-  if (h < 24) return `${h} h ago`
-  return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+  if (h < 24) return t('{n} h ago', { n: h })
+  return new Date(ts).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 const summary = (d: AppData) =>
-  `${d.vehicles.length} vehicle${d.vehicles.length === 1 ? '' : 's'}, ${d.fuel.length} fill-ups, ${d.services.length} services`
+  [
+    tn(d.vehicles.length, '{n} vehicle', '{n} vehicles'),
+    tn(d.fuel.length, '{n} fill-up', '{n} fill-ups'),
+    tn(d.services.length + d.expenses.length, '{n} service or expense', '{n} services and expenses'),
+  ].join(', ')
 
 /** Restore helpers shared with the welcome screen. */
 export function useRestore() {
   const fileRef = useRef<HTMLInputElement>(null)
 
   const confirmAndApply = async (data: AppData, source: string) => {
-    const current = getState()
-    const hasLocal = current.vehicles.length > 0
+    const hasLocal = getState().vehicles.length > 0
     const ok = await confirm({
-      title: `Restore from ${source}?`,
-      text: `Backup contains ${summary(data)}.${hasLocal ? ' Everything currently on this device will be replaced.' : ''}`,
-      confirm: 'Restore',
-      danger: hasLocal,
+      title: t('Restore from {source}?', { source }),
+      text: `${t('Backup contains {summary}.', { summary: summary(data) })}${hasLocal ? ` ${t('It is combined with this device. Nothing here is lost; the newest edit of each entry wins.')}` : ''}`,
+      confirm: hasLocal ? t('Combine') : t('Restore'),
     })
     if (!ok) return false
     applyRestore(data)
-    toast('Restored')
+    toast(t('Restored'))
     return true
   }
 
@@ -57,16 +62,16 @@ export function useRestore() {
       if (!getSync().connected) {
         const r = await connectDrive()
         if (!r.remoteExists) {
-          toast('No backup found in your Drive yet', false)
+          toast(t('No backup found in your Drive yet'), false)
           return false
         }
       }
       const remote = await fetchRemote()
       if (!remote) {
-        toast('No backup found in your Drive yet', false)
+        toast(t('No backup found in your Drive yet'), false)
         return false
       }
-      return confirmAndApply(remote.data, 'Google Drive')
+      return confirmAndApply(remote.data, t('Google Drive'))
     } catch (e) {
       toast((e as Error).message, false)
       return false
@@ -87,7 +92,7 @@ export function useRestore() {
         if (!f) return
         try {
           const data = await readBackupFile(f)
-          await confirmAndApply(data, 'file')
+          await confirmAndApply(data, t('file'))
         } catch (err) {
           toast((err as Error).message, false)
         }
@@ -105,41 +110,37 @@ export function Settings() {
   const { fromDrive, fromFile, fileInput } = useRestore()
   const pending = hasPendingChanges(data)
   const configured = googleConfigured()
+  const fail = (e: unknown) => toast((e as Error).message, false)
 
   const connect = async () => {
     try {
       const r = await connectDrive()
-      if (r.remoteExists && getState().updatedAt === 0) {
-        await fromDrive()
-      } else if (r.remoteExists) {
-        const ok = await confirm({
-          title: 'A backup already exists',
-          text: 'Your Drive already has a ZenRide backup. Restore it to this device, or overwrite it with what is on this device?',
-          confirm: 'Restore from Drive',
-        })
-        if (ok) await fromDrive()
-        else if (await backupNow()) toast('Backed up to Google Drive')
-      } else if (await backupNow()) toast('Backed up to Google Drive')
+      if (await backupNow()) toast(r.remoteExists ? t('Combined with your Drive backup') : t('Backed up to Google Drive'))
     } catch (e) {
-      toast((e as Error).message, false)
+      fail(e)
     }
   }
 
+  const toggleNotifications = async (on: boolean) => {
+    if (!on) return updateSettings({ notifications: false })
+    if (!(await enableNotifications())) toast(t('Allow notifications for ZenRide in your phone settings.'), false)
+  }
+
   const status = !sync.connected
-    ? 'Not connected'
+    ? t('Not connected')
     : sync.busy
-      ? 'Syncing…'
+      ? t('Syncing…')
       : sync.error
         ? sync.error
         : pending
-          ? 'Changes waiting to back up'
-          : `Backed up ${ago(sync.lastBackupAt)}`
+          ? t('Changes waiting to back up')
+          : t('Backed up {when}', { when: ago(sync.lastBackupAt) })
 
   return (
     <div className="screen">
-      <NavBar title="Settings" left={<Logo height={24} />} />
+      <NavBar title={t('Settings')} left={<Logo height={24} />} />
       <h1 className="headline">
-        App <b>Settings</b>
+        {t('App')} <b>{t('Settings')}</b>
       </h1>
       {fileInput}
 
@@ -150,14 +151,14 @@ export function Settings() {
           </span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <div className="title" style={{ display: 'block' }}>
-              {sync.connected ? 'Google Drive' : 'Back up to Drive'}
+              {sync.connected ? t('Google Drive') : t('Back up to Drive')}
             </div>
             <div className="small muted" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {sync.connected ? sync.email || 'Connected' : configured ? 'Keep your log safe if you lose your phone' : 'Not configured in this build'}
+              {sync.connected ? sync.email || t('Connected') : configured ? t('Keep your log safe and in step across devices') : t('Not configured in this build')}
             </div>
           </span>
           {sync.connected && (
-            <span className={`tag${sync.error ? ' due' : ''}`}>{sync.busy ? 'Syncing' : sync.error ? 'Error' : pending ? 'Pending' : 'Synced'}</span>
+            <span className={`tag${sync.error ? ' due' : ''}`}>{sync.busy ? t('Syncing') : sync.error ? t('Error') : pending ? t('Pending') : t('Synced')}</span>
           )}
         </div>
         {sync.connected && !sync.error && (
@@ -174,103 +175,120 @@ export function Settings() {
         <div className="row-actions">
           {sync.connected ? (
             <>
-              <button className="btn btn-dark" disabled={sync.busy} onClick={async () => (await backupNow()) && toast('Backed up')}>
-                Back up now
+              <button className="btn btn-dark" disabled={sync.busy} onClick={async () => (await backupNow()) && toast(t('Synced'))}>
+                {t('Sync now')}
               </button>
               <button className="btn btn-secondary" disabled={sync.busy} onClick={fromDrive}>
-                Restore
+                {t('Restore')}
               </button>
             </>
           ) : (
             <button className="btn btn-dark" disabled={!configured || sync.busy} onClick={connect}>
-              Connect Google Drive
+              {t('Connect Google Drive')}
             </button>
           )}
         </div>
       </section>
 
       {sync.connected && (
-        <Group foot="Saved as ZenRide/zenride-backup.json in your Drive. ZenRide can only see files it created.">
-          <div className="ios-row" onClick={() => updateSettings({ autoBackup: !s.autoBackup })} role="presentation">
-            <Ico icon="upload" bg="#248A3D" />
-            <span className="grow">
-              <div className="t">Back up automatically</div>
-            </span>
-            <Switch checked={s.autoBackup} onChange={(v) => updateSettings({ autoBackup: v })} label="Back up automatically" />
-          </div>
+        <Group
+          foot={t(
+            'Saved as ZenRide/zenride-backup.json in your Drive, with documents in ZenRide/Documents. Each sync combines what is in Drive with this device, so your phone and the web stay in step.',
+          )}
+        >
+          <SwitchRow icon="upload" bg="#248A3D" title={t('Back up automatically')} checked={s.autoBackup} onChange={(v) => updateSettings({ autoBackup: v })} />
           <button
             className="ios-row danger"
             onClick={async () => {
-              if (await confirm({ title: 'Disconnect Google Drive?', text: 'Your backup stays in Drive. This device will stop backing up.', confirm: 'Disconnect', danger: true })) {
+              if (await confirm({ title: t('Disconnect Google Drive?'), text: t('Your backup stays in Drive. This device will stop backing up.'), confirm: t('Disconnect'), danger: true })) {
                 await disconnectDrive()
-                toast('Disconnected')
+                toast(t('Disconnected'))
               }
             }}
           >
             <Ico icon="logout" bg="#D70015" />
             <span className="grow">
-              <div className="t">Disconnect Google Drive</div>
+              <div className="t">{t('Disconnect Google Drive')}</div>
             </span>
           </button>
         </Group>
       )}
 
-      <Group label="On this device" foot="A backup file is a plain .json copy of everything. Importing replaces what's on this device.">
-        <Row icon="upload" bg="#0062CC" title="Export backup file" onClick={() => exportToDevice().catch((e) => toast((e as Error).message, false))} />
-        <Row icon="download" bg="#5856D6" title="Import backup file" onClick={fromFile} />
+      {notificationsSupported() && (
+        <Group label={t('Reminders')} foot={t('Service due dates (estimated from how much you ride), paper renewals, and a nudge if you forget to log fuel.')}>
+          <SwitchRow icon="bell" bg="#D70015" title={t('Notifications')} checked={s.notifications} onChange={toggleNotifications} />
+        </Group>
+      )}
+
+      <Group label={t('On this device')} foot={t('A backup file is a plain .json copy of everything; importing one combines it with this device. CSV opens in Excel or Google Sheets.')}>
+        <Row icon="upload" bg="#0062CC" title={t('Export backup file')} onClick={() => exportToDevice().catch(fail)} />
+        <Row icon="download" bg="#5856D6" title={t('Import backup or shared vehicle')} onClick={fromFile} />
+        <Row icon="table" bg="#248A3D" title={t('Export CSV')} onClick={() => exportCsv(getState()).catch(fail)} />
       </Group>
 
-      <Group label="Units & display" foot="Changing units relabels your numbers; it does not convert past entries.">
-        <PickRow icon={<b>{s.currency.trim()}</b>} bg="#248A3D" label="Currency" value={s.currency} options={CURRENCIES} onChange={(v) => updateSettings({ currency: v })} />
+      <Group label={t('Units & display')} foot={t('Changing units relabels your numbers; it does not convert past entries.')}>
+        <PickRow<Language>
+          icon="language"
+          bg="#0062CC"
+          label={t('Language')}
+          value={s.language}
+          options={[
+            { value: 'en', label: 'English' },
+            { value: 'bn', label: 'বাংলা' },
+          ]}
+          onChange={(v) => updateSettings({ language: v })}
+        />
+        <PickRow icon={<b>{s.currency.trim()}</b>} bg="#248A3D" label={t('Currency')} value={s.currency} options={translated(CURRENCIES)} onChange={(v) => updateSettings({ currency: v })} />
         <PickRow<DistanceUnit>
           icon="ruler"
           bg="#C93400"
-          label="Distance"
+          label={t('Distance')}
           value={s.distanceUnit}
           options={[
-            { value: 'km', label: 'Kilometres' },
-            { value: 'mi', label: 'Miles' },
+            { value: 'km', label: t('Kilometres') },
+            { value: 'mi', label: t('Miles') },
           ]}
           onChange={(v) => updateSettings({ distanceUnit: v })}
         />
         <PickRow<VolumeUnit>
           icon="drop"
           bg="#0062CC"
-          label="Fuel volume"
+          label={t('Fuel volume')}
           value={s.volumeUnit}
           options={[
-            { value: 'L', label: 'Litres' },
-            { value: 'gal', label: 'Gallons' },
+            { value: 'L', label: t('Litres') },
+            { value: 'gal', label: t('Gallons') },
           ]}
           onChange={(v) => updateSettings({ volumeUnit: v })}
         />
         <PickRow<Theme>
           icon="palette"
           bg="#8944AB"
-          label="Appearance"
+          label={t('Appearance')}
           value={s.theme}
           options={[
-            { value: 'system', label: 'Automatic' },
-            { value: 'light', label: 'Light' },
-            { value: 'dark', label: 'Dark' },
+            { value: 'system', label: t('Automatic') },
+            { value: 'light', label: t('Light') },
+            { value: 'dark', label: t('Dark') },
           ]}
           onChange={(v) => updateSettings({ theme: v })}
         />
       </Group>
 
-      <Group label="Garage">
-        <Row icon="bike" bg="#111111" title="Vehicles" value={String(data.vehicles.length)} onClick={() => go('/vehicles')} />
+      <Group label={t('Garage')}>
+        <Row icon="bike" bg="#111111" title={t('Vehicles')} value={String(data.vehicles.length)} onClick={() => go('/vehicles')} />
+        <Row icon="docs" bg="#0062CC" title={t('Documents')} value={String(data.docs.length)} onClick={() => go('/documents')} />
       </Group>
 
-      <Group label="About">
-        <Row icon="info" bg="#6C6C70" title="Website" value="zen.thenurulamin.com" onClick={() => window.open('https://zen.thenurulamin.com', '_blank')} />
-        <Row icon="note" bg="#6C6C70" title="Privacy policy" onClick={() => window.open('https://zen.thenurulamin.com/privacy', '_blank')} />
+      <Group label={t('About')}>
+        <Row icon="info" bg="#6C6C70" title={t('Website')} value="zen.thenurulamin.com" onClick={() => window.open('https://zen.thenurulamin.com', '_blank')} />
+        <Row icon="note" bg="#6C6C70" title={t('Privacy policy')} onClick={() => window.open('https://zen.thenurulamin.com/privacy', '_blank')} />
       </Group>
 
       <p className="small muted" style={{ marginTop: 28, textAlign: 'center' }}>
         ZenRide {__APP_VERSION__}
         <br />
-        Your data stays on your device and in your own Drive.
+        {t('Your data stays on your device and in your own Drive.')}
       </p>
     </div>
   )
@@ -309,6 +327,18 @@ function Row({ icon, bg, title, value, onClick }: { icon: IconName; bg: string; 
         </span>
       </span>
     </button>
+  )
+}
+
+function SwitchRow({ icon, bg, title, checked, onChange }: { icon: IconName; bg: string; title: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div className="ios-row" onClick={() => onChange(!checked)} role="presentation">
+      <Ico icon={icon} bg={bg} />
+      <span className="grow">
+        <div className="t">{title}</div>
+      </span>
+      <Switch checked={checked} onChange={onChange} label={title} />
+    </div>
   )
 }
 

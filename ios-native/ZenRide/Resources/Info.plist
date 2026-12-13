@@ -12,6 +12,11 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>bn</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -38,9 +43,9 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>ZenRide can take a photo of your vehicle for its cover.</string>
+	<string>ZenRide can take photos of your vehicle, receipts and documents.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>ZenRide uses a photo you pick as your vehicle's cover.</string>
+	<string>ZenRide uses photos you pick for vehicle covers, receipts and documents.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

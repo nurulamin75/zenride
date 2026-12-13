@@ -14,6 +14,36 @@ export async function setStatusBar(dark: boolean) {
   }
 }
 
+/** Opens the share sheet with plain text; on desktops without one, copies it. Returns 'copied' in that case. */
+export async function shareText(title: string, text: string) {
+  if (Capacitor.isNativePlatform()) {
+    const { Share } = await import('@capacitor/share')
+    await Share.share({ title, text, dialogTitle: title })
+    return 'shared'
+  }
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text })
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') throw e
+    }
+    return 'shared'
+  }
+  await navigator.clipboard.writeText(text)
+  return 'copied'
+}
+
+const SCHEME = 'zenride://'
+
+/** Home-screen shortcuts and the widget open zenride://fuel/new and the like. */
+export async function wireDeepLinks(open: (route: string) => void) {
+  if (!Capacitor.isNativePlatform()) return
+  const { App } = await import('@capacitor/app')
+  const handle = (url?: string) => url?.startsWith(SCHEME) && open(`/${url.slice(SCHEME.length)}`)
+  App.addListener('appUrlOpen', ({ url }) => handle(url))
+  handle((await App.getLaunchUrl())?.url)
+}
+
 /** Android hardware back: go back in history, or leave the app from a root tab. */
 export async function wireBackButton() {
   if (Capacitor.getPlatform() !== 'android') return

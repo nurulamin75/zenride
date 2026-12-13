@@ -4,4 +4,9 @@
     <string name="title_activity_main">ZenRide</string>
     <string name="package_name">com.zenride.app</string>
     <string name="custom_url_scheme">com.zenride.app</string>
+    <string name="shortcut_fuel">Log fuel</string>
+    <string name="shortcut_service">Log service</string>
+    <string name="shortcut_expense">Log expense</string>
+    <string name="widget_description">Odometer, next oil change and mileage</string>
+    <string name="widget_empty">Open ZenRide to set up</string>
 </resources>

@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { RowField, RowSelect, Tabs, TopBar, confirm, toast } from '../components/ui'
+import { FormFooter, PhotoField, RowField, RowSelect, TopBar, VehicleTabs, confirm, toast } from '../components/ui'
 import { useActiveVehicle } from '../components/VehiclePicker'
-import { currentOdometer } from '../lib/calc'
-import { SERVICE_KINDS, addMonths, fmtDate, num, today, toNum } from '../lib/format'
+import { checkOdometer, currentOdometer } from '../lib/calc'
+import { SERVICE_KINDS, addMonths, fmtDate, num, odoWarning, today, toNum, translated } from '../lib/format'
+import { t } from '../lib/i18n'
 import { back, query } from '../lib/router'
 import { deleteService, saveService, uid, useStore } from '../lib/store'
 import type { ServiceKind } from '../types'
@@ -26,6 +27,7 @@ export function ServiceForm({ id }: { id?: string }) {
   const [nextOdo, setNextOdo] = useState(existing?.nextDueDistance != null ? String(existing.nextDueDistance) : '')
   const [nextDate, setNextDate] = useState(existing?.nextDueDate ?? '')
   const [note, setNote] = useState(existing?.note ?? '')
+  const [photo, setPhoto] = useState(existing?.photo)
   const [tried, setTried] = useState(false)
   const [createdAt] = useState(() => existing?.createdAt ?? Date.now())
 
@@ -36,7 +38,8 @@ export function ServiceForm({ id }: { id?: string }) {
   const suggestOdo = isOil && vehicle?.oilIntervalDistance && nOdo >= 0 ? nOdo + vehicle.oilIntervalDistance : undefined
   const suggestDate = isOil && vehicle?.oilIntervalMonths ? addMonths(date, vehicle.oilIntervalMonths) : undefined
 
-  const odoError = !(nOdo >= 0) ? 'Required' : undefined
+  const odoError = !(nOdo >= 0) ? t('Required') : undefined
+  const odoWarn = vehicle ? odoWarning(checkOdometer(data, vehicle.id, nOdo, date, existing?.id), s.distanceUnit) : undefined
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -54,17 +57,18 @@ export function ServiceForm({ id }: { id?: string }) {
       nextDueDistance: nNext > 0 ? nNext : undefined,
       nextDueDate: nextDate || undefined,
       note: note.trim() || undefined,
+      photo,
       createdAt,
     })
-    toast(existing ? 'Service updated' : 'Service saved')
+    toast(existing ? t('Service updated') : t('Service saved'))
     back()
   }
 
   const remove = async () => {
     if (!existing) return
-    if (await confirm({ title: 'Delete this service?', text: 'This cannot be undone.', confirm: 'Delete', danger: true })) {
+    if (await confirm({ title: t('Delete this service?'), text: t('This cannot be undone.'), confirm: t('Delete'), danger: true })) {
       deleteService(existing.id)
-      toast('Service deleted')
+      toast(t('Service deleted'))
       back()
     }
   }
@@ -73,37 +77,34 @@ export function ServiceForm({ id }: { id?: string }) {
 
   return (
     <div className="screen bare">
-      <TopBar title={existing ? 'Edit service' : 'New service'} />
+      <TopBar title={existing ? t('Edit service') : t('New service')} />
       <form className="form" onSubmit={submit} noValidate style={{ marginTop: 18 }}>
-        {data.vehicles.length > 1 && !existing && (
-          <div style={{ marginBottom: 6 }}>
-            <Tabs value={vehicleId} onChange={setVehicleId} options={data.vehicles.map((v) => ({ value: v.id, label: v.name }))} />
-          </div>
-        )}
+        {!existing && <VehicleTabs vehicles={data.vehicles} value={vehicleId} onChange={setVehicleId} />}
 
-        <RowSelect icon="wrench" label="Service" value={kind} onChange={setKind} options={SERVICE_KINDS} />
+        <RowSelect icon="wrench" label={t('Service')} value={kind} onChange={setKind} options={translated(SERVICE_KINDS)} />
         {(kind === 'other' || kind === 'repair' || kind === 'general') && (
-          <RowField icon="tag" label="Title" hint="Optional" value={title} onChange={setTitle} placeholder="Clutch plate" />
+          <RowField icon="tag" label={t('Title')} hint={t('Optional')} value={title} onChange={setTitle} placeholder={t('Clutch plate')} />
         )}
         <RowField
           icon="odo"
-          label="Odometer"
+          label={t('Odometer')}
           error={tried ? odoError : undefined}
-          hint={lastOdo ? `Last ${num(lastOdo)}` : undefined}
+          warn={odoWarn}
+          hint={lastOdo ? t('Last {n}', { n: num(lastOdo) }) : undefined}
           numeric
           value={odo}
           onChange={setOdo}
           placeholder={lastOdo ? String(lastOdo) : '0'}
           suffix={s.distanceUnit}
         />
-        <RowField icon={<b>{s.currency.trim()}</b>} label="Cost" hint="Optional" numeric value={cost} onChange={setCost} placeholder="0" />
-        <RowField icon="calendar" label="Date" type="date" value={date} onChange={setDate} max={today()} />
+        <RowField icon={<b>{s.currency.trim()}</b>} label={t('Cost')} hint={t('Optional')} numeric value={cost} onChange={setCost} placeholder="0" />
+        <RowField icon="calendar" label={t('Date')} type="date" value={date} onChange={setDate} max={today()} />
 
-        <div className="form-group-label">{isOil ? 'Next oil change' : 'Remind me next time'}</div>
+        <div className="form-group-label">{isOil ? t('Next oil change') : t('Remind me next time')}</div>
         <RowField
           icon="gauge"
-          label="At odometer"
-          hint={isOil ? 'Auto from interval' : 'Optional'}
+          label={t('At odometer')}
+          hint={isOil ? t('Auto from interval') : t('Optional')}
           numeric
           value={nextOdo}
           onChange={setNextOdo}
@@ -112,8 +113,8 @@ export function ServiceForm({ id }: { id?: string }) {
         />
         <RowField
           icon="clock"
-          label="Or by date"
-          hint={isOil && suggestDate ? `Auto · ${fmtDate(suggestDate)}` : 'Optional'}
+          label={t('Or by date')}
+          hint={isOil && suggestDate ? t('Auto · {d}', { d: fmtDate(suggestDate) }) : t('Optional')}
           type="date"
           value={nextDate}
           onChange={setNextDate}
@@ -121,30 +122,26 @@ export function ServiceForm({ id }: { id?: string }) {
         />
         {isOil && vehicle && (
           <p className="field-help">
-            Leave empty to use this vehicle's interval — every {num(vehicle.oilIntervalDistance)} {s.distanceUnit}
-            {vehicle.oilIntervalMonths ? ` or ${vehicle.oilIntervalMonths} months` : ''}, whichever comes first.
+            {vehicle.oilIntervalMonths
+              ? t("Leave empty to use this vehicle's interval: every {n} {u} or {m} months, whichever comes first.", {
+                  n: num(vehicle.oilIntervalDistance),
+                  u: s.distanceUnit,
+                  m: vehicle.oilIntervalMonths,
+                })
+              : t("Leave empty to use this vehicle's interval: every {n} {u}.", { n: num(vehicle.oilIntervalDistance), u: s.distanceUnit })}
           </p>
         )}
 
+        <PhotoField value={photo} onChange={setPhoto} />
         <textarea
           className="textbox"
-          style={{ marginTop: 8 }}
           value={note}
           onChange={(e) => setNote(e.target.value)}
           rows={3}
-          placeholder={isOil ? 'Brand & grade, e.g. 10W-40 semi-synthetic' : 'Note (optional)'}
+          placeholder={isOil ? t('Brand & grade, e.g. 10W-40 semi-synthetic') : t('Note (optional)')}
         />
 
-        <div className="form-footer">
-          {existing && (
-            <button type="button" className="btn btn-danger" onClick={remove}>
-              Delete
-            </button>
-          )}
-          <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
-            {existing ? 'Save changes' : 'Save'}
-          </button>
-        </div>
+        <FormFooter editing={Boolean(existing)} onDelete={remove} />
       </form>
     </div>
   )

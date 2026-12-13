@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { haptic } from '../lib/haptics'
+import { t } from '../lib/i18n'
 import { go } from '../lib/router'
 import { Icon, type IconName } from './Icon'
 
 const ITEMS: { label: string; icon: IconName; to: string }[] = [
   { label: 'Add fuel', icon: 'fuel', to: '/fuel/new' },
   { label: 'Add service', icon: 'wrench', to: '/service/new' },
+  { label: 'Add expense', icon: 'receipt', to: '/expense/new' },
+  { label: 'Add trip', icon: 'route', to: '/trip/new' },
+  { label: 'Add document', icon: 'doc', to: '/document/new' },
   { label: 'Add vehicle', icon: 'bike', to: '/vehicle/new' },
 ]
 
@@ -53,7 +57,7 @@ export function AddMenu() {
       <button
         ref={btn}
         className={`circle-btn add-btn${open ? ' open' : ''}`}
-        aria-label="Add"
+        aria-label={t('Add')}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls="add-menu"
@@ -65,7 +69,7 @@ export function AddMenu() {
         <Icon name="plus" size={24} stroke={2} />
       </button>
       {open && (
-        <div className="add-menu" id="add-menu" role="menu" aria-label="Add" ref={menu}>
+        <div className="add-menu" id="add-menu" role="menu" aria-label={t('Add')} ref={menu}>
           {ITEMS.map((it) => (
             <button
               key={it.to}
@@ -77,7 +81,7 @@ export function AddMenu() {
                 go(it.to)
               }}
             >
-              <span>{it.label}</span>
+              <span>{t(it.label)}</span>
               <Icon name={it.icon} size={20} />
             </button>
           ))}

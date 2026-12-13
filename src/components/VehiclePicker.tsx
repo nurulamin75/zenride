@@ -7,6 +7,7 @@ import { Icon, vehicleIcon } from './Icon'
 import { haptic } from '../lib/haptics'
 import { AddMenu } from './AddMenu'
 import { NavBar, Sheet } from './ui'
+import { t } from '../lib/i18n'
 
 /**
  * Opens the vehicle switcher sheet. Renders as a black round button by default,
@@ -30,7 +31,7 @@ export function VehicleSwitcher({ children }: { children?: React.ReactNode }) {
         }}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={children ? undefined : `${active.name}. Switch vehicle`}
+        aria-label={children ? undefined : t('{name}. Switch vehicle', { name: active.name })}
       >
         {children ?? <Icon name={vehicleIcon(active.type)} size={24} />}
         {children && (
@@ -38,10 +39,10 @@ export function VehicleSwitcher({ children }: { children?: React.ReactNode }) {
             <Icon name="chevDown" size={22} stroke={2.2} />
           </span>
         )}
-        {children && <span className="sr-only">. Switch vehicle</span>}
+        {children && <span className="sr-only">. {t('Switch vehicle')}</span>}
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)} label="Your vehicles">
-        <h2 className="sheet-title">Your vehicles</h2>
+      <Sheet open={open} onClose={() => setOpen(false)} label={t('Your vehicles')}>
+        <h2 className="sheet-title">{t('Your vehicles')}</h2>
         <div className="choice-list">
           {vehicles.map((v) => (
             <button
@@ -76,7 +77,7 @@ export function VehicleSwitcher({ children }: { children?: React.ReactNode }) {
               go('/vehicle/new')
             }}
           >
-            <Icon name="plus" size={18} /> Add vehicle
+            <Icon name="plus" size={18} /> {t('Add vehicle')}
           </button>
           <button
             className="btn btn-secondary btn-block"
@@ -85,7 +86,7 @@ export function VehicleSwitcher({ children }: { children?: React.ReactNode }) {
               go('/vehicles')
             }}
           >
-            Manage vehicles
+            {t('Manage vehicles')}
           </button>
         </div>
       </Sheet>

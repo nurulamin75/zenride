@@ -1,6 +1,6 @@
 import { get, set } from 'idb-keyval'
 import { useSyncExternalStore } from 'react'
-import type { AppData, FuelLog, ServiceLog, Settings, Vehicle } from '../types'
+import type { AppData, ExpenseLog, FuelLog, RideDocument, ServiceLog, Settings, Trip, Vehicle } from '../types'
 
 const KEY = 'zenride:data'
 
@@ -9,7 +9,9 @@ export const defaultSettings: Settings = {
   distanceUnit: 'km',
   volumeUnit: 'L',
   theme: 'system',
+  language: 'en',
   autoBackup: true,
+  notifications: false,
 }
 
 export const emptyData = (): AppData => ({
@@ -17,6 +19,10 @@ export const emptyData = (): AppData => ({
   vehicles: [],
   fuel: [],
   services: [],
+  expenses: [],
+  trips: [],
+  docs: [],
+  deleted: {},
   settings: { ...defaultSettings },
   updatedAt: 0,
 })
@@ -43,15 +49,21 @@ export async function loadStore() {
   emit()
 }
 
+const IMAGE_URL = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/
+const list = <T>(x: unknown): T[] => (Array.isArray(x) ? x : [])
+// Photos must be real image data (a backup file is untrusted input).
+const safePhoto = <T extends { photo?: string }>(x: T): T => (x.photo && !IMAGE_URL.test(x.photo) ? { ...x, photo: undefined } : x)
+
 export function normalize(raw: Partial<AppData>): AppData {
   return {
     schema: 1,
-    // Covers must be real image data (a backup file is untrusted input).
-    vehicles: (Array.isArray(raw.vehicles) ? raw.vehicles : []).map((v) =>
-      v.cover && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.cover) ? { ...v, cover: undefined } : v,
-    ),
-    fuel: Array.isArray(raw.fuel) ? raw.fuel : [],
-    services: Array.isArray(raw.services) ? raw.services : [],
+    vehicles: list<Vehicle>(raw.vehicles).map((v) => (v.cover && !IMAGE_URL.test(v.cover) ? { ...v, cover: undefined } : v)),
+    fuel: list<FuelLog>(raw.fuel).map(safePhoto),
+    services: list<ServiceLog>(raw.services).map(safePhoto),
+    expenses: list<ExpenseLog>(raw.expenses).map(safePhoto),
+    trips: list<Trip>(raw.trips),
+    docs: list<RideDocument>(raw.docs).filter((d) => typeof d?.id === 'string' && typeof d.kind === 'string'),
+    deleted: raw.deleted && typeof raw.deleted === 'object' ? raw.deleted : {},
     settings: { ...defaultSettings, ...(raw.settings ?? {}) },
     updatedAt: raw.updatedAt ?? Date.now(),
   }
@@ -90,22 +102,48 @@ export const uid = () =>
 
 /* ---------- actions ---------- */
 
+type Collection = 'vehicles' | 'fuel' | 'services' | 'expenses' | 'trips' | 'docs'
+type Rec = { id: string; createdAt: number; updatedAt?: number }
+
+const upsert = <T extends Rec>(items: T[], item: T): T[] => {
+  const stamped = { ...item, updatedAt: Date.now() }
+  return items.some((x) => x.id === item.id) ? items.map((x) => (x.id === item.id ? stamped : x)) : [...items, stamped]
+}
+
+const tombstones = (d: AppData, ids: string[]) => {
+  const now = Date.now()
+  return { ...d.deleted, ...Object.fromEntries(ids.map((id) => [id, now])) }
+}
+
+function saveTo<K extends Collection>(key: K, item: AppData[K][number]) {
+  update((d) => ({ [key]: upsert(d[key] as Rec[], item as Rec) }))
+}
+
+function removeFrom(key: Collection, id: string) {
+  update((d) => ({ [key]: (d[key] as Rec[]).filter((x) => x.id !== id), deleted: tombstones(d, [id]) }))
+}
+
 export function saveVehicle(v: Vehicle) {
   update((d) => {
     const exists = d.vehicles.some((x) => x.id === v.id)
-    const vehicles = exists ? d.vehicles.map((x) => (x.id === v.id ? v : x)) : [...d.vehicles, v]
     const settings = d.settings.activeVehicleId && exists ? d.settings : { ...d.settings, activeVehicleId: v.id }
-    return { vehicles, settings }
+    return { vehicles: upsert(d.vehicles, v), settings }
   })
 }
 
 export function deleteVehicle(id: string) {
   update((d) => {
     const vehicles = d.vehicles.filter((v) => v.id !== id)
+    const owned = <T extends { id: string; vehicleId: string }>(xs: T[]) => xs.filter((x) => x.vehicleId === id).map((x) => x.id)
     return {
       vehicles,
       fuel: d.fuel.filter((f) => f.vehicleId !== id),
       services: d.services.filter((s) => s.vehicleId !== id),
+      expenses: d.expenses.filter((x) => x.vehicleId !== id),
+      trips: d.trips.filter((x) => x.vehicleId !== id),
+      // The files stay in Drive, so keep their records as personal papers rather than orphaning them.
+      docs: d.docs.map((x) => (x.vehicleId === id ? { ...x, vehicleId: undefined, updatedAt: Date.now() } : x)),
+      deleted: tombstones(d, [id, ...owned(d.fuel), ...owned(d.services), ...owned(d.expenses), ...owned(d.trips)]),
       settings: {
         ...d.settings,
         activeVehicleId: d.settings.activeVehicleId === id ? vehicles[0]?.id : d.settings.activeVehicleId,
@@ -114,27 +152,16 @@ export function deleteVehicle(id: string) {
   })
 }
 
-export function saveFuel(f: FuelLog) {
-  update((d) => ({
-    fuel: d.fuel.some((x) => x.id === f.id) ? d.fuel.map((x) => (x.id === f.id ? f : x)) : [...d.fuel, f],
-  }))
-}
-
-export function deleteFuel(id: string) {
-  update((d) => ({ fuel: d.fuel.filter((f) => f.id !== id) }))
-}
-
-export function saveService(s: ServiceLog) {
-  update((d) => ({
-    services: d.services.some((x) => x.id === s.id)
-      ? d.services.map((x) => (x.id === s.id ? s : x))
-      : [...d.services, s],
-  }))
-}
-
-export function deleteService(id: string) {
-  update((d) => ({ services: d.services.filter((s) => s.id !== id) }))
-}
+export const saveFuel = (f: FuelLog) => saveTo('fuel', f)
+export const deleteFuel = (id: string) => removeFrom('fuel', id)
+export const saveService = (s: ServiceLog) => saveTo('services', s)
+export const deleteService = (id: string) => removeFrom('services', id)
+export const saveExpense = (x: ExpenseLog) => saveTo('expenses', x)
+export const deleteExpense = (id: string) => removeFrom('expenses', id)
+export const saveTrip = (t: Trip) => saveTo('trips', t)
+export const deleteTrip = (id: string) => removeFrom('trips', id)
+export const saveDoc = (doc: RideDocument) => saveTo('docs', doc)
+export const deleteDoc = (id: string) => removeFrom('docs', id)
 
 export function updateSettings(patch: Partial<Settings>) {
   update((d) => ({ settings: { ...d.settings, ...patch } }))
@@ -143,4 +170,49 @@ export function updateSettings(patch: Partial<Settings>) {
 /** Replace everything (restore). Does not trigger an auto-backup. */
 export function replaceAll(data: AppData) {
   commit(normalize(data), { silent: true })
+}
+
+/* ---------- merge ---------- */
+
+const stamp = (x: Rec) => x.updatedAt ?? x.createdAt ?? 0
+
+function mergeList<T extends Rec>(local: T[], remote: T[], deleted: Record<string, number>): T[] {
+  const byId = new Map<string, T>()
+  // Local goes last so it wins a tie.
+  for (const x of [...remote, ...local]) {
+    const cur = byId.get(x.id)
+    if (!cur || stamp(x) >= stamp(cur)) byId.set(x.id, x)
+  }
+  // An edit made after the deletion (on another device) keeps the record alive.
+  return [...byId.values()].filter((x) => !(deleted[x.id] >= stamp(x)))
+}
+
+/**
+ * Combines two copies of the log, record by record: the newer edit wins and
+ * deletions on either side stick. Settings stay this device's own, unless the
+ * device is still empty.
+ */
+export function mergeData(local: AppData, remote: AppData): AppData {
+  const deleted = { ...remote.deleted }
+  for (const [id, t] of Object.entries(local.deleted)) deleted[id] = Math.max(t, deleted[id] ?? 0)
+  const vehicles = mergeList(local.vehicles, remote.vehicles, deleted)
+  const settings = local.vehicles.length ? local.settings : remote.settings
+  return {
+    schema: 1,
+    vehicles,
+    fuel: mergeList(local.fuel, remote.fuel, deleted),
+    services: mergeList(local.services, remote.services, deleted),
+    expenses: mergeList(local.expenses, remote.expenses, deleted),
+    trips: mergeList(local.trips, remote.trips, deleted),
+    docs: mergeList(local.docs, remote.docs, deleted),
+    deleted,
+    settings: vehicles.some((v) => v.id === settings.activeVehicleId) ? settings : { ...settings, activeVehicleId: vehicles[0]?.id },
+    updatedAt: Math.max(local.updatedAt, remote.updatedAt),
+  }
+}
+
+/** True when merging changed anything that lives on this device. */
+export function differs(a: AppData, b: AppData) {
+  const keys: (keyof AppData)[] = ['vehicles', 'fuel', 'services', 'expenses', 'trips', 'docs', 'deleted']
+  return keys.some((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]))
 }

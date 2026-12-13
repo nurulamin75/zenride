@@ -7,25 +7,39 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		049A4AD8DC7BEE93B990C51B /* Shortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33056ED57F02CDA40C81D78F /* Shortcuts.swift */; };
 		06462AA5A5EA56C3EDE84B8D /* VehicleFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96949825846CA05699F36789 /* VehicleFormView.swift */; };
 		0651AE48E0A301C5FBA3F1FB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A08D69A28BE8C209D1799229 /* Assets.xcassets */; };
 		0F296B502C3290A19C76D045 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48E609113F52C4B49C8ED6D4 /* Models.swift */; };
 		134A13740519C4C6F4FE0344 /* ZenRideApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A838C98CCDC7F60BC19CEEEE /* ZenRideApp.swift */; };
+		204E30E62E03E812184D9ADD /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 149192D89483C8B11572CD3A /* InfoPlist.strings */; };
 		257CAD76A72251ED21B4AF23 /* DriveClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EE63A5A4B992A6FC3C5B5F5 /* DriveClient.swift */; };
 		289BBF6FB0F9A2796E487CC2 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15DACE99D0C1ED60F064BE1D /* HomeView.swift */; };
 		2A70C83C20C0A453C96109F0 /* Mileage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBB872CF9D9BA08470CC59CA /* Mileage.swift */; };
 		2B4CF054383B8DE9295B8AF3 /* FuelFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B6E49A724D967F56DCFE1F /* FuelFormView.swift */; };
+		38FB8300F4CB9716B31624F1 /* Export.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5B832127AA4CAFE1637FD77 /* Export.swift */; };
+		3DB3C7FDCE5DC283D730CF07 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 66B646BAD1167BFA6A0D509F /* Localizable.xcstrings */; };
 		4D03AE503303FF154D9B2321 /* LogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DC80D2D08E8F9A2D010EC8B /* LogView.swift */; };
 		4E8BD761C4623FD17D24B43E /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7657FEBE2E0DD507EBF1BB2 /* Store.swift */; };
 		5434C3D94E7BF683541259C3 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576FC4F658D34C89F5D3C642 /* SettingsView.swift */; };
 		56910CF22FDD630A8002C365 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A3EB892C8D499B7764672F0 /* Theme.swift */; };
+		5756C841532E81BCC35EF0EA /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D3AB8438B797A6DCB2FC7EF /* Localization.swift */; };
 		57AE7DE53CDF60C506D2EA84 /* Editor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CA8E16FB4BBA132C7C636ED /* Editor.swift */; };
 		61A1B768F288971C4F4C8609 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = F146F7CBE8FECCA947A020AF /* GoogleSignIn */; };
+		762BB91CBA052AABFC6AB686 /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAAB2EBAFF8CCAD9EEDDE5B7 /* Notifications.swift */; };
 		7679064144B2EE6A5707209E /* CoverCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0D6F897E0518A0F8DECEBEB /* CoverCard.swift */; };
 		7DA0B83741E1609A92414E5C /* ServiceFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72FD7C7C5683C7959A71B138 /* ServiceFormView.swift */; };
+		85B7B7F939EBA5A60A505B62 /* ExpenseFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC8E469F69CD9DEDAFA969A0 /* ExpenseFormView.swift */; };
+		91A2F19ECDBA29A2020EB384 /* Photos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60373AF6D1A4C5F9A81A6282 /* Photos.swift */; };
 		94A45CB920DEF713E4146F42 /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A8F4A4E2718F90418CE970 /* Backup.swift */; };
+		9757B9B9D225E81A75E0C84C /* Insights.swift in Sources */ = {isa = PBXBuildFile; fileRef = A04FA31497193808EEA33E75 /* Insights.swift */; };
 		9A2B113DC45856C9DB241294 /* EntryRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 036F26BF560B635DD5575CF4 /* EntryRow.swift */; };
+		A66275E088A25CFCB3105D96 /* TripFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB51FEF0C43636BA94DA0DBD /* TripFormView.swift */; };
+		AA4345E1E823698B3C7CE4C5 /* Merge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE583297C49B777559DFE3B /* Merge.swift */; };
+		AC91AE5A414975F26ADCD5F8 /* FormParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = B01E2BABF8C4B5B97FEA169B /* FormParts.swift */; };
 		B6C688B9CF007FC69A63C15F /* ReminderCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 647B866D2CB5ECD512BA993D /* ReminderCard.swift */; };
+		CCD06A0C37E3531F2945FA8B /* DocumentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E913932637F9F5E40CEC87 /* DocumentsView.swift */; };
+		E0B94178865D25FE2BBD638C /* DocumentFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F4D69E55D6423DA46D68105 /* DocumentFormView.swift */; };
 		F4DAB23D09FA3334BB890809 /* Format.swift in Sources */ = {isa = PBXBuildFile; fileRef = A67ECB53AF29D4E2D4138010 /* Format.swift */; };
 		F81541D1F9DB6F15270432FD /* InsightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F56FEE808078BD2A94459C79 /* InsightsView.swift */; };
 		FBD6DF454A92BF998599050B /* Demo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 093C1922BB12C34E375E45A1 /* Demo.swift */; };
@@ -35,26 +49,40 @@
 		021E7D12C9ACA20E6BA0300B /* ZenRide.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ZenRide.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		036F26BF560B635DD5575CF4 /* EntryRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryRow.swift; sourceTree = "<group>"; };
 		093C1922BB12C34E375E45A1 /* Demo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Demo.swift; sourceTree = "<group>"; };
+		0F4D69E55D6423DA46D68105 /* DocumentFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentFormView.swift; sourceTree = "<group>"; };
+		149192D89483C8B11572CD3A /* InfoPlist.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = bn.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		15DACE99D0C1ED60F064BE1D /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		2CA8E16FB4BBA132C7C636ED /* Editor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Editor.swift; sourceTree = "<group>"; };
 		2DC80D2D08E8F9A2D010EC8B /* LogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogView.swift; sourceTree = "<group>"; };
 		2EE63A5A4B992A6FC3C5B5F5 /* DriveClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveClient.swift; sourceTree = "<group>"; };
+		33056ED57F02CDA40C81D78F /* Shortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shortcuts.swift; sourceTree = "<group>"; };
 		41A8F4A4E2718F90418CE970 /* Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Backup.swift; sourceTree = "<group>"; };
+		42E913932637F9F5E40CEC87 /* DocumentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentsView.swift; sourceTree = "<group>"; };
 		48E609113F52C4B49C8ED6D4 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		4E13EEDDDBC5D1335A890393 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		576FC4F658D34C89F5D3C642 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		60373AF6D1A4C5F9A81A6282 /* Photos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Photos.swift; sourceTree = "<group>"; };
 		647B866D2CB5ECD512BA993D /* ReminderCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderCard.swift; sourceTree = "<group>"; };
+		66B646BAD1167BFA6A0D509F /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		72FD7C7C5683C7959A71B138 /* ServiceFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceFormView.swift; sourceTree = "<group>"; };
 		8A3EB892C8D499B7764672F0 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		8D3AB8438B797A6DCB2FC7EF /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 		96949825846CA05699F36789 /* VehicleFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleFormView.swift; sourceTree = "<group>"; };
+		9DE583297C49B777559DFE3B /* Merge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Merge.swift; sourceTree = "<group>"; };
+		A04FA31497193808EEA33E75 /* Insights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Insights.swift; sourceTree = "<group>"; };
 		A08D69A28BE8C209D1799229 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A67ECB53AF29D4E2D4138010 /* Format.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Format.swift; sourceTree = "<group>"; };
 		A7657FEBE2E0DD507EBF1BB2 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
 		A838C98CCDC7F60BC19CEEEE /* ZenRideApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZenRideApp.swift; sourceTree = "<group>"; };
+		B01E2BABF8C4B5B97FEA169B /* FormParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormParts.swift; sourceTree = "<group>"; };
 		B2B6E49A724D967F56DCFE1F /* FuelFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelFormView.swift; sourceTree = "<group>"; };
+		BAAB2EBAFF8CCAD9EEDDE5B7 /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
+		BC8E469F69CD9DEDAFA969A0 /* ExpenseFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpenseFormView.swift; sourceTree = "<group>"; };
+		CB51FEF0C43636BA94DA0DBD /* TripFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripFormView.swift; sourceTree = "<group>"; };
 		DBB872CF9D9BA08470CC59CA /* Mileage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mileage.swift; sourceTree = "<group>"; };
 		F0D6F897E0518A0F8DECEBEB /* CoverCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoverCard.swift; sourceTree = "<group>"; };
 		F56FEE808078BD2A94459C79 /* InsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsView.swift; sourceTree = "<group>"; };
+		F5B832127AA4CAFE1637FD77 /* Export.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Export.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -74,6 +102,7 @@
 			children = (
 				41A8F4A4E2718F90418CE970 /* Backup.swift */,
 				2EE63A5A4B992A6FC3C5B5F5 /* DriveClient.swift */,
+				BAAB2EBAFF8CCAD9EEDDE5B7 /* Notifications.swift */,
 			);
 			path = Sync;
 			sourceTree = "<group>";
@@ -91,6 +120,7 @@
 			children = (
 				2CA8E16FB4BBA132C7C636ED /* Editor.swift */,
 				036F26BF560B635DD5575CF4 /* EntryRow.swift */,
+				60373AF6D1A4C5F9A81A6282 /* Photos.swift */,
 				8A3EB892C8D499B7764672F0 /* Theme.swift */,
 			);
 			path = Shared;
@@ -119,6 +149,8 @@
 			children = (
 				A08D69A28BE8C209D1799229 /* Assets.xcassets */,
 				4E13EEDDDBC5D1335A890393 /* Info.plist */,
+				149192D89483C8B11572CD3A /* InfoPlist.strings */,
+				66B646BAD1167BFA6A0D509F /* Localizable.xcstrings */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -126,6 +158,7 @@
 		69350E542CF2A99FBB1BC771 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				9F63FF08D057B43D7B8D0C32 /* Documents */,
 				CB6DE1638AE0955E763492ED /* Forms */,
 				25F4D2CDF1BC7634B8C2F905 /* Home */,
 				8C9CB623A97C40E6D0C3B5CD /* Insights */,
@@ -152,6 +185,15 @@
 			path = Insights;
 			sourceTree = "<group>";
 		};
+		9F63FF08D057B43D7B8D0C32 /* Documents */ = {
+			isa = PBXGroup;
+			children = (
+				0F4D69E55D6423DA46D68105 /* DocumentFormView.swift */,
+				42E913932637F9F5E40CEC87 /* DocumentsView.swift */,
+			);
+			path = Documents;
+			sourceTree = "<group>";
+		};
 		A8FA232C53781609036E5246 /* Log */ = {
 			isa = PBXGroup;
 			children = (
@@ -163,6 +205,7 @@
 		AA9FE51C1AC3080680E82FAD /* App */ = {
 			isa = PBXGroup;
 			children = (
+				33056ED57F02CDA40C81D78F /* Shortcuts.swift */,
 				A838C98CCDC7F60BC19CEEEE /* ZenRideApp.swift */,
 			);
 			path = App;
@@ -172,7 +215,11 @@
 			isa = PBXGroup;
 			children = (
 				093C1922BB12C34E375E45A1 /* Demo.swift */,
+				F5B832127AA4CAFE1637FD77 /* Export.swift */,
 				A67ECB53AF29D4E2D4138010 /* Format.swift */,
+				A04FA31497193808EEA33E75 /* Insights.swift */,
+				8D3AB8438B797A6DCB2FC7EF /* Localization.swift */,
+				9DE583297C49B777559DFE3B /* Merge.swift */,
 				DBB872CF9D9BA08470CC59CA /* Mileage.swift */,
 				48E609113F52C4B49C8ED6D4 /* Models.swift */,
 				A7657FEBE2E0DD507EBF1BB2 /* Store.swift */,
@@ -195,8 +242,11 @@
 		CB6DE1638AE0955E763492ED /* Forms */ = {
 			isa = PBXGroup;
 			children = (
+				BC8E469F69CD9DEDAFA969A0 /* ExpenseFormView.swift */,
+				B01E2BABF8C4B5B97FEA169B /* FormParts.swift */,
 				B2B6E49A724D967F56DCFE1F /* FuelFormView.swift */,
 				72FD7C7C5683C7959A71B138 /* ServiceFormView.swift */,
+				CB51FEF0C43636BA94DA0DBD /* TripFormView.swift */,
 				96949825846CA05699F36789 /* VehicleFormView.swift */,
 			);
 			path = Forms;
@@ -245,6 +295,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
+				bn,
 				en,
 			);
 			mainGroup = 6A7F0E34DA41284F199DC6D1;
@@ -268,6 +319,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				0651AE48E0A301C5FBA3F1FB /* Assets.xcassets in Resources */,
+				204E30E62E03E812184D9ADD /* InfoPlist.strings in Resources */,
+				3DB3C7FDCE5DC283D730CF07 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -281,21 +334,33 @@
 				94A45CB920DEF713E4146F42 /* Backup.swift in Sources */,
 				7679064144B2EE6A5707209E /* CoverCard.swift in Sources */,
 				FBD6DF454A92BF998599050B /* Demo.swift in Sources */,
+				E0B94178865D25FE2BBD638C /* DocumentFormView.swift in Sources */,
+				CCD06A0C37E3531F2945FA8B /* DocumentsView.swift in Sources */,
 				257CAD76A72251ED21B4AF23 /* DriveClient.swift in Sources */,
 				57AE7DE53CDF60C506D2EA84 /* Editor.swift in Sources */,
 				9A2B113DC45856C9DB241294 /* EntryRow.swift in Sources */,
+				85B7B7F939EBA5A60A505B62 /* ExpenseFormView.swift in Sources */,
+				38FB8300F4CB9716B31624F1 /* Export.swift in Sources */,
+				AC91AE5A414975F26ADCD5F8 /* FormParts.swift in Sources */,
 				F4DAB23D09FA3334BB890809 /* Format.swift in Sources */,
 				2B4CF054383B8DE9295B8AF3 /* FuelFormView.swift in Sources */,
 				289BBF6FB0F9A2796E487CC2 /* HomeView.swift in Sources */,
+				9757B9B9D225E81A75E0C84C /* Insights.swift in Sources */,
 				F81541D1F9DB6F15270432FD /* InsightsView.swift in Sources */,
+				5756C841532E81BCC35EF0EA /* Localization.swift in Sources */,
 				4D03AE503303FF154D9B2321 /* LogView.swift in Sources */,
+				AA4345E1E823698B3C7CE4C5 /* Merge.swift in Sources */,
 				2A70C83C20C0A453C96109F0 /* Mileage.swift in Sources */,
 				0F296B502C3290A19C76D045 /* Models.swift in Sources */,
+				762BB91CBA052AABFC6AB686 /* Notifications.swift in Sources */,
+				91A2F19ECDBA29A2020EB384 /* Photos.swift in Sources */,
 				B6C688B9CF007FC69A63C15F /* ReminderCard.swift in Sources */,
 				7DA0B83741E1609A92414E5C /* ServiceFormView.swift in Sources */,
 				5434C3D94E7BF683541259C3 /* SettingsView.swift in Sources */,
+				049A4AD8DC7BEE93B990C51B /* Shortcuts.swift in Sources */,
 				4E8BD761C4623FD17D24B43E /* Store.swift in Sources */,
 				56910CF22FDD630A8002C365 /* Theme.swift in Sources */,
+				A66275E088A25CFCB3105D96 /* TripFormView.swift in Sources */,
 				06462AA5A5EA56C3EDE84B8D /* VehicleFormView.swift in Sources */,
 				134A13740519C4C6F4FE0344 /* ZenRideApp.swift in Sources */,
 			);
@@ -314,8 +379,8 @@
 				INFOPLIST_FILE = ZenRide/Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = ZenRide;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSCameraUsageDescription = "ZenRide can take a photo of your vehicle for its cover.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ZenRide uses a photo you pick as your vehicle's cover.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "ZenRide can take photos of your vehicle, receipts and documents.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ZenRide uses photos you pick for vehicle covers, receipts and documents.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -323,6 +388,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.thenurulamin.zenride;
 				PRODUCT_NAME = ZenRide;
 				SDKROOT = iphoneos;
@@ -341,8 +407,8 @@
 				INFOPLIST_FILE = ZenRide/Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = ZenRide;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSCameraUsageDescription = "ZenRide can take a photo of your vehicle for its cover.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ZenRide uses a photo you pick as your vehicle's cover.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "ZenRide can take photos of your vehicle, receipts and documents.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ZenRide uses photos you pick for vehicle covers, receipts and documents.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -350,6 +416,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.thenurulamin.zenride;
 				PRODUCT_NAME = ZenRide;
 				SDKROOT = iphoneos;

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { haptic } from '../lib/haptics'
 import { go } from '../lib/router'
 import { Icon, type IconName } from './Icon'
+import { t } from '../lib/i18n'
 
 export interface Tab {
   path: string
@@ -87,7 +88,7 @@ export function TabBar({ tabs, path }: { tabs: Tab[]; path: string }) {
     : { width: `calc((100% - ${PAD * 2}px) / ${tabs.length})`, transform: `translateX(${active * 100}%)` }
 
   return (
-    <nav className="tabbar" aria-label="Main">
+    <nav className="tabbar" aria-label={t('Main')}>
       <div
         className={`tabbar-inner${drag ? ' dragging' : ''}`}
         ref={bar}

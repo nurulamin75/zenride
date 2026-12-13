@@ -1,4 +1,6 @@
-import type { ServiceKind, Settings, VehicleType } from '../types'
+import type { DocKind, ExpenseKind, ServiceKind, Settings, TripPurpose, VehicleType } from '../types'
+import type { OdoIssue } from './calc'
+import { t } from './i18n'
 
 export const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -22,6 +24,12 @@ export function addMonths(date: string, months: number) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
+export function addDays(date: string, days: number) {
+  const d = parse(date)
+  d.setDate(d.getDate() + days)
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
 export function daysBetween(a: string, b: string) {
   return Math.round((parse(b).getTime() - parse(a).getTime()) / 86_400_000)
 }
@@ -30,22 +38,22 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 export function fmtDate(s: string, withYear = false) {
   const d = parse(s)
-  const base = `${d.getDate()} ${MONTHS[d.getMonth()]}`
+  const base = `${d.getDate()} ${t(MONTHS[d.getMonth()])}`
   return withYear || d.getFullYear() !== new Date().getFullYear() ? `${base} ${d.getFullYear()}` : base
 }
 
 export function fmtMonth(key: string) {
   const [y, m] = key.split('-').map(Number)
-  return { short: MONTHS[m - 1], year: y }
+  return { short: t(MONTHS[m - 1]), year: y }
 }
 
 export function relDays(n: number) {
-  if (n === 0) return 'today'
-  if (n === 1) return 'tomorrow'
-  if (n === -1) return 'yesterday'
-  if (n > 0) return n < 60 ? `in ${n} days` : `in ${Math.round(n / 30)} months`
+  if (n === 0) return t('today')
+  if (n === 1) return t('tomorrow')
+  if (n === -1) return t('yesterday')
+  if (n > 0) return n < 60 ? t('in {n} days', { n }) : t('in {n} months', { n: Math.round(n / 30) })
   const a = -n
-  return a < 60 ? `${a} days ago` : `${Math.round(a / 30)} months ago`
+  return a < 60 ? t('{n} days ago', { n: a }) : t('{n} months ago', { n: Math.round(a / 30) })
 }
 
 export function num(n: number, max = 0) {
@@ -81,7 +89,41 @@ export const SERVICE_KINDS: { value: ServiceKind; label: string }[] = [
   { value: 'other', label: 'Other' },
 ]
 
-export const serviceLabel = (k: ServiceKind) => SERVICE_KINDS.find((x) => x.value === k)?.label ?? 'Service'
+export const EXPENSE_KINDS: { value: ExpenseKind; label: string }[] = [
+  { value: 'parking', label: 'Parking' },
+  { value: 'toll', label: 'Toll' },
+  { value: 'wash', label: 'Wash' },
+  { value: 'fine', label: 'Fine' },
+  { value: 'accessory', label: 'Accessory' },
+  { value: 'insurance', label: 'Insurance' },
+  { value: 'tax', label: 'Tax & papers' },
+  { value: 'other', label: 'Other' },
+]
+
+export const TRIP_PURPOSES: { value: TripPurpose; label: string }[] = [
+  { value: 'work', label: 'Work' },
+  { value: 'personal', label: 'Personal' },
+]
+
+/** Option lists with their labels in the current language. */
+export const translated = <T extends string>(list: { value: T; label: string }[]) => list.map((o) => ({ ...o, label: t(o.label) }))
+
+const labelOf = <T extends string>(list: { value: T; label: string }[], k: T, fallback: string) => t(list.find((x) => x.value === k)?.label ?? fallback)
+
+export const serviceLabel = (k: ServiceKind) => labelOf(SERVICE_KINDS, k, 'Service')
+export const expenseLabel = (k: ExpenseKind) => labelOf(EXPENSE_KINDS, k, 'Expense')
+export const purposeLabel = (k: TripPurpose) => labelOf(TRIP_PURPOSES, k, 'Trip')
+
+export const DOC_KINDS: { value: DocKind; label: string }[] = [
+  { value: 'licence', label: 'Driving licence' },
+  { value: 'registration', label: 'Registration' },
+  { value: 'insurance', label: 'Insurance' },
+  { value: 'tax_token', label: 'Tax token' },
+  { value: 'fitness', label: 'Fitness certificate' },
+  { value: 'other', label: 'Other' },
+]
+
+export const docLabel = (k: DocKind) => labelOf(DOC_KINDS, k, 'Document')
 
 export const CURRENCIES = [
   { value: '৳', label: 'Taka (৳)' },
@@ -93,6 +135,13 @@ export const CURRENCIES = [
   { value: 'RM ', label: 'Ringgit (RM)' },
   { value: 'AED ', label: 'Dirham (AED)' },
 ]
+
+export function odoWarning(issue: OdoIssue | null, unit: string) {
+  if (!issue) return undefined
+  if (issue.kind === 'below') return t('Below earlier {n}', { n: num(issue.prev) })
+  if (issue.kind === 'above') return t('Above later {n}', { n: num(issue.next) })
+  return t('Jump of {n} {u}. Check it', { n: num(issue.distance), u: unit })
+}
 
 /** Parse a number typed by the user, tolerant of commas. */
 export function toNum(v: string): number {

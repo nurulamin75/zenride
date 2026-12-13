@@ -19,12 +19,18 @@ struct Restore {
         let ok = url.startAccessingSecurityScopedResource()
         defer { if ok { url.stopAccessingSecurityScopedResource() } }
         do { return try JSONDecoder().decode(AppData.self, from: try Data(contentsOf: url)) } catch {
-            throw NSError(domain: "ZenRide", code: 1, userInfo: [NSLocalizedDescriptionKey: "That file isn't a ZenRide backup."])
+            throw NSError(domain: "ZenRide", code: 1, userInfo: [NSLocalizedDescriptionKey: L("That file isn't a ZenRide backup.")])
         }
     }
 
     static func summary(_ d: AppData) -> String {
-        "\(d.vehicles.count) vehicle\(d.vehicles.count == 1 ? "" : "s"), \(d.fuel.count) fill-ups, \(d.services.count) services"
+        [
+            d.vehicles.count == 1 ? L("1 vehicle") : L("%@ vehicles", "\(d.vehicles.count)"),
+            L("%@ fill-ups", "\(d.fuel.count)"),
+            L("%@ services", "\(d.services.count)"),
+            L("%@ expenses", "\(d.expenses.count)"),
+            L("%@ trips", "\(d.trips.count)"),
+        ].joined(separator: ", ")
     }
 }
 
@@ -38,7 +44,6 @@ struct SettingsView: View {
     @State private var confirmDisconnect = false
 
     var body: some View {
-        @Bindable var store = store
         let s = store.settings
         NavigationStack {
             Form {
@@ -46,49 +51,69 @@ struct SettingsView: View {
                     driveCard
                     if backup.connected {
                         Toggle(isOn: Binding(get: { s.autoBackup }, set: { v in store.update { $0.autoBackup = v } })) {
-                            Label("Back up automatically", systemImage: "arrow.triangle.2.circlepath.icloud")
+                            Label(L("Back up automatically"), systemImage: "arrow.triangle.2.circlepath.icloud")
                         }
                         .tint(.green)
-                        Button("Disconnect Google Drive", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) { confirmDisconnect = true }
+                        Button(L("Disconnect Google Drive"), systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) { confirmDisconnect = true }
                     }
                 } footer: {
-                    Text("Saved as ZenRide/zenride-backup.json in your Drive — the same backup the web and Android apps use. ZenRide can only see files it created.")
+                    Text(L("Saved as ZenRide/zenride-backup.json in your Drive — the same backup the web and Android apps use. ZenRide can only see files it created."))
                 }
 
                 Section {
-                    Button("Export backup file", systemImage: "square.and.arrow.up") { exporting = true }
-                    Button("Import backup file", systemImage: "square.and.arrow.down") { importing = true }
-                } header: { Text("On this device") } footer: { Text("Importing replaces what's on this device.") }
+                    Button(L("Export backup file"), systemImage: "square.and.arrow.up") { exporting = true }
+                    Button(L("Import backup file"), systemImage: "square.and.arrow.down") { importing = true }
+                    ShareLink(item: ExportFile(name: "zenride-\(Day.today).csv", type: .commaSeparatedText, data: store.data.csv()), preview: SharePreview("ZenRide CSV")) {
+                        Label(L("Export CSV"), systemImage: "tablecells")
+                    }
+                } header: { Text(L("On this device")) } footer: {
+                    Text(L("Importing combines the file with this device. The CSV opens in Excel or Google Sheets."))
+                }
 
-                Section("Units & display") {
+                Section {
+                    NavigationLink { DocumentsView() } label: {
+                        LabeledContent { Text("\(store.data.docs.count)") } label: { Label(L("Documents"), systemImage: "doc.text") }
+                    }
+                    Toggle(isOn: Binding(get: { s.notifications }, set: { v in Task { await setNotifications(v) } })) {
+                        Label(L("Notifications"), systemImage: "bell")
+                    }
+                    .tint(.green)
+                } footer: {
+                    Text(L("Reminds you before services and papers fall due, and if no fill-up is logged for 2 weeks."))
+                }
+
+                Section(L("Units & display")) {
+                    Picker(selection: Binding(get: { s.language }, set: { v in store.update { $0.language = v } })) {
+                        Text(verbatim: "English").tag(Language.en); Text(verbatim: "বাংলা").tag(Language.bn)
+                    } label: { Label(L("Language"), systemImage: "character.bubble") }
                     Picker(selection: Binding(get: { s.currency }, set: { v in store.update { $0.currency = v } })) {
-                        ForEach(currencies, id: \.value) { Text($0.label).tag($0.value) }
-                    } label: { Label("Currency", systemImage: "banknote") }
+                        ForEach(currencies, id: \.value) { Text(L($0.label)).tag($0.value) }
+                    } label: { Label(L("Currency"), systemImage: "banknote") }
                     Picker(selection: Binding(get: { s.distanceUnit }, set: { v in store.update { $0.distanceUnit = v } })) {
-                        Text("Kilometres").tag(DistanceUnit.km); Text("Miles").tag(DistanceUnit.mi)
-                    } label: { Label("Distance", systemImage: "ruler") }
+                        Text(L("Kilometres")).tag(DistanceUnit.km); Text(L("Miles")).tag(DistanceUnit.mi)
+                    } label: { Label(L("Distance"), systemImage: "ruler") }
                     Picker(selection: Binding(get: { s.volumeUnit }, set: { v in store.update { $0.volumeUnit = v } })) {
-                        Text("Litres").tag(VolumeUnit.L); Text("Gallons").tag(VolumeUnit.gal)
-                    } label: { Label("Fuel volume", systemImage: "drop") }
+                        Text(L("Litres")).tag(VolumeUnit.L); Text(L("Gallons")).tag(VolumeUnit.gal)
+                    } label: { Label(L("Fuel volume"), systemImage: "drop") }
                     Picker(selection: Binding(get: { s.theme }, set: { v in store.update { $0.theme = v } })) {
-                        Text("Automatic").tag(Theme.system); Text("Light").tag(Theme.light); Text("Dark").tag(Theme.dark)
-                    } label: { Label("Appearance", systemImage: "circle.lefthalf.filled") }
+                        Text(L("Automatic")).tag(Theme.system); Text(L("Light")).tag(Theme.light); Text(L("Dark")).tag(Theme.dark)
+                    } label: { Label(L("Appearance"), systemImage: "circle.lefthalf.filled") }
                 }
 
-                Section("Garage") {
+                Section(L("Garage")) {
                     NavigationLink { VehiclesView() } label: {
-                        LabeledContent { Text("\(store.data.vehicles.count)") } label: { Label("Vehicles", systemImage: "motorcycle") }
+                        LabeledContent { Text("\(store.data.vehicles.count)") } label: { Label(L("Vehicles"), systemImage: "motorcycle") }
                     }
                 }
 
                 Section {
-                    Link(destination: URL(string: "https://zen.thenurulamin.com")!) { Label("Website", systemImage: "globe") }
-                    Link(destination: URL(string: "https://zen.thenurulamin.com/privacy")!) { Label("Privacy policy", systemImage: "hand.raised") }
+                    Link(destination: URL(string: "https://zen.thenurulamin.com")!) { Label(L("Website"), systemImage: "globe") }
+                    Link(destination: URL(string: "https://zen.thenurulamin.com/privacy")!) { Label(L("Privacy policy"), systemImage: "hand.raised") }
                 } footer: {
-                    Text("ZenRide \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") · Your data stays on your iPhone and in your own Drive.")
+                    Text(L("ZenRide %@ · Your data stays on your iPhone and in your own Drive.", Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""))
                 }
             }
-            .navigationTitle("Settings")
+            .navigationTitle(L("Settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(removing: .title) // the logo stands in for the title
             .contentMargins(.top, 4, for: .scrollContent)
@@ -101,16 +126,16 @@ struct SettingsView: View {
             }
             .tint(Color(.label))
             .fileExporter(isPresented: $exporting, document: BackupFile(data: store.encoded(pretty: true)), contentType: .json, defaultFilename: "zenride-backup-\(Day.today)") { result in
-                if case .success = result { message = "Backup saved" }
+                if case .success = result { message = L("Backup saved") }
             }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
-                do { pendingRestore = (try Restore(store: store, backup: backup).decode(try result.get()), "file") } catch { message = error.localizedDescription }
+                do { pendingRestore = (try Restore(store: store, backup: backup).decode(try result.get()), L("file")) } catch { message = error.localizedDescription }
             }
             .restoreConfirmation($pendingRestore, store: store, backup: backup)
-            .confirmationDialog("Disconnect Google Drive?", isPresented: $confirmDisconnect, titleVisibility: .visible) {
-                Button("Disconnect", role: .destructive) { backup.disconnect() }
-            } message: { Text("Your backup stays in Drive. This iPhone will stop backing up.") }
-            .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) { Button("OK") {} }
+            .confirmationDialog(L("Disconnect Google Drive?"), isPresented: $confirmDisconnect, titleVisibility: .visible) {
+                Button(L("Disconnect"), role: .destructive) { backup.disconnect() }
+            } message: { Text(L("Your backup stays in Drive. This iPhone will stop backing up.")) }
+            .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) { Button(L("OK")) {} }
         }
     }
 
@@ -119,8 +144,8 @@ struct SettingsView: View {
             HStack(spacing: 12) {
                 Bubble(symbol: backup.connected ? "checkmark.icloud" : "icloud")
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(backup.connected ? "Google Drive" : "Back up to Drive").font(.headline)
-                    Text(backup.connected ? (backup.email ?? "Connected") : "Keep your log safe if you lose your phone")
+                    Text(backup.connected ? "Google Drive" : L("Back up to Drive")).font(.headline)
+                    Text(backup.connected ? (backup.email ?? L("Connected")) : L("Keep your log safe if you lose your phone"))
                         .font(.footnote).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer()
@@ -133,12 +158,12 @@ struct SettingsView: View {
             }
             HStack(spacing: 10) {
                 if backup.connected {
-                    Button { Task { await backup.backupNow() } } label: { Text("Back up now").frame(maxWidth: .infinity).foregroundStyle(Color(.systemBackground)) }
+                    Button { Task { await backup.backupNow() } } label: { Text(L("Back up now")).frame(maxWidth: .infinity).foregroundStyle(Color(.systemBackground)) }
                         .buttonStyle(.glassProminent)
-                    Button { Task { await restoreFromDrive() } } label: { Text("Restore").frame(maxWidth: .infinity) }
+                    Button { Task { await restoreFromDrive() } } label: { Text(L("Restore")).frame(maxWidth: .infinity) }
                         .buttonStyle(.glass)
                 } else {
-                    Button { Task { await connect() } } label: { Text("Connect Google Drive").frame(maxWidth: .infinity).foregroundStyle(Color(.systemBackground)) }
+                    Button { Task { await connect() } } label: { Text(L("Connect Google Drive")).frame(maxWidth: .infinity).foregroundStyle(Color(.systemBackground)) }
                         .buttonStyle(.glassProminent)
                 }
             }
@@ -150,26 +175,32 @@ struct SettingsView: View {
     }
 
     private var status: String {
-        if backup.busy { return "Syncing…" }
-        if backup.hasPendingChanges { return "Changes waiting to back up" }
-        guard let t = backup.lastBackupAt else { return "Not backed up yet" }
-        return "Backed up \(t.formatted(.relative(presentation: .named)))"
+        if backup.busy { return L("Syncing…") }
+        if backup.hasPendingChanges { return L("Changes waiting to back up") }
+        guard let t = backup.lastBackupAt else { return L("Not backed up yet") }
+        return L("Backed up %@", t.formatted(.relative(presentation: .named).locale(Lang.locale)))
+    }
+
+    private func setNotifications(_ on: Bool) async {
+        if on, !(await Notifications.requestPermission()) {
+            message = L("Allow notifications for ZenRide in the iPhone Settings app to get reminders.")
+            return
+        }
+        store.update { $0.notifications = on }
     }
 
     private func connect() async {
         guard let exists = await backup.connect() else { return }
         if exists, store.data.vehicles.isEmpty || store.data.updatedAt == 0 {
             await restoreFromDrive()
-        } else if !exists {
-            await backup.backupNow()
         } else {
-            message = "A ZenRide backup already exists in your Drive. Use Restore to bring it here, or Back up now to replace it with this iPhone's data."
+            await backup.backupNow()
         }
     }
 
     private func restoreFromDrive() async {
         do {
-            if let remote = try await backup.fetchRemote() { pendingRestore = (remote, "Google Drive") } else { message = "No backup found in your Drive yet." }
+            if let remote = try await backup.fetchRemote() { pendingRestore = (remote, "Google Drive") } else { message = L("No backup found in your Drive yet.") }
         } catch {}
     }
 }
@@ -177,16 +208,17 @@ struct SettingsView: View {
 extension View {
     func restoreConfirmation(_ pending: Binding<(AppData, String)?>, store: Store, backup: Backup) -> some View {
         confirmationDialog(
-            "Restore from \(pending.wrappedValue?.1 ?? "backup")?",
+            L("Restore from %@?", pending.wrappedValue?.1 ?? L("backup")),
             isPresented: Binding(get: { pending.wrappedValue != nil }, set: { if !$0 { pending.wrappedValue = nil } }),
             titleVisibility: .visible
         ) {
-            Button("Restore", role: store.data.vehicles.isEmpty ? nil : .destructive) {
+            Button(L("Restore")) {
                 if let d = pending.wrappedValue?.0 { backup.applyRestore(d) }
             }
         } message: {
             if let d = pending.wrappedValue?.0 {
-                Text("Backup contains \(Restore.summary(d)).\(store.data.vehicles.isEmpty ? "" : " Everything on this iPhone will be replaced.")")
+                Text(L("Backup contains %@.", Restore.summary(d)) + (store.data.vehicles.isEmpty ? ""
+                    : " " + L("Entries from the backup are combined with this device. Nothing here is lost; the newest edit wins.")))
             }
         }
     }
@@ -213,8 +245,8 @@ struct VehiclesView: View {
                 .buttonStyle(.plain)
             }
         }
-        .navigationTitle("Vehicles")
-        .toolbar { Button("Add vehicle", systemImage: "plus") { editor = .vehicle(nil) } }
+        .navigationTitle(L("Vehicles"))
+        .toolbar { Button(L("Add vehicle"), systemImage: "plus") { editor = .vehicle(nil) } }
         .editorSheet($editor)
     }
 }
@@ -229,35 +261,48 @@ struct WelcomeView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Image("Logo").resizable().scaledToFit().frame(height: 30).accessibilityLabel("ZenRide").padding(.top, 24)
-            (Text("Every ").fontWeight(.light) + Text("litre").fontWeight(.bold) + Text(",\nevery ").fontWeight(.light) + Text("kilometre").fontWeight(.bold) + Text(".").fontWeight(.light))
+            HStack {
+                Image("Logo").resizable().scaledToFit().frame(height: 30).accessibilityLabel("ZenRide")
+                Spacer()
+                Menu {
+                    Picker(L("Language"), selection: Binding(get: { store.settings.language }, set: { v in store.update { $0.language = v } })) {
+                        Text(verbatim: "English").tag(Language.en); Text(verbatim: "বাংলা").tag(Language.bn)
+                    }
+                } label: {
+                    Image(systemName: "character.bubble").font(.title3)
+                }
+                .accessibilityLabel(L("Language"))
+            }
+            .padding(.top, 24)
+            Text("\(Text(L("Every ")).fontWeight(.light))\(Text(L("litre")).fontWeight(.bold))\(Text(L(",\nevery ")).fontWeight(.light))\(Text(L("kilometre")).fontWeight(.bold))\(Text(verbatim: ".").fontWeight(.light))")
                 .font(.system(size: 40)).padding(.top, 28)
-            Text("A quiet logbook for your bike, scooter or car.").foregroundStyle(.secondary).padding(.top, 10)
+            Text(L("A quiet logbook for your bike, scooter or car.")).foregroundStyle(.secondary).padding(.top, 10)
             VStack(spacing: 10) {
-                feature("drop", "Real mileage, even from partial fills", .lilac)
-                feature("wrench.adjustable", "Oil reminders by km or date", .sky)
-                feature("icloud", "Backed up to your own Drive", .rose)
+                feature("drop", L("Real mileage, even from partial fills"), .lilac)
+                feature("wrench.adjustable", L("Oil reminders by km or date"), .sky)
+                feature("icloud", L("Backed up to your own Drive"), .rose)
             }
             .padding(.top, 26)
             Spacer()
             VStack(spacing: 10) {
-                Button { addVehicle = true } label: { Text("Add your first vehicle").frame(maxWidth: .infinity) }
+                Button { addVehicle = true } label: { Text(L("Add your first vehicle")).frame(maxWidth: .infinity) }
                     .buttonStyle(.glassProminent).tint(.sun).foregroundStyle(Color.ink)
-                Button { Task { await restore() } } label: { Text("Restore from Google Drive").frame(maxWidth: .infinity) }
+                Button { Task { await restore() } } label: { Text(L("Restore from Google Drive")).frame(maxWidth: .infinity) }
                     .buttonStyle(.glass)
-                Button("Import a backup file") { importing = true }.foregroundStyle(.secondary).padding(.top, 4)
+                Button(L("Import a backup file")) { importing = true }.foregroundStyle(.secondary).padding(.top, 4)
             }
             .controlSize(.extraLarge)
             .font(.headline)
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
+        .id(store.settings.language)
         .sheet(isPresented: $addVehicle) { VehicleFormView(existing: nil) }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
-            do { pendingRestore = (try Restore(store: store, backup: backup).decode(try result.get()), "file") } catch { message = error.localizedDescription }
+            do { pendingRestore = (try Restore(store: store, backup: backup).decode(try result.get()), L("file")) } catch { message = error.localizedDescription }
         }
         .restoreConfirmation($pendingRestore, store: store, backup: backup)
-        .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) { Button("OK") {} }
+        .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) { Button(L("OK")) {} }
     }
 
     private func feature(_ symbol: String, _ text: String, _ tone: Tone) -> some View {
@@ -273,7 +318,7 @@ struct WelcomeView: View {
     private func restore() async {
         guard await backup.connect() != nil else { if let e = backup.error { message = e }; return }
         do {
-            if let remote = try await backup.fetchRemote() { pendingRestore = (remote, "Google Drive") } else { message = "No backup found in your Drive yet." }
+            if let remote = try await backup.fetchRemote() { pendingRestore = (remote, "Google Drive") } else { message = L("No backup found in your Drive yet.") }
         } catch { message = error.localizedDescription }
     }
 }

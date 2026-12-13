@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { haptic } from '../lib/haptics'
+import { t } from '../lib/i18n'
+import { compressReceipt } from '../lib/image'
 import { back } from '../lib/router'
 import { Icon, type IconName } from './Icon'
 
@@ -42,7 +44,7 @@ export function TopBar({ title, onBack, right }: { title?: string; onBack?: () =
       inline
       title={title}
       left={
-        <button className="circle-btn" onClick={onBack ?? (() => back())} aria-label="Back">
+        <button className="circle-btn" onClick={onBack ?? (() => back())} aria-label={t('Back')}>
           <Icon name="back" />
         </button>
       }
@@ -143,6 +145,64 @@ export function RowSelect<T extends string>({
   )
 }
 
+/** Optional receipt photo: a thumbnail that opens full size, or a button to add one. */
+export function PhotoField({ value, onChange }: { value?: string; onChange: (v?: string) => void }) {
+  const ref = useRef<HTMLInputElement>(null)
+  const [viewing, setViewing] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  const pick = async (file?: File) => {
+    if (!file) return
+    setBusy(true)
+    try {
+      onChange(await compressReceipt(file))
+    } catch (e) {
+      toast((e as Error).message, false)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="photo-field">
+      {value ? (
+        <>
+          <button type="button" className="photo-thumb" onClick={() => setViewing(true)} aria-label={t('View receipt photo')}>
+            <img src={value} alt="" />
+          </button>
+          <span className="grow">{t('Receipt photo')}</span>
+          <button type="button" className="link" onClick={() => onChange(undefined)}>
+            {t('Remove')}
+          </button>
+        </>
+      ) : (
+        <button type="button" className="pill-btn" onClick={() => ref.current?.click()} disabled={busy}>
+          <Icon name="camera" size={20} /> {busy ? t('Adding…') : t('Add receipt photo')}
+        </button>
+      )}
+      <input
+        ref={ref}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0]
+          e.target.value = ''
+          pick(f)
+        }}
+      />
+      <Sheet open={viewing} onClose={() => setViewing(false)} label={t('Receipt photo')}>
+        <img className="photo-full" src={value} alt={t('Receipt photo')} />
+        <div className="sheet-actions">
+          <button className="btn btn-secondary btn-block" onClick={() => setViewing(false)}>
+            {t('Close')}
+          </button>
+        </div>
+      </Sheet>
+    </div>
+  )
+}
+
 export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <button
@@ -219,6 +279,32 @@ export function Tabs<T extends string>({
           {o.count != null && <span className="count">{o.count}</span>}
         </button>
       ))}
+    </div>
+  )
+}
+
+/** Delete (when editing) + primary save button at the bottom of a form. */
+export function FormFooter({ editing, onDelete, saveLabel, busy }: { editing: boolean; onDelete: () => void; saveLabel?: string; busy?: boolean }) {
+  return (
+    <div className="form-footer">
+      {editing && (
+        <button type="button" className="btn btn-danger" onClick={onDelete} disabled={busy}>
+          {t('Delete')}
+        </button>
+      )}
+      <button type="submit" className="btn btn-primary" style={{ flex: 1 }} disabled={busy}>
+        {saveLabel ?? (editing ? t('Save changes') : t('Save'))}
+      </button>
+    </div>
+  )
+}
+
+/** Vehicle chooser shown on new entries when the rider has more than one vehicle. */
+export function VehicleTabs({ vehicles, value, onChange }: { vehicles: { id: string; name: string }[]; value: string; onChange: (id: string) => void }) {
+  if (vehicles.length < 2) return null
+  return (
+    <div style={{ marginBottom: 6 }}>
+      <Tabs label={t('Vehicle')} value={value} onChange={onChange} options={vehicles.map((v) => ({ value: v.id, label: v.name }))} />
     </div>
   )
 }
@@ -315,7 +401,7 @@ export function ConfirmHost() {
     setReq(null)
   }
   return (
-    <Sheet open={!!req} onClose={() => close(false)} label={req?.title ?? 'Confirm'} alert>
+    <Sheet open={!!req} onClose={() => close(false)} label={req?.title ?? t('Confirm')} alert>
       {req && (
         <>
           <h2 className="sheet-title">{req.title}</h2>
@@ -332,7 +418,7 @@ export function ConfirmHost() {
               {req.confirm}
             </button>
             <button className="btn btn-block btn-secondary" onClick={() => close(false)}>
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </>

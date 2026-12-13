@@ -2,16 +2,34 @@ import Foundation
 
 // These types mirror the web/Android app's `AppData` JSON exactly (same keys,
 // same "yyyy-MM-dd" dates, same millisecond timestamps), so one Google Drive
-// backup restores on every platform.
+// backup restores on every platform. Codable drops unknown keys, so every field
+// in src/types.ts must be modelled here or a backup from this phone erases it.
+
+/// A record that merges by `updatedAt ?? createdAt`.
+protocol Record: Identifiable, Hashable, Sendable {
+    var id: String { get }
+    var createdAt: Double { get }
+    var updatedAt: Double? { get set }
+}
+
+extension Record {
+    var stamp: Double { updatedAt ?? createdAt }
+}
+
+/// Owned by one vehicle (fuel, services, expenses, trips).
+protocol VehicleRecord: Record {
+    var vehicleId: String { get }
+    var date: String { get }
+}
 
 enum VehicleType: String, Codable, CaseIterable, Identifiable, Sendable {
     case motorcycle, scooter, car
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .motorcycle: "Motorcycle"
-        case .scooter: "Scooter"
-        case .car: "Car"
+        case .motorcycle: L("Motorcycle")
+        case .scooter: L("Scooter")
+        case .car: L("Car")
         }
     }
     var symbol: String {
@@ -25,7 +43,7 @@ enum VehicleType: String, Codable, CaseIterable, Identifiable, Sendable {
     var defaultOilMonths: Int { self == .car ? 6 : 3 }
 }
 
-struct Vehicle: Codable, Identifiable, Hashable, Sendable {
+struct Vehicle: Record, Codable {
     var id: String
     var name: String
     var type: VehicleType
@@ -40,6 +58,7 @@ struct Vehicle: Codable, Identifiable, Hashable, Sendable {
     /// Cover photo as a "data:image/jpeg;base64,…" URL (same as the web app).
     var cover: String?
     var createdAt: Double
+    var updatedAt: Double?
 
     var subtitle: String {
         [[make, model].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " "), plate ?? ""]
@@ -48,7 +67,7 @@ struct Vehicle: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
-struct FuelLog: Codable, Identifiable, Hashable, Sendable {
+struct FuelLog: VehicleRecord, Codable {
     var id: String
     var vehicleId: String
     var date: String
@@ -59,7 +78,10 @@ struct FuelLog: Codable, Identifiable, Hashable, Sendable {
     var full: Bool
     var station: String?
     var note: String?
+    /// Receipt or pump photo as a "data:image/jpeg;base64,…" URL.
+    var photo: String?
     var createdAt: Double
+    var updatedAt: Double?
 }
 
 enum ServiceKind: String, Codable, CaseIterable, Identifiable, Sendable {
@@ -67,18 +89,18 @@ enum ServiceKind: String, Codable, CaseIterable, Identifiable, Sendable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .engine_oil: "Engine oil"
-        case .oil_filter: "Oil filter"
-        case .air_filter: "Air filter"
-        case .chain: "Chain & sprocket"
-        case .brakes: "Brakes"
-        case .tyres: "Tyres"
-        case .battery: "Battery"
-        case .spark_plug: "Spark plug"
-        case .coolant: "Coolant"
-        case .general: "General service"
-        case .repair: "Repair"
-        case .other: "Other"
+        case .engine_oil: L("Engine oil")
+        case .oil_filter: L("Oil filter")
+        case .air_filter: L("Air filter")
+        case .chain: L("Chain & sprocket")
+        case .brakes: L("Brakes")
+        case .tyres: L("Tyres")
+        case .battery: L("Battery")
+        case .spark_plug: L("Spark plug")
+        case .coolant: L("Coolant")
+        case .general: L("General service")
+        case .repair: L("Repair")
+        case .other: L("Other")
         }
     }
     var symbol: String {
@@ -91,7 +113,7 @@ enum ServiceKind: String, Codable, CaseIterable, Identifiable, Sendable {
     }
 }
 
-struct ServiceLog: Codable, Identifiable, Hashable, Sendable {
+struct ServiceLog: VehicleRecord, Codable {
     var id: String
     var vehicleId: String
     var date: String
@@ -102,7 +124,9 @@ struct ServiceLog: Codable, Identifiable, Hashable, Sendable {
     var nextDueDistance: Double?
     var nextDueDate: String?
     var note: String?
+    var photo: String?
     var createdAt: Double
+    var updatedAt: Double?
 
     var displayTitle: String {
         if let t = title?.trimmingCharacters(in: .whitespaces), !t.isEmpty { return t }
@@ -110,17 +134,135 @@ struct ServiceLog: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
+enum ExpenseKind: String, Codable, CaseIterable, Identifiable, Sendable {
+    case parking, toll, wash, fine, accessory, insurance, tax, other
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .parking: L("Parking")
+        case .toll: L("Toll")
+        case .wash: L("Wash")
+        case .fine: L("Fine")
+        case .accessory: L("Accessory")
+        case .insurance: L("Insurance")
+        case .tax: L("Tax & papers")
+        case .other: L("Other")
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .parking: "parkingsign"
+        case .toll: "road.lanes"
+        case .wash: "drop.triangle"
+        case .fine: "exclamationmark.octagon"
+        case .accessory: "bag"
+        case .insurance: "checkmark.shield"
+        case .tax: "doc.text"
+        case .other: "creditcard"
+        }
+    }
+    var hasTitle: Bool { self == .other || self == .accessory }
+}
+
+struct ExpenseLog: VehicleRecord, Codable {
+    var id: String
+    var vehicleId: String
+    var date: String
+    var kind: ExpenseKind
+    var title: String?
+    var amount: Double
+    var odometer: Double?
+    var note: String?
+    var photo: String?
+    var createdAt: Double
+    var updatedAt: Double?
+
+    var displayTitle: String {
+        if let t = title?.trimmingCharacters(in: .whitespaces), !t.isEmpty { return t }
+        return kind.label
+    }
+}
+
+enum TripPurpose: String, Codable, CaseIterable, Identifiable, Sendable {
+    case work, personal
+    var id: String { rawValue }
+    var label: String { self == .work ? L("Work") : L("Personal") }
+}
+
+struct Trip: VehicleRecord, Codable {
+    var id: String
+    var vehicleId: String
+    var date: String
+    var startOdometer: Double
+    var endOdometer: Double
+    var purpose: TripPurpose
+    var note: String?
+    var createdAt: Double
+    var updatedAt: Double?
+
+    var distance: Double { max(0, endOdometer - startOdometer) }
+}
+
+enum DocKind: String, Codable, CaseIterable, Identifiable, Sendable {
+    case licence, registration, insurance, tax_token, fitness, other
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .licence: L("Driving licence")
+        case .registration: L("Registration")
+        case .insurance: L("Insurance")
+        case .tax_token: L("Tax token")
+        case .fitness: L("Fitness certificate")
+        case .other: L("Other")
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .licence: "person.text.rectangle"
+        case .registration: "doc.text"
+        case .insurance: "checkmark.shield"
+        case .tax_token: "seal"
+        case .fitness: "checkmark.seal"
+        case .other: "doc"
+        }
+    }
+}
+
+/// A paper the rider keeps on file. An attached file lives in Google Drive; only its details are stored here.
+struct RideDocument: Record, Codable {
+    var id: String
+    var kind: DocKind
+    /// nil for personal papers such as a driving licence.
+    var vehicleId: String?
+    var title: String?
+    var number: String?
+    var expiresOn: String?
+    var driveFileId: String?
+    var mimeType: String?
+    var createdAt: Double
+    var updatedAt: Double?
+
+    var displayTitle: String {
+        if let t = title?.trimmingCharacters(in: .whitespaces), !t.isEmpty { return t }
+        return kind.label
+    }
+    var isPDF: Bool { mimeType == "application/pdf" }
+}
+
 enum DistanceUnit: String, Codable, CaseIterable, Sendable { case km, mi }
 enum VolumeUnit: String, Codable, CaseIterable, Sendable { case L, gal }
 enum Theme: String, Codable, CaseIterable, Sendable { case system, light, dark }
+enum Language: String, Codable, CaseIterable, Sendable { case en, bn }
 
 struct Settings: Codable, Hashable, Sendable {
     var currency: String = "৳"
     var distanceUnit: DistanceUnit = .km
     var volumeUnit: VolumeUnit = .L
     var theme: Theme = .system
+    var language: Language = .en
     var activeVehicleId: String?
     var autoBackup: Bool = true
+    var notifications: Bool = false
 
     init() {}
     // Tolerant decoding: missing keys keep their defaults.
@@ -130,8 +272,10 @@ struct Settings: Codable, Hashable, Sendable {
         distanceUnit = (try? c.decode(DistanceUnit.self, forKey: .distanceUnit)) ?? .km
         volumeUnit = (try? c.decode(VolumeUnit.self, forKey: .volumeUnit)) ?? .L
         theme = (try? c.decode(Theme.self, forKey: .theme)) ?? .system
+        language = (try? c.decode(Language.self, forKey: .language)) ?? .en
         activeVehicleId = try? c.decodeIfPresent(String.self, forKey: .activeVehicleId)
         autoBackup = (try? c.decode(Bool.self, forKey: .autoBackup)) ?? true
+        notifications = (try? c.decode(Bool.self, forKey: .notifications)) ?? false
     }
 
     var economyUnit: String { "\(distanceUnit.rawValue)/\(volumeUnit.rawValue)" }
@@ -142,6 +286,11 @@ struct AppData: Codable, Sendable {
     var vehicles: [Vehicle] = []
     var fuel: [FuelLog] = []
     var services: [ServiceLog] = []
+    var expenses: [ExpenseLog] = []
+    var trips: [Trip] = []
+    var docs: [RideDocument] = []
+    /// Deleted record ID → deletion time, so a merge doesn't bring deleted entries back.
+    var deleted: [String: Double] = [:]
     var settings = Settings()
     var updatedAt: Double = 0
 
@@ -152,9 +301,25 @@ struct AppData: Codable, Sendable {
         vehicles = try c.decode([Vehicle].self, forKey: .vehicles)
         fuel = try c.decode([FuelLog].self, forKey: .fuel)
         services = (try? c.decode([ServiceLog].self, forKey: .services)) ?? []
+        expenses = c.lossy(.expenses)
+        trips = c.lossy(.trips)
+        docs = c.lossy(.docs)
+        deleted = (try? c.decode([String: Double].self, forKey: .deleted)) ?? [:]
         settings = (try? c.decode(Settings.self, forKey: .settings)) ?? Settings()
-        updatedAt = (try? c.decode(Double.self, forKey: .updatedAt)) ?? Date.now.timeIntervalSince1970 * 1000
+        updatedAt = (try? c.decode(Double.self, forKey: .updatedAt)) ?? nowMs()
     }
+}
+
+private extension KeyedDecodingContainer {
+    /// Skips entries that don't decode instead of dropping the whole list.
+    func lossy<T: Decodable>(_ key: Key) -> [T] {
+        ((try? decode([Lossy<T>].self, forKey: key)) ?? []).compactMap(\.value)
+    }
+}
+
+private struct Lossy<T: Decodable>: Decodable {
+    let value: T?
+    init(from decoder: Decoder) throws { value = try? T(from: decoder) }
 }
 
 func newId() -> String {
