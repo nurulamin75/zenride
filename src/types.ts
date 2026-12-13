@@ -14,8 +14,6 @@ export interface Vehicle {
   oilIntervalDistance: number
   /** Engine oil change interval in months. 0 = ignore time. */
   oilIntervalMonths: number
-  /** Cover photo as a compressed JPEG data URL (kept small so it fits in backups). */
-  cover?: string
   createdAt: number
   updatedAt?: number
 }

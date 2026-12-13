@@ -83,7 +83,7 @@ struct VehicleFormView: View {
                                            year: y > 1900 ? y : nil, plate: plate.nilIfBlank,
                                            tankCapacity: Num.parse(tank).flatMap { $0 > 0 ? $0 : nil }, startOdometer: Num.parse(odo) ?? 0,
                                            oilIntervalDistance: Num.parse(oilKm) ?? 0, oilIntervalMonths: Int(oilMonths) ?? 0,
-                                           cover: existing?.cover, createdAt: existing?.createdAt ?? nowMs()))
+                                           createdAt: existing?.createdAt ?? nowMs()))
                         dismiss()
                     }
                     .buttonStyle(.glassProminent)

@@ -55,8 +55,6 @@ struct Vehicle: Record, Codable {
     var startOdometer: Double
     var oilIntervalDistance: Double
     var oilIntervalMonths: Int
-    /// Cover photo as a "data:image/jpeg;base64,…" URL (same as the web app).
-    var cover: String?
     var createdAt: Double
     var updatedAt: Double?
 

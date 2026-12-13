@@ -264,6 +264,14 @@ export function monthProjection(spentSoFar: number, now = new Date()) {
   return day >= 5 && spentSoFar > 0 ? (spentSoFar / day) * days : null
 }
 
+/** Distance ridden in a period given as `yyyy` or `yyyy-mm`. */
+export function distanceIn(d: AppData, v: Vehicle, period: string) {
+  const readings = readingsFor(d, v.id)
+  const before = readings.filter((r) => r.date < period).at(-1)?.odometer ?? v.startOdometer ?? 0
+  const end = readings.filter((r) => r.date.startsWith(period)).reduce((m, r) => Math.max(m, r.odometer), before)
+  return Math.max(0, end - before)
+}
+
 export interface YearSummary {
   year: number
   distance: number
@@ -279,9 +287,6 @@ export interface YearSummary {
 export function yearSummary(d: AppData, v: Vehicle, year = new Date().getFullYear()): YearSummary {
   const inYear = (date: string) => date.startsWith(`${year}-`)
   const fuel = d.fuel.filter((f) => f.vehicleId === v.id && inYear(f.date))
-  const readings = readingsFor(d, v.id)
-  const before = readings.filter((r) => r.date < `${year}-01-01`).at(-1)?.odometer ?? v.startOdometer ?? 0
-  const end = readings.filter((r) => inYear(r.date)).reduce((m, r) => Math.max(m, r.odometer), before)
   const segs = economySegments(fuelFor(d, v.id)).filter((s) => inYear(s.date))
   const segVol = segs.reduce((a, s) => a + s.volume, 0)
   const byMonth = new Map<string, { dist: number; vol: number }>()
@@ -294,7 +299,7 @@ export function yearSummary(d: AppData, v: Vehicle, year = new Date().getFullYea
   const best = [...byMonth].map(([key, m]) => ({ key, economy: m.dist / m.vol })).sort((a, b) => b.economy - a.economy)[0]
   return {
     year,
-    distance: Math.max(0, end - before),
+    distance: distanceIn(d, v, String(year)),
     fuel: fuel.reduce((a, f) => a + f.total, 0),
     service: d.services.reduce((a, s) => a + (s.vehicleId === v.id && inYear(s.date) ? s.cost : 0), 0),
     expense: d.expenses.reduce((a, x) => a + (x.vehicleId === v.id && inYear(x.date) ? x.amount : 0), 0),
@@ -411,7 +416,6 @@ export interface MonthBucket {
   service: number
   expense: number
   volume: number
-  distance: number
 }
 
 export function monthlySpend(d: AppData, vehicleId: string | null, months = 6, now = new Date()): MonthBucket[] {
@@ -424,7 +428,6 @@ export function monthlySpend(d: AppData, vehicleId: string | null, months = 6, n
       service: 0,
       expense: 0,
       volume: 0,
-      distance: 0,
     })
   }
   const idx = new Map(buckets.map((b, i) => [b.key, i]))

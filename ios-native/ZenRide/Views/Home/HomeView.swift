@@ -11,6 +11,7 @@ struct HomeView: View {
                 content(v)
                     .navigationTitle(v.name)
                     .navigationSubtitle(v.subtitle)
+                    .toolbarTitleDisplayMode(.inlineLarge)
                     // Tap the title to switch vehicles (native title menu).
                     .toolbarTitleMenu {
                         ForEach(store.data.vehicles) { other in
@@ -40,20 +41,18 @@ struct HomeView: View {
         let unit = s.distanceUnit.rawValue
         let stats = store.data.stats(v)
         let month = store.data.monthlySpend(v.id, months: 1).first
+        let thisMonth = String(Day.today.prefix(7))
         let econ = Dictionary(uniqueKeysWithValues: stats.segments.map { ($0.endId, $0.economy) })
         let recent = Array(Entry.sorted(Entry.all(store.data, v.id)).prefix(4))
+        let oil = store.data.oilReminder(v)
         let others = store.data.otherReminders(v)
         let papers = store.data.docReminders(v.id)
 
         return ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                CoverCard(vehicle: v, odometer: stats.odometer)
+                SummaryCard(monthKey: thisMonth, stats: stats, spent: month?.total ?? 0,
+                            ridden: store.data.distance(v, in: thisMonth), oil: oil) { editor = .service(nil, .engine_oil) }
 
-                HStack(spacing: 8) {
-                    StatTile(title: stats.estimated ? L("Average ≈") : L("Average"), value: stats.avgEconomy.map { Num.n($0, 1) }, unit: s.economyUnit, tone: .lilac)
-                    StatTile(title: L("Last fill"), value: stats.lastEconomy.map { Num.n($0, 1) }, unit: s.economyUnit, tone: .sky)
-                    StatTile(title: L("This month"), value: Num.money((month?.total) ?? 0, s), unit: L("spent"), tone: .rose)
-                }
                 if stats.avgEconomy == nil {
                     Text(stats.fills == 0 ? L("Log a fill-up to start tracking mileage.") : L("Mileage appears after your next fill-up — any amount works."))
                         .font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 6)
@@ -83,7 +82,6 @@ struct HomeView: View {
                 .padding(.top, 4)
 
                 SectionTitle(text: L("Maintenance"))
-                let oil = store.data.oilReminder(v)
                 Button { editor = .service(nil, .engine_oil) } label: { ReminderCard(reminder: oil, tone: .sky) }
                     .buttonStyle(.plain)
                 ForEach(Array(others.enumerated()), id: \.element.id) { i, r in
@@ -150,25 +148,6 @@ private struct WarningCard: View {
         }
         .padding(12)
         .background(Color.rose, in: .rect(cornerRadius: 26, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-}
-
-struct StatTile: View {
-    let title: String
-    let value: String?
-    let unit: String
-    let tone: Tone
-    var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            Text(value ?? "—").font(.title3.weight(.bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-                .foregroundStyle(value == nil ? .secondary : .primary)
-            Text(unit).font(.caption).foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 14).padding(.vertical, 12)
-        .background(tone.fill, in: .rect(cornerRadius: 24, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }

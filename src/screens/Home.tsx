@@ -1,11 +1,11 @@
 import { useMemo } from 'react'
 import { EntryRow, vehicleEntries } from '../components/Entries'
-import { CoverCard } from '../components/CoverCard'
 import { Icon, serviceIcon } from '../components/Icon'
+import { SummaryCard } from '../components/SummaryCard'
 import { NavBar } from '../components/ui'
 import { VehicleSwitcher, useActiveVehicle } from '../components/VehiclePicker'
-import { mileageDrop, monthlySpend, oilReminder, otherReminders, vehicleStats, type Reminder } from '../lib/calc'
-import { econUnit, fmtDate, money, num, relDays, serviceLabel } from '../lib/format'
+import { distanceIn, mileageDrop, monthlySpend, oilReminder, otherReminders, vehicleStats, type Reminder } from '../lib/calc'
+import { fmtDate, num, relDays, serviceLabel } from '../lib/format'
 import { t } from '../lib/i18n'
 import { go } from '../lib/router'
 import { useStore } from '../lib/store'
@@ -30,12 +30,11 @@ export function Home() {
       .filter((x) => !x.vehicleId || x.vehicleId === v.id)
       .sort((a, b) => (a.expiresOn ?? '9999').localeCompare(b.expiresOn ?? '9999'))
       .slice(0, 3)
-    return { stats, month, econById, recent, docs, drop: mileageDrop(stats.segments), oil: oilReminder(data, v), others: otherReminders(data, v) }
+    return { stats, month, ridden: distanceIn(data, v, month.key), econById, recent, docs, drop: mileageDrop(stats.segments), oil: oilReminder(data, v), others: otherReminders(data, v) }
   }, [data, v])
 
   if (!v || !view) return null
-  const { stats, month, recent, docs, drop, oil, others, econById } = view
-  const unit = econUnit(s)
+  const { stats, month, ridden, recent, docs, drop, oil, others, econById } = view
   const subtitle = [[v.make, v.model].filter(Boolean).join(' '), v.plate].filter(Boolean).join(' · ')
   const [first, ...rest] = v.name.split(' ')
 
@@ -60,28 +59,8 @@ export function Home() {
         {subtitle && <span className="sub">{subtitle}</span>}
       </h1>
 
-      <CoverCard v={v} odometer={stats.odometer} unit={s.distanceUnit} />
+      <SummaryCard monthKey={month.key} spent={month.fuel + month.service + month.expense} ridden={ridden} stats={stats} oil={oil} s={s} />
 
-      <div className="mini-stats" role="group" aria-label={t('Mileage and spending')}>
-        <div className="mini lilac">
-          <div className="k">
-            {t('Average')}
-            {stats.estimated ? ' ≈' : ''}
-          </div>
-          <div className={`v${stats.avgEconomy == null ? ' dim' : ''}`}>{stats.avgEconomy == null ? '—' : num(stats.avgEconomy, 1)}</div>
-          <div className="u">{unit}</div>
-        </div>
-        <div className="mini sky">
-          <div className="k">{t('Last fill')}</div>
-          <div className={`v${stats.lastEconomy == null ? ' dim' : ''}`}>{stats.lastEconomy == null ? '—' : num(stats.lastEconomy, 1)}</div>
-          <div className="u">{unit}</div>
-        </div>
-        <div className="mini rose">
-          <div className="k">{t('This month')}</div>
-          <div className="v">{money(month.fuel + month.service + month.expense, s)}</div>
-          <div className="u">{t('spent')}</div>
-        </div>
-      </div>
       {stats.avgEconomy == null ? (
         <p className="field-help" style={{ marginTop: 8, padding: '0 6px' }}>
           {stats.fills === 0 ? t('Log a fill-up to start tracking mileage.') : t('Mileage appears after your next fill-up. Any amount works.')}

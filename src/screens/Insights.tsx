@@ -4,7 +4,7 @@ import { Icon } from '../components/Icon'
 import { toast } from '../components/ui'
 import { TabHeader, useActiveVehicle } from '../components/VehiclePicker'
 import { monthProjection, monthlySpend, priceTrend, stationStats, vehicleStats, yearSummary, type YearSummary } from '../lib/calc'
-import { econUnit, fmtMonth, money, num } from '../lib/format'
+import { compact, econUnit, fmtMonth, money, num } from '../lib/format'
 import { t, tn } from '../lib/i18n'
 import { shareText } from '../lib/native'
 import { useStore } from '../lib/store'
@@ -37,7 +37,6 @@ export function Insights() {
   const { stats, months, projected, prices, stations, year, compare } = view
   const unit = econUnit(s)
   const tracked = stats.segments.reduce((a, x) => a + x.distance, 0)
-  const compact = (n: number) => (n >= 10000 ? `${num(n / 1000, 0)}k` : n >= 1000 ? `${num(n / 1000, 1)}k` : num(n))
   const total = months.reduce((a, m) => a + m.fuel + m.service + m.expense, 0)
   const selected = sel != null && sel < months.length ? sel : months.length - 1
   const first = fmtMonth(months[0].key)

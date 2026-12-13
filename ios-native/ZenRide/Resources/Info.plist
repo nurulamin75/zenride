@@ -45,7 +45,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>ZenRide can take photos of your vehicle, receipts and documents.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>ZenRide uses photos you pick for vehicle covers, receipts and documents.</string>
+	<string>ZenRide uses photos you pick for receipts and documents.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

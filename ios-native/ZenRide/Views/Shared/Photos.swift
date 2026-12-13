@@ -30,11 +30,6 @@ enum DataImage {
         jpeg.map { "data:image/jpeg;base64," + $0.base64EncodedString() }
     }
 
-    /// Cover: 1200 px wide at 0.72 — the same budget as the web app.
-    static func cover(_ data: Data) -> String? {
-        UIImage(data: data).flatMap { dataURL(jpeg($0, max: 1200, quality: 0.72)) }
-    }
-
     /// Receipt: 1000 px on the longest side at 0.6 (~60 KB), small enough to keep many in the backup.
     static func receipt(_ img: UIImage) -> String? {
         dataURL(jpeg(img, max: 1000, quality: 0.6, longestSide: true))

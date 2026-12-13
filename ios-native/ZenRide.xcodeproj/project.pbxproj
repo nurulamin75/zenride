@@ -27,7 +27,6 @@
 		57AE7DE53CDF60C506D2EA84 /* Editor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CA8E16FB4BBA132C7C636ED /* Editor.swift */; };
 		61A1B768F288971C4F4C8609 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = F146F7CBE8FECCA947A020AF /* GoogleSignIn */; };
 		762BB91CBA052AABFC6AB686 /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAAB2EBAFF8CCAD9EEDDE5B7 /* Notifications.swift */; };
-		7679064144B2EE6A5707209E /* CoverCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0D6F897E0518A0F8DECEBEB /* CoverCard.swift */; };
 		7DA0B83741E1609A92414E5C /* ServiceFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72FD7C7C5683C7959A71B138 /* ServiceFormView.swift */; };
 		85B7B7F939EBA5A60A505B62 /* ExpenseFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC8E469F69CD9DEDAFA969A0 /* ExpenseFormView.swift */; };
 		91A2F19ECDBA29A2020EB384 /* Photos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60373AF6D1A4C5F9A81A6282 /* Photos.swift */; };
@@ -41,6 +40,7 @@
 		CCD06A0C37E3531F2945FA8B /* DocumentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E913932637F9F5E40CEC87 /* DocumentsView.swift */; };
 		E0B94178865D25FE2BBD638C /* DocumentFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F4D69E55D6423DA46D68105 /* DocumentFormView.swift */; };
 		F4DAB23D09FA3334BB890809 /* Format.swift in Sources */ = {isa = PBXBuildFile; fileRef = A67ECB53AF29D4E2D4138010 /* Format.swift */; };
+		F79F73F365BFE6125EBDEAF5 /* SummaryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACD7EE84CA37B5C3D92C412B /* SummaryCard.swift */; };
 		F81541D1F9DB6F15270432FD /* InsightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F56FEE808078BD2A94459C79 /* InsightsView.swift */; };
 		FBD6DF454A92BF998599050B /* Demo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 093C1922BB12C34E375E45A1 /* Demo.swift */; };
 /* End PBXBuildFile section */
@@ -74,13 +74,13 @@
 		A67ECB53AF29D4E2D4138010 /* Format.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Format.swift; sourceTree = "<group>"; };
 		A7657FEBE2E0DD507EBF1BB2 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
 		A838C98CCDC7F60BC19CEEEE /* ZenRideApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZenRideApp.swift; sourceTree = "<group>"; };
+		ACD7EE84CA37B5C3D92C412B /* SummaryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryCard.swift; sourceTree = "<group>"; };
 		B01E2BABF8C4B5B97FEA169B /* FormParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormParts.swift; sourceTree = "<group>"; };
 		B2B6E49A724D967F56DCFE1F /* FuelFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelFormView.swift; sourceTree = "<group>"; };
 		BAAB2EBAFF8CCAD9EEDDE5B7 /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
 		BC8E469F69CD9DEDAFA969A0 /* ExpenseFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpenseFormView.swift; sourceTree = "<group>"; };
 		CB51FEF0C43636BA94DA0DBD /* TripFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripFormView.swift; sourceTree = "<group>"; };
 		DBB872CF9D9BA08470CC59CA /* Mileage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mileage.swift; sourceTree = "<group>"; };
-		F0D6F897E0518A0F8DECEBEB /* CoverCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoverCard.swift; sourceTree = "<group>"; };
 		F56FEE808078BD2A94459C79 /* InsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsView.swift; sourceTree = "<group>"; };
 		F5B832127AA4CAFE1637FD77 /* Export.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Export.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -129,9 +129,9 @@
 		25F4D2CDF1BC7634B8C2F905 /* Home */ = {
 			isa = PBXGroup;
 			children = (
-				F0D6F897E0518A0F8DECEBEB /* CoverCard.swift */,
 				15DACE99D0C1ED60F064BE1D /* HomeView.swift */,
 				647B866D2CB5ECD512BA993D /* ReminderCard.swift */,
+				ACD7EE84CA37B5C3D92C412B /* SummaryCard.swift */,
 			);
 			path = Home;
 			sourceTree = "<group>";
@@ -332,7 +332,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				94A45CB920DEF713E4146F42 /* Backup.swift in Sources */,
-				7679064144B2EE6A5707209E /* CoverCard.swift in Sources */,
 				FBD6DF454A92BF998599050B /* Demo.swift in Sources */,
 				E0B94178865D25FE2BBD638C /* DocumentFormView.swift in Sources */,
 				CCD06A0C37E3531F2945FA8B /* DocumentsView.swift in Sources */,
@@ -359,6 +358,7 @@
 				5434C3D94E7BF683541259C3 /* SettingsView.swift in Sources */,
 				049A4AD8DC7BEE93B990C51B /* Shortcuts.swift in Sources */,
 				4E8BD761C4623FD17D24B43E /* Store.swift in Sources */,
+				F79F73F365BFE6125EBDEAF5 /* SummaryCard.swift in Sources */,
 				56910CF22FDD630A8002C365 /* Theme.swift in Sources */,
 				A66275E088A25CFCB3105D96 /* TripFormView.swift in Sources */,
 				06462AA5A5EA56C3EDE84B8D /* VehicleFormView.swift in Sources */,
@@ -380,7 +380,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = ZenRide;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "ZenRide can take photos of your vehicle, receipts and documents.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ZenRide uses photos you pick for vehicle covers, receipts and documents.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ZenRide uses photos you pick for receipts and documents.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -408,7 +408,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = ZenRide;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "ZenRide can take photos of your vehicle, receipts and documents.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ZenRide uses photos you pick for vehicle covers, receipts and documents.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ZenRide uses photos you pick for receipts and documents.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;

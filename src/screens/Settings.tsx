@@ -191,11 +191,7 @@ export function Settings() {
       </section>
 
       {sync.connected && (
-        <Group
-          foot={t(
-            'Saved as ZenRide/zenride-backup.json in your Drive, with documents in ZenRide/Documents. Each sync combines what is in Drive with this device, so your phone and the web stay in step.',
-          )}
-        >
+        <Group>
           <SwitchRow icon="upload" bg="#248A3D" title={t('Back up automatically')} checked={s.autoBackup} onChange={(v) => updateSettings({ autoBackup: v })} />
           <button
             className="ios-row danger"
@@ -220,13 +216,13 @@ export function Settings() {
         </Group>
       )}
 
-      <Group label={t('On this device')} foot={t('A backup file is a plain .json copy of everything; importing one combines it with this device. CSV opens in Excel or Google Sheets.')}>
+      <Group label={t('On this device')}>
         <Row icon="upload" bg="#0062CC" title={t('Export backup file')} onClick={() => exportToDevice().catch(fail)} />
         <Row icon="download" bg="#5856D6" title={t('Import backup or shared vehicle')} onClick={fromFile} />
         <Row icon="table" bg="#248A3D" title={t('Export CSV')} onClick={() => exportCsv(getState()).catch(fail)} />
       </Group>
 
-      <Group label={t('Units & display')} foot={t('Changing units relabels your numbers; it does not convert past entries.')}>
+      <Group label={t('Units & display')}>
         <PickRow<Language>
           icon="language"
           bg="#0062CC"

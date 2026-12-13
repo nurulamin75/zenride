@@ -8,9 +8,9 @@ enum Demo {
         let vid = "demo1"
         d.vehicles = [
             Vehicle(id: vid, name: "Suzuki", type: .scooter, make: "Suzuki", model: "Access 125", year: 2023, plate: nil, tankCapacity: 5,
-                    startOdometer: 7200, oilIntervalDistance: 2000, oilIntervalMonths: 3, cover: nil, createdAt: 1),
+                    startOdometer: 7200, oilIntervalDistance: 2000, oilIntervalMonths: 3, createdAt: 1),
             Vehicle(id: "demo2", name: "Family car", type: .car, make: "Toyota", model: "Axio", year: 2018, plate: nil, tankCapacity: nil,
-                    startOdometer: 64000, oilIntervalDistance: 5000, oilIntervalMonths: 6, cover: nil, createdAt: 2),
+                    startOdometer: 64000, oilIntervalDistance: 5000, oilIntervalMonths: 6, createdAt: 2),
         ]
         let iso = { (ago: Int) in Day.string(Calendar.current.date(byAdding: .day, value: -ago, to: .now)!) }
         // Partial fills of 3.5–4.5 L in a 5 L tank, never full — mileage still works.

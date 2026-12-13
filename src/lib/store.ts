@@ -54,10 +54,13 @@ const list = <T>(x: unknown): T[] => (Array.isArray(x) ? x : [])
 // Photos must be real image data (a backup file is untrusted input).
 const safePhoto = <T extends { photo?: string }>(x: T): T => (x.photo && !IMAGE_URL.test(x.photo) ? { ...x, photo: undefined } : x)
 
+// Vehicle cover photos were removed; drop old ones so they stop bloating backups.
+const withoutCover = ({ cover: _cover, ...v }: Vehicle & { cover?: string }): Vehicle => v
+
 export function normalize(raw: Partial<AppData>): AppData {
   return {
     schema: 1,
-    vehicles: list<Vehicle>(raw.vehicles).map((v) => (v.cover && !IMAGE_URL.test(v.cover) ? { ...v, cover: undefined } : v)),
+    vehicles: list<Vehicle & { cover?: string }>(raw.vehicles).map(withoutCover),
     fuel: list<FuelLog>(raw.fuel).map(safePhoto),
     services: list<ServiceLog>(raw.services).map(safePhoto),
     expenses: list<ExpenseLog>(raw.expenses).map(safePhoto),

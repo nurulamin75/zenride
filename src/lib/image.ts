@@ -1,31 +1,22 @@
 import { t } from './i18n'
 
-/**
- * Turn a picked photo into a small JPEG data URL for the vehicle cover.
- * ~1200px wide at q0.72 keeps most photos around 100–200 KB, so they travel
- * fine inside the IndexedDB record and the Google Drive backup.
- */
-export async function compressCover(file: File, maxW = 1200, quality = 0.72): Promise<string> {
-  return (await scaled(file, maxW)).toDataURL('image/jpeg', quality)
-}
-
 /** A receipt or pump photo: readable, yet small enough (~60 KB) to keep many inside the backup. */
 export async function compressReceipt(file: File, maxSide = 1000, quality = 0.6): Promise<string> {
-  return (await scaled(file, maxSide, true)).toDataURL('image/jpeg', quality)
+  return (await scaled(file, maxSide)).toDataURL('image/jpeg', quality)
 }
 
 /** A photo of a paper document: large enough to read the small print, small enough for a quick upload. */
 export async function compressDocumentPhoto(file: File, maxSide = 2200, quality = 0.85): Promise<Blob> {
-  const canvas = await scaled(file, maxSide, true)
+  const canvas = await scaled(file, maxSide)
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error(t('Could not process the photo.')))), 'image/jpeg', quality),
   )
 }
 
-async function scaled(file: File, max: number, longestSide = false) {
+async function scaled(file: File, maxSide: number) {
   if (!file.type.startsWith('image/')) throw new Error(t('Choose an image file.'))
   const bmp = await loadBitmap(file)
-  const scale = Math.min(1, max / (longestSide ? Math.max(bmp.width, bmp.height) : bmp.width))
+  const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height))
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(bmp.width * scale)
   canvas.height = Math.round(bmp.height * scale)

@@ -38,7 +38,7 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
-        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: ZenRide uses photos you pick for vehicle covers, receipts and documents.
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: ZenRide uses photos you pick for receipts and documents.
         INFOPLIST_KEY_NSCameraUsageDescription: ZenRide can take photos of your vehicle, receipts and documents.
         SWIFT_STRICT_CONCURRENCY: complete
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
@@ -60,6 +60,6 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
-        NSPhotoLibraryUsageDescription: ZenRide uses photos you pick for vehicle covers, receipts and documents.
+        NSPhotoLibraryUsageDescription: ZenRide uses photos you pick for receipts and documents.
         NSCameraUsageDescription: ZenRide can take photos of your vehicle, receipts and documents.
         ITSAppUsesNonExemptEncryption: false

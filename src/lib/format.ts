@@ -42,9 +42,11 @@ export function fmtDate(s: string, withYear = false) {
   return withYear || d.getFullYear() !== new Date().getFullYear() ? `${base} ${d.getFullYear()}` : base
 }
 
+const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
 export function fmtMonth(key: string) {
   const [y, m] = key.split('-').map(Number)
-  return { short: t(MONTHS[m - 1]), year: y }
+  return { short: t(MONTHS[m - 1]), long: t(LONG_MONTHS[m - 1]), year: y }
 }
 
 export function relDays(n: number) {
@@ -59,6 +61,9 @@ export function relDays(n: number) {
 export function num(n: number, max = 0) {
   return n.toLocaleString('en-US', { maximumFractionDigits: max, minimumFractionDigits: 0 })
 }
+
+/** 950, 1.2k, 13k */
+export const compact = (n: number) => (n >= 10000 ? `${num(n / 1000, 0)}k` : n >= 1000 ? `${num(n / 1000, 1)}k` : num(n))
 
 export function money(n: number, s: Settings, decimals?: number) {
   const max = decimals ?? (Math.abs(n) >= 1000 ? 0 : 2)

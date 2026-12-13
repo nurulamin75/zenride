@@ -97,13 +97,18 @@ extension AppData {
         byDate(vehicleId).filter { $0.pricePerUnit > 0 }.map { PricePoint(id: $0.id, date: $0.date, value: $0.pricePerUnit) }
     }
 
+    /// Distance ridden in a period given as `yyyy` or `yyyy-MM`.
+    func distance(_ v: Vehicle, in period: String) -> Double {
+        let all = readings(for: v.id)
+        let before = all.last { $0.date < period }?.odometer ?? v.startOdometer
+        let end = all.filter { $0.date.hasPrefix(period) }.reduce(before) { max($0, $1.odometer) }
+        return max(0, end - before)
+    }
+
     func yearSummary(_ v: Vehicle, year: Int = Calendar.current.component(.year, from: .now)) -> YearSummary {
         let prefix = "\(year)-"
         let inYear = { (date: String) in date.hasPrefix(prefix) }
         let f = fuel.filter { $0.vehicleId == v.id && inYear($0.date) }
-        let all = readings(for: v.id)
-        let before = all.last { $0.date < "\(year)-01-01" }?.odometer ?? v.startOdometer
-        let end = all.filter { inYear($0.date) }.reduce(before) { max($0, $1.odometer) }
         let segs = economySegments(fuel(for: v.id)).filter { inYear($0.date) }
         let segVol = segs.reduce(0) { $0 + $1.volume }
         var byMonth: [String: (dist: Double, vol: Double)] = [:]
@@ -114,7 +119,7 @@ extension AppData {
         let best = byMonth.map { (key: $0.key, economy: $0.value.dist / $0.value.vol) }.max { $0.economy < $1.economy }
         return YearSummary(
             year: year,
-            distance: max(0, end - before),
+            distance: distance(v, in: String(year)),
             fuel: f.reduce(0) { $0 + $1.total },
             service: services.filter { $0.vehicleId == v.id && inYear($0.date) }.reduce(0) { $0 + $1.cost },
             expense: expenses.filter { $0.vehicleId == v.id && inYear($0.date) }.reduce(0) { $0 + $1.amount },
