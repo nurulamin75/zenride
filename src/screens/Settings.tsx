@@ -15,6 +15,7 @@ import {
   readBackupFile,
   useSync,
 } from '../lib/backup'
+import { CONTACT_EMAIL } from '../config'
 import { exportCsv } from '../lib/csv'
 import { CURRENCIES, translated } from '../lib/format'
 import { t, tn } from '../lib/i18n'
@@ -22,6 +23,8 @@ import { enableNotifications, notificationsSupported } from '../lib/notify'
 import { go } from '../lib/router'
 import { getState, updateSettings, useStore } from '../lib/store'
 import type { AppData, DistanceUnit, Language, Theme, VolumeUnit } from '../types'
+
+const feedbackMailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('ZenRide feedback')}`
 
 const ago = (ts?: number) => {
   if (!ts) return t('never')
@@ -276,9 +279,16 @@ export function Settings() {
         <Row icon="docs" bg="#0062CC" title={t('Documents')} value={String(data.docs.length)} onClick={() => go('/documents')} />
       </Group>
 
-      <Group label={t('About')}>
+      <Group label={t('About')} foot={t('Suggestions, bug reports, and feature requests.')}>
         <Row icon="info" bg="#6C6C70" title={t('Website')} value="zen.thenurulamin.com" onClick={() => window.open('https://zen.thenurulamin.com', '_blank')} />
         <Row icon="note" bg="#6C6C70" title={t('Privacy policy')} onClick={() => window.open('https://zen.thenurulamin.com/privacy', '_blank')} />
+        <Row
+          icon="mail"
+          bg="#0062CC"
+          title={t('Send feedback')}
+          value={CONTACT_EMAIL}
+          onClick={() => window.open(feedbackMailto)}
+        />
       </Group>
 
       <p className="small muted" style={{ marginTop: 28, textAlign: 'center' }}>

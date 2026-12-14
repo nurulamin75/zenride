@@ -103,6 +103,11 @@ struct SettingsView: View {
                 Section {
                     Link(destination: URL(string: "https://zen.thenurulamin.com")!) { Label(L("Website"), systemImage: "globe") }
                     Link(destination: URL(string: "https://zen.thenurulamin.com/privacy")!) { Label(L("Privacy policy"), systemImage: "hand.raised") }
+                    Link(destination: URL(string: "mailto:hello@thenurulamin.com?subject=ZenRide%20feedback")!) {
+                        Label(L("Send feedback"), systemImage: "envelope")
+                    }
+                } footer: {
+                    Text(L("Suggestions, bug reports, and feature requests."))
                 }
             }
             .navigationTitle(L("Settings"))

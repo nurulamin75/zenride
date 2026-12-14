@@ -7,6 +7,7 @@ import { startAutoBackup } from './lib/backup'
 import { warmUp } from './lib/google-auth'
 import { wireBackButton, wireDeepLinks } from './lib/native'
 import { startNotifications } from './lib/notify'
+import { countHomeScreenInstall } from './lib/install'
 import { go } from './lib/router'
 import { loadStore } from './lib/store'
 import { startWidget } from './lib/widget'
@@ -23,6 +24,7 @@ loadStore().then(async () => {
   wireDeepLinks(go)
 })
 wireBackButton()
+countHomeScreenInstall()
 
 // Service worker only for the hosted PWA — the native app ships its files locally.
 if (!Capacitor.isNativePlatform() && import.meta.env.PROD) {

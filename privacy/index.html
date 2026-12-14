@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Privacy Policy — ZenRide</title>
-    <meta name="description" content="How ZenRide handles your data: stored on your device and in your own Google Drive, never on our servers." />
+    <meta name="description" content="How ZenRide handles your data: your log stays on your device and in your own Google Drive. We only count downloads and home-screen opens." />
     <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0E0F11" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href="https://zen.thenurulamin.com/privacy" />
@@ -27,12 +27,13 @@
     <main class="legal" id="main">
       <span class="eyebrow">Legal</span>
       <h1>Privacy <b>Policy</b></h1>
-      <p class="updated">Last updated: 11 December 2026</p>
+      <p class="updated">Last updated: 14 December 2026</p>
 
       <div class="callout">
-        <strong>The short version.</strong> ZenRide has no servers and no database. Everything you log stays on your
-        device. If you turn on Google Drive backup, a single backup file is saved in <em>your</em> Google Drive. We never
-        receive, see, sell or share your data.
+        <strong>The short version.</strong> Everything you log stays on your device. If you turn on Google Drive backup, a
+        single backup file is saved in <em>your</em> Google Drive. We never receive, see, sell or share your ride log. We
+        do keep two numbers: how many times the Android app is downloaded, and how many iPhones have opened ZenRide from
+        the home screen. Those counts have no name and no account.
       </div>
 
       <h2>Who we are</h2>
@@ -77,9 +78,19 @@
       </ul>
 
       <h2>Analytics, ads and cookies</h2>
-      <p>ZenRide contains no analytics, advertising or tracking SDKs and sets no tracking cookies. The website is hosted on
-        Vercel, which may keep standard server logs (such as IP address and request time) for security and operations, as
-        described in <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener">Vercel's privacy policy</a>.</p>
+      <p>ZenRide contains no advertising and no third-party tracking SDKs, and it sets no tracking cookies. Two totals are
+        stored so we can see how the app is reaching people:</p>
+      <ul>
+        <li><strong>Android downloads.</strong> Each tap on a Download button is counted, then your browser is sent to the
+          app file. The count is a single number. It does not include your name.</li>
+        <li><strong>iPhone home screen.</strong> The first time you open ZenRide from an icon you added to your iPhone or
+          iPad home screen, that open is counted once. Later opens are not counted. The count is a single number. It does
+          not include your name.</li>
+      </ul>
+      <p>The website is hosted on Vercel, which may keep standard server logs (such as IP address and request time) for
+        security and operations, as described in
+        <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener">Vercel's privacy policy</a>. The
+        two totals above are stored with Upstash.</p>
 
       <h2>Permissions on your phone</h2>
       <p>The Android app uses internet access (for Google Drive backup) and the system share sheet (when you export a backup
