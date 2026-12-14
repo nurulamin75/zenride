@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { AppData } from '../types'
 import { DriveAuthError, DriveNotFoundError, download, findBackup, upload } from './drive'
 import { cachedToken, clearToken, googleConfigured, isNative, signIn, signOut, silentToken } from './google-auth'
-import { differs, getState, mergeData, normalize, onDataChange, replaceAll } from './store'
+import { differs, getState, isDemo, mergeData, normalize, onDataChange, replaceAll } from './store'
 import { today } from './format'
 import { t } from './i18n'
 
@@ -53,6 +53,7 @@ export const hasPendingChanges = (d: AppData = getState()) =>
 /* ---------- Google Drive ---------- */
 
 export async function connectDrive() {
+  if (isDemo()) return { remoteExists: false }
   setSync({ busy: true, error: undefined })
   try {
     const { token, email } = await signIn(sync.email)
@@ -94,7 +95,7 @@ export async function withDrive<T>(fn: (token: string) => Promise<T>, interactiv
  * `interactive` must be true only inside a user tap on the web.
  */
 export async function backupNow(interactive = true) {
-  if (!sync.connected || sync.busy) return false
+  if (isDemo() || !sync.connected || sync.busy) return false
   setSync({ busy: true, error: undefined })
   try {
     const info = await withDrive(async (token) => {

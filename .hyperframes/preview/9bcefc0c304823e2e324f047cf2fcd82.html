@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head><script data-hf-gsap-fallback>
+(function(){
+  var cdnBase="/api/vendor/npm/gsap@3.15.0/dist/";
+  var loaded={};
+  function loadFallback(file){
+    if(loaded[file])return loaded[file];
+    return loaded[file]=new Promise(function(ok,fail){
+      var s=document.createElement("script");
+      s.src=cdnBase+file;s.hfGsapFallback=true;s.onload=ok;s.onerror=fail;
+      document.head.appendChild(s);
+    });
+  }
+  document.addEventListener("error",function(e){
+    var t=e.target;
+    if(!t||t.tagName!=="SCRIPT"||!t.src||t.hfGsapFallback)return;
+    var m=t.src.match(/gsap[^/]*\/dist\/(.+\.js)/);
+    if(m)loadFallback(m[1]).catch(function(){
+      reportError(new Error("GSAP could not load from "+t.src+" or "+cdnBase+m[1]+", so this preview's animations will not play."));
+    });
+  },true);
+})();
+</script>
+<meta name="hyperframes-gsap-base-url" content="/api/vendor/npm">
+<meta name="hyperframes-studio-preview"><script>(function(){var seen=window.__hfPreviewErrors=[],kinds=window.__hfPreviewErrorKinds=[],known={SyntaxError:1,TypeError:1,ReferenceError:1,RangeError:1},runtime="/api/runtime.js";
+addEventListener("error",function(e){seen.push(e.message||String(e));
+var name=e.error&&e.error.constructor&&e.error.constructor.name,path="";
+try{var url=e.filename&&new URL(e.filename,window.location.href);if(url&&url.origin===window.location.origin)path=url.pathname}catch(_){}
+kinds.push({name:known[name]===1?name:"other",origin:!path?"unknown":path===runtime?"runtime":path.indexOf("/api/projects/")===0?"project":"studio"})});})();</script>
+<script data-hyperframes-preview-runtime="1" src="/api/runtime.js"></script>
+<base href="/api/projects/zenride/preview/">
+<script type="importmap">{"imports":{"/":"/api/projects/zenride/preview/","/api/projects/zenride/preview/":"/api/projects/zenride/preview/"}}</script><style data-hyperframes-text-rendering="true">html,body,*{text-rendering:geometricPrecision}</style><script data-hf-after-fonts-fallback="">document.addEventListener("DOMContentLoaded", function () {
+  if (window.__hfAfterFontsClaimed) return;
+  var T = "text/hf-after-fonts";
+  var all = [].slice.call(document.querySelectorAll('script[type="text/hf-after-fonts"], script[type="text/hf-after-fonts+module"]'));
+  if (!all.length) return;
+  console.warn("[hyperframes] the runtime has no web-font gate; composition scripts run without waiting for fonts");
+  var late = function (el) { return el.type !== T || el.matches('[defer][src], [defer][data-hf-inlined-src]'); };
+  var queue = all.filter(function (el) { return !late(el); }).concat(all.filter(late));
+  (function next() {
+    var el = queue.shift();
+    if (!el) return;
+    var s = document.createElement("script");
+    for (var i = 0; i < el.attributes.length; i++) s.setAttribute(el.attributes[i].name, el.attributes[i].value);
+    if (el.type === T) s.removeAttribute("type"); else s.type = "module";
+    s.async = el.hasAttribute("async");
+    s.text = el.text;
+    var waits = s.type !== "module" && s.hasAttribute("src") && !s.async && !s.noModule;
+    if (waits) { s.addEventListener("load", next); s.addEventListener("error", next); }
+    el.replaceWith(s);
+    if (!waits) next();
+  })();
+});
+//# sourceURL=hyperframes://after-fonts-fallback</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>ZenRide — fuel, mileage & service log for your ride</title>
+    <meta name="description" content="ZenRide is a free, private logbook for motorcycles, scooters and cars. Track fuel, real mileage and engine oil changes. Backed up to your own Google Drive.">
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0E0F11" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ZenRide — every litre, every kilometre">
+    <meta property="og:description" content="Fuel, mileage and service log for your bike, scooter or car. Free, private, backed up to your own Google Drive.">
+    <meta property="og:image" content="https://zen.thenurulamin.com/site/og.png">
+    <meta property="og:url" content="https://zen.thenurulamin.com/">
+    <link rel="canonical" href="https://zen.thenurulamin.com/">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="src/site/site.css">
+  
+<meta name="hyperframes-project-signature" content="22602a54e2d602069ef06317">
+</head>
+  <body>
+    <a data-hf-svg-reference-aliases="[{&quot;name&quot;:&quot;href&quot;,&quot;localName&quot;:&quot;href&quot;,&quot;namespaceURI&quot;:null,&quot;before&quot;:&quot;#main&quot;,&quot;after&quot;:&quot;#main&quot;}]" data-hf-id="hf-dyp2" class="skip" href="#main">Skip to content</a>
+    <header data-hf-id="hf-bzek" class="nav" id="nav">
+      <div data-hf-id="hf-wnm4" class="wrap">
+        <a data-hf-id="hf-0mex" class="brand" href="/" aria-label="ZenRide home"><picture data-hf-id="hf-1q95"><source data-hf-id="hf-denu" srcset="/logo-dark.svg" media="(prefers-color-scheme: dark)"><img data-hf-render-id="hf-media-0" data-hf-id="hf-ugf3" src="logo.svg" alt="ZenRide" width="133" height="22"></picture></a>
+        <nav data-hf-id="hf-cdqj" class="nav-links" aria-label="Main">
+          <a data-hf-svg-reference-aliases="[{&quot;name&quot;:&quot;href&quot;,&quot;localName&quot;:&quot;href&quot;,&quot;namespaceURI&quot;:null,&quot;before&quot;:&quot;#features&quot;,&quot;after&quot;:&quot;#features&quot;}]" data-hf-id="hf-857s" class="hide-sm" href="#features">Features</a>
+          <a data-hf-svg-reference-aliases="[{&quot;name&quot;:&quot;href&quot;,&quot;localName&quot;:&quot;href&quot;,&quot;namespaceURI&quot;:null,&quot;before&quot;:&quot;#install&quot;,&quot;after&quot;:&quot;#install&quot;}]" data-hf-id="hf-lmki" class="hide-sm" href="#install">Install</a>
+          <a data-hf-svg-reference-aliases="[{&quot;name&quot;:&quot;href&quot;,&quot;localName&quot;:&quot;href&quot;,&quot;namespaceURI&quot;:null,&quot;before&quot;:&quot;#privacy&quot;,&quot;after&quot;:&quot;#privacy&quot;}]" data-hf-id="hf-gfha" class="hide-sm" href="#privacy">Privacy</a>
+          <a data-hf-id="hf-rs28" class="btn btn-sm btn-dark" href="/app/">Open app</a>
+        </nav>
+      </div>
+    </header>
+
+    <main data-hf-id="hf-xsy2" id="main">
+      <section data-hf-id="hf-219o" class="hero">
+        <div data-hf-id="hf-fvl0" class="wrap">
+          <div data-hf-id="hf-yeow">
+            <span data-hf-id="hf-lfpu" class="eyebrow">Ride log · Free · No account</span>
+            <h1 data-hf-id="hf-e4qm">Every <b data-hf-id="hf-armz">litre</b>,<br data-hf-id="hf-x5px">every <b data-hf-id="hf-rnob">kilometre</b>.</h1>
+            <p data-hf-id="hf-k7az" class="lede">A quiet logbook for your bike, scooter or car. Real mileage, oil-change reminders, and nothing you didn't ask for.</p>
+            <div data-hf-id="hf-apeu" class="cta">
+              <a data-hf-id="hf-vmu5" class="btn btn-primary" href="/api/apk">
+                <svg data-hf-id="hf-mnrb" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-hf-id="hf-snn9" d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+                Download for Android
+              </a>
+              <a data-hf-id="hf-4zyb" class="btn btn-secondary" href="/app/">Use on iPhone &amp; web</a>
+            </div>
+            <p data-hf-id="hf-iy4b" class="cta-meta mono">APK · v%APP_VERSION% · %APK_SIZE% · Android 8.0+</p>
+          </div>
+          <div data-hf-id="hf-tan6" class="stage">
+            <div data-hf-id="hf-2ycw" class="shot">
+              <img data-hf-render-id="hf-media-1" data-hf-id="hf-acno" src="site/home.webp" width="390" height="844" alt="ZenRide home screen showing the odometer, average mileage and an engine oil reminder" fetchpriority="high">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div data-hf-id="hf-idat" class="facts">
+        <div data-hf-id="hf-eonx" class="wrap">
+          <div data-hf-id="hf-rb9u" class="fact"><span data-hf-id="hf-kctc" class="mono">0</span><span data-hf-id="hf-b2ti">accounts to create</span></div>
+          <div data-hf-id="hf-phjq" class="fact"><span data-hf-id="hf-zv88" class="mono">0</span><span data-hf-id="hf-o5lv">ads or third-party trackers</span></div>
+          <div data-hf-id="hf-pvur" class="fact"><span data-hf-id="hf-j5w9" class="mono">3</span><span data-hf-id="hf-d0cu">platforms, one app</span></div>
+          <div data-hf-id="hf-qa5s" class="fact"><span data-hf-id="hf-c3ey" class="mono">100%</span><span data-hf-id="hf-p9qp">your data, your Drive</span></div>
+        </div>
+      </div>
+
+      <section data-hf-id="hf-dtms" class="block" id="features">
+        <div data-hf-id="hf-f2yy" class="wrap">
+          <div data-hf-id="hf-6dq8" class="section-head">
+            <span data-hf-id="hf-awta" class="eyebrow">What it does</span>
+            <h2 data-hf-id="hf-c624">Everything a rider scribbles on a receipt. <b data-hf-id="hf-428r">Organised.</b></h2>
+          </div>
+          <div data-hf-id="hf-td85" class="features">
+            <div data-hf-id="hf-ryk2" class="feature">
+              <span data-hf-id="hf-12pv" class="mono">01</span>
+              <h3 data-hf-id="hf-b1ks">Real mileage</h3>
+              <p data-hf-id="hf-rckr">Works with any amount you add — 3 L, 4.5 L or a full tank. Full fills make it exact.</p>
+            </div>
+            <div data-hf-id="hf-5th2" class="feature">
+              <span data-hf-id="hf-0oeu" class="mono">02</span>
+              <h3 data-hf-id="hf-fzg9">Engine oil reminders</h3>
+              <p data-hf-id="hf-r73g">Set an interval in km or months. ZenRide tells you how much is left — and when you're over.</p>
+            </div>
+            <div data-hf-id="hf-67s3" class="feature">
+              <span data-hf-id="hf-0a3t" class="mono">03</span>
+              <h3 data-hf-id="hf-flt7">All your vehicles</h3>
+              <p data-hf-id="hf-f09e">Bikes, scooters and cars side by side. Switch between them from the title bar.</p>
+            </div>
+            <div data-hf-id="hf-6m34" class="feature">
+              <span data-hf-id="hf-zvss" class="mono">04</span>
+              <h3 data-hf-id="hf-tbni">Where the money goes</h3>
+              <p data-hf-id="hf-ulbf">Monthly spend on fuel and service, cost per km, average fuel price — at a glance.</p>
+            </div>
+            <div data-hf-id="hf-3txx" class="feature">
+              <span data-hf-id="hf-zhhr" class="mono">05</span>
+              <h3 data-hf-id="hf-336f">Backed up to your Drive</h3>
+              <p data-hf-id="hf-5azv">One tap to connect Google Drive. Every change is saved there automatically.</p>
+            </div>
+            <div data-hf-id="hf-488y" class="feature">
+              <span data-hf-id="hf-z36q" class="mono">06</span>
+              <h3 data-hf-id="hf-5ei5">Works offline</h3>
+              <p data-hf-id="hf-aq1v">At the pump with no signal? Log it anyway. Everything syncs when you're back online.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section data-hf-id="hf-bd3j" class="block">
+        <div data-hf-id="hf-h2i3" class="wrap">
+          <div data-hf-id="hf-qc9o" class="gallery" role="region" aria-label="App screenshots" tabindex="0">
+            <figure data-hf-id="hf-kaeh">
+              <div data-hf-id="hf-psnc" class="shot"><img data-hf-render-id="hf-media-2" data-hf-id="hf-h9yf" src="site/home.webp" width="390" height="844" alt="Home screen" loading="lazy"></div>
+              <figcaption data-hf-id="hf-237o">Home — odometer, mileage, reminders</figcaption>
+            </figure>
+            <figure data-hf-id="hf-50gt">
+              <div data-hf-id="hf-olq9" class="shot"><img data-hf-render-id="hf-media-3" data-hf-id="hf-klj0" src="site/insights.webp" width="390" height="844" alt="Insights screen with mileage trend and monthly spending" loading="lazy"></div>
+              <figcaption data-hf-id="hf-yr12">Insights — trend and spending</figcaption>
+            </figure>
+            <figure data-hf-id="hf-67dw">
+              <div data-hf-id="hf-p01a" class="shot"><img data-hf-render-id="hf-media-4" data-hf-id="hf-x9cu" src="site/log.webp" width="390" height="844" alt="Log of fill-ups and services grouped by month" loading="lazy"></div>
+              <figcaption data-hf-id="hf-2bq9">Log — every entry by month</figcaption>
+            </figure>
+            <figure data-hf-id="hf-5t2v">
+              <div data-hf-id="hf-nt47" class="shot"><img data-hf-render-id="hf-media-5" data-hf-id="hf-geqn" src="site/homedark.webp" width="390" height="844" alt="Home screen in dark mode" loading="lazy"></div>
+              <figcaption data-hf-id="hf-geh9">Dark mode, automatically</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section data-hf-id="hf-a1v2" class="block" id="install">
+        <div data-hf-id="hf-hgt4" class="wrap">
+          <div data-hf-id="hf-4z5k" class="section-head">
+            <span data-hf-id="hf-p8e5" class="eyebrow">Install</span>
+            <h2 data-hf-id="hf-gwue">Two minutes, <b data-hf-id="hf-ubb6">either phone.</b></h2>
+          </div>
+          <div data-hf-id="hf-wvxt" class="install">
+            <div data-hf-id="hf-vn2y" class="card">
+              <h3 data-hf-id="hf-wi2b">Android</h3>
+              <p data-hf-id="hf-j4yr" class="sub">Install the app directly — no Play Store needed.</p>
+              <ol data-hf-id="hf-qvlj" class="steps">
+                <li data-hf-id="hf-a4s6"><span data-hf-id="hf-biyv">Tap <b data-hf-id="hf-wgqp">Download for Android</b> below.</span></li>
+                <li data-hf-id="hf-9x5m"><span data-hf-id="hf-zg4i">Open <b data-hf-id="hf-2g9s">ZenRide.apk</b> from your notifications or Downloads.</span></li>
+                <li data-hf-id="hf-abgn"><span data-hf-id="hf-vd15">If asked, allow your browser to <b data-hf-id="hf-1juq">install unknown apps</b>, then tap <b data-hf-id="hf-jfds">Install</b>.</span></li>
+                <li data-hf-id="hf-apro"><span data-hf-id="hf-8j0l">Open ZenRide and add your first vehicle.</span></li>
+              </ol>
+              <a data-hf-id="hf-xwcm" class="btn btn-dark" href="/api/apk">Download APK · %APK_SIZE%</a>
+            </div>
+            <div data-hf-id="hf-i08u" class="card">
+              <h3 data-hf-id="hf-qu39">iPhone</h3>
+              <p data-hf-id="hf-9zqv" class="sub">Runs as a web app from your home screen.</p>
+              <ol data-hf-id="hf-o48n" class="steps">
+                <li data-hf-id="hf-b42p"><span data-hf-id="hf-5umz">Open <b data-hf-id="hf-1rht">this site in Safari</b>.</span></li>
+                <li data-hf-id="hf-bidq"><span data-hf-id="hf-d93l">Tap <b data-hf-id="hf-2pxy">Use on iPhone &amp; web</b> to open the app.</span></li>
+                <li data-hf-id="hf-bwor"><span data-hf-id="hf-v6lc">Tap the <b data-hf-id="hf-ybso">Share</b> button, then <b data-hf-id="hf-sia0">Add to Home Screen</b>.</span></li>
+                <li data-hf-id="hf-cazs"><span data-hf-id="hf-hih1">Launch ZenRide from your home screen — it works offline.</span></li>
+              </ol>
+              <a data-hf-id="hf-0l4o" class="btn btn-dark" href="/app/">Open the web app</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section data-hf-id="hf-fiqx" class="band" id="privacy">
+        <div data-hf-id="hf-g9w1" class="wrap"><div data-hf-id="hf-y7yw">
+          <div data-hf-id="hf-x11t">
+            <span data-hf-id="hf-4a2m" class="eyebrow">Privacy</span>
+            <h2 data-hf-id="hf-pdb9">Your logbook is yours. <b data-hf-id="hf-uka9">We never see it.</b></h2>
+          </div>
+          <ul data-hf-id="hf-q1ki" class="ticks">
+            <li data-hf-id="hf-cpat"><svg data-hf-id="hf-a3u6" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-hf-id="hf-s5bw" d="M5 12.5l4.5 4.5L19 7.5" /></svg><span data-hf-id="hf-cf1z">Your log stays on your phone. We don't keep a copy of it.</span></li>
+            <li data-hf-id="hf-d3lu"><svg data-hf-id="hf-2ub6" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-hf-id="hf-ceb8" d="M5 12.5l4.5 4.5L19 7.5" /></svg><span data-hf-id="hf-1wbs">Backups go straight from your phone to your own Google Drive.</span></li>
+            <li data-hf-id="hf-cye6"><svg data-hf-id="hf-38m7" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-hf-id="hf-b7e5" d="M5 12.5l4.5 4.5L19 7.5" /></svg><span data-hf-id="hf-1awm">ZenRide can only see the one backup file it creates — not the rest of your Drive.</span></li>
+            <li data-hf-id="hf-ck35"><svg data-hf-id="hf-3mx8" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-hf-id="hf-blp6" d="M5 12.5l4.5 4.5L19 7.5" /></svg><span data-hf-id="hf-pg6e">No ads. We count Android downloads and iPhone home-screen opens, with no name attached. <a data-hf-id="hf-xtnv" href="/privacy">Read the privacy policy</a>.</span></li>
+          </ul>
+        </div></div>
+      </section>
+
+      <section data-hf-id="hf-gr3j" class="block">
+        <div data-hf-id="hf-go72" class="wrap">
+          <div data-hf-id="hf-3s8h" class="section-head">
+            <span data-hf-id="hf-gm1r" class="eyebrow">Questions</span>
+            <h2 data-hf-id="hf-uran">Good to <b data-hf-id="hf-gkp6">know</b></h2>
+          </div>
+          <div data-hf-id="hf-hxa0" class="faq">
+            <details data-hf-id="hf-mjl1">
+              <summary data-hf-id="hf-yjcb">Is ZenRide free?</summary>
+              <p data-hf-id="hf-euit">Yes. No subscription, no in-app purchases, no ads.</p>
+            </details>
+            <details data-hf-id="hf-lgxl">
+              <summary data-hf-id="hf-q68c">How is mileage calculated?</summary>
+              <p data-hf-id="hf-t71q">Just log every fill-up with the litres you added and the odometer. ZenRide divides the distance since the last fill by the fuel you put in then, and the average gets more accurate with every fill. If you ever fill to the brim, tick “full” and that stretch is measured exactly.</p>
+            </details>
+            <details data-hf-id="hf-mnuo">
+              <summary data-hf-id="hf-fgx2">What does ZenRide access in my Google Drive?</summary>
+              <p data-hf-id="hf-tfci">Only files it created itself — a single <span data-hf-id="hf-av1g" class="mono">ZenRide/zenride-backup.json</span>. It uses Google's narrowest Drive permission (<span data-hf-id="hf-xcc4" class="mono">drive.file</span>), so it cannot read, list or change anything else in your Drive.</p>
+            </details>
+            <details data-hf-id="hf-m9jn">
+              <summary data-hf-id="hf-1fdh">What happens if I change or lose my phone?</summary>
+              <p data-hf-id="hf-e8fq">Install ZenRide on the new phone, tap <b data-hf-id="hf-91ni">Restore from Google Drive</b>, and sign in with the same account. You can also export a backup file and import it anywhere.</p>
+            </details>
+            <details data-hf-id="hf-ka0i">
+              <summary data-hf-id="hf-msux">Why does Android warn me when installing?</summary>
+              <p data-hf-id="hf-im4i">Android shows that warning for any app installed outside the Play Store. The APK is signed and contains only the ZenRide app.</p>
+            </details>
+            <details data-hf-id="hf-jvph">
+              <summary data-hf-id="hf-7v0l">Can I use miles, gallons or another currency?</summary>
+              <p data-hf-id="hf-jflr">Yes — kilometres or miles, litres or gallons, and taka, rupee, dollar, euro, pound and more, all in Settings.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section data-hf-id="hf-xxp0" class="final">
+        <div data-hf-id="hf-inq7" class="wrap"><div data-hf-id="hf-xfcu">
+          <h2 data-hf-id="hf-i1vv">Start your logbook <b data-hf-id="hf-ro7k">today.</b></h2>
+          <div data-hf-id="hf-3kx6" class="cta">
+            <a data-hf-id="hf-9awh" class="btn btn-primary" href="/api/apk">Download for Android</a>
+            <a data-hf-id="hf-64kb" class="btn btn-secondary" href="/app/">Open web app</a>
+          </div>
+        </div></div>
+      </section>
+    </main>
+
+    <footer data-hf-id="hf-d3ia">
+      <div data-hf-id="hf-j218" class="wrap">
+        <span data-hf-id="hf-01zh">© 2026 ZenRide</span>
+        <nav data-hf-id="hf-mv1p" aria-label="Footer">
+          <a data-hf-id="hf-ixdw" href="/privacy">Privacy</a>
+          <a data-hf-id="hf-xrok" href="/terms">Terms</a>
+          <a data-hf-id="hf-n1t2" href="mailto:%CONTACT_EMAIL%">Contact</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script type="text/hf-after-fonts+module">
+      const nav = document.getElementById('nav')
+      const onScroll = () => nav.classList.toggle('scrolled', scrollY > 8)
+      addEventListener('scroll', onScroll, { passive: true })
+      onScroll()
+    </script>
+  </body>
+</html>

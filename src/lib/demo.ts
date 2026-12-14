@@ -1,4 +1,4 @@
-// Dev-only: fills the store with realistic sample data (open /app/?demo).
+// Sample ride for the website demo (open /app/?demo). Never writes the real log.
 import { replaceAll, uid, emptyData } from './store'
 import type { FuelLog, ServiceLog } from '../types'
 
@@ -43,6 +43,8 @@ export function seedDemo(theme: 'light' | 'dark' | 'system' = 'light') {
   ]
   d.settings.activeVehicleId = vid
   d.settings.theme = theme
+  d.settings.autoBackup = false
+  d.settings.notifications = false
   d.updatedAt = Date.now()
   replaceAll(d)
 }

@@ -12,10 +12,14 @@ import { go } from './lib/router'
 import { loadStore } from './lib/store'
 import { startWidget } from './lib/widget'
 
+const demo = location.pathname.startsWith('/app') && new URLSearchParams(location.search).has('demo')
+
 loadStore().then(async () => {
-  if (import.meta.env.DEV && location.search.includes('demo')) {
+  if (demo) {
     const { seedDemo } = await import('./lib/demo')
-    seedDemo(location.search.includes('system') ? 'system' : location.search.includes('dark') ? 'dark' : 'light')
+    const q = location.search
+    seedDemo(q.includes('dark') ? 'dark' : q.includes('light') ? 'light' : 'system')
+    return
   }
   startAutoBackup()
   warmUp()
@@ -24,7 +28,7 @@ loadStore().then(async () => {
   wireDeepLinks(go)
 })
 wireBackButton()
-countHomeScreenInstall()
+if (!demo) countHomeScreenInstall()
 
 // Service worker only for the hosted PWA — the native app ships its files locally.
 if (!Capacitor.isNativePlatform() && import.meta.env.PROD) {

@@ -2,7 +2,10 @@ import { get, set } from 'idb-keyval'
 import { useSyncExternalStore } from 'react'
 import type { AppData, ExpenseLog, FuelLog, HomeFocus, HomeStyle, RideDocument, ServiceLog, Settings, Trip, Vehicle } from '../types'
 
-const KEY = 'zenride:data'
+/** Sample ride on the website. Kept apart from a real log on this browser. */
+export const isDemo = () => location.pathname.startsWith('/app') && new URLSearchParams(location.search).has('demo')
+
+const KEY = isDemo() ? 'zenride:demo' : 'zenride:data'
 
 export const defaultSettings: Settings = {
   currency: '৳',
