@@ -109,6 +109,7 @@
       </section>
 
       <section class="block" id="demo">
+        <canvas class="demo-dots" aria-hidden="true"></canvas>
         <div class="wrap">
           <div class="demo-stage">
             <iframe src="/app/?demo&amp;system" title="ZenRide with sample rides" loading="lazy"></iframe>
@@ -223,6 +224,74 @@
       const onScroll = () => nav.classList.toggle('scrolled', scrollY > 8)
       addEventListener('scroll', onScroll, { passive: true })
       onScroll()
+
+      const demo = document.getElementById('demo')
+      const canvas = demo?.querySelector('.demo-dots')
+      if (demo && canvas && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const ctx = canvas.getContext('2d')
+        const grid = 22
+        const reach = 168
+        const maxR = 4.8
+        let tx = 0
+        let ty = 0
+        let x = 0
+        let y = 0
+        let placed = false
+        let frame = 0
+        const fit = () => {
+          const dpr = devicePixelRatio || 1
+          canvas.width = Math.round(demo.clientWidth * dpr)
+          canvas.height = Math.round(demo.clientHeight * dpr)
+        }
+        const ink = () => {
+          const hex = getComputedStyle(demo).getPropertyValue('--ink').trim().replace('#', '')
+          const n = parseInt(hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex, 16)
+          return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+        }
+        const paint = () => {
+          x += (tx - x) * 0.2
+          y += (ty - y) * 0.2
+          const dpr = devicePixelRatio || 1
+          const w = demo.clientWidth
+          const h = demo.clientHeight
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+          ctx.clearRect(0, 0, w, h)
+          const [r, g, b] = ink()
+          const origin = grid / 2
+          const c0 = Math.max(0, Math.floor((x - reach - origin) / grid))
+          const c1 = Math.floor((x + reach - origin) / grid)
+          const r0 = Math.max(0, Math.floor((y - reach - origin) / grid))
+          const r1 = Math.floor((y + reach - origin) / grid)
+          for (let row = r0; row <= r1; row++) {
+            for (let col = c0; col <= c1; col++) {
+              const dx = origin + col * grid
+              const dy = origin + row * grid
+              const dist = Math.hypot(dx - x, dy - y)
+              if (dist >= reach) continue
+              const t = 1 - dist / reach
+              const eased = t * t
+              ctx.beginPath()
+              ctx.fillStyle = `rgba(${r},${g},${b},${0.2 + 0.55 * eased})`
+              ctx.arc(dx, dy, 1.15 + (maxR - 1.15) * eased, 0, Math.PI * 2)
+              ctx.fill()
+            }
+          }
+          frame = Math.abs(tx - x) > 0.4 || Math.abs(ty - y) > 0.4 ? requestAnimationFrame(paint) : 0
+        }
+        new ResizeObserver(fit).observe(demo)
+        fit()
+        demo.addEventListener('pointermove', (e) => {
+          const box = demo.getBoundingClientRect()
+          tx = e.clientX - box.left - demo.clientLeft
+          ty = e.clientY - box.top - demo.clientTop
+          if (!placed) {
+            x = tx
+            y = ty
+            placed = true
+          }
+          if (!frame) frame = requestAnimationFrame(paint)
+        })
+      }
     </script>
   </body>
 </html>
