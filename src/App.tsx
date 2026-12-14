@@ -12,6 +12,7 @@ import { FuelForm } from './screens/FuelForm'
 import { History } from './screens/History'
 import { Home } from './screens/Home'
 import { Insights } from './screens/Insights'
+import { Sandbox } from './screens/Sandbox'
 import { ServiceForm } from './screens/ServiceForm'
 import { Settings } from './screens/Settings'
 import { TripForm } from './screens/TripForm'
@@ -72,6 +73,9 @@ export default function App() {
     screen = <VehicleForm first />
   } else if (!hasVehicles) {
     screen = <Welcome />
+  } else if (path === '/sandbox') {
+    screen = <Sandbox />
+    tabs = true
   } else if (path === '/') {
     screen = <Home />
     tabs = true

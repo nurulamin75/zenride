@@ -1,4 +1,5 @@
 import {
+  IconAdjustmentsHorizontal,
   IconAlertTriangle,
   IconCalendar,
   IconCar,
@@ -144,6 +145,7 @@ const icons = {
   share: IconShare,
   table: IconTable,
   trendDown: IconTrendingDown,
+  tune: IconAdjustmentsHorizontal,
   wash: IconWash,
 } satisfies Record<string, TablerIcon>
 

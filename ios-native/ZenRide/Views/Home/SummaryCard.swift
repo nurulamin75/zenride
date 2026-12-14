@@ -1,58 +1,330 @@
 import SwiftUI
 
-/// Odometer as the big number, with this month's mileage and spend inside the card.
+/// The home card. The round button swaps what it shows and which of the ten styles it uses.
 struct SummaryCard: View {
     @Environment(Store.self) private var store
+    @State private var customizing = false
     let monthKey: String
     let stats: VehicleStats
-    let spent: Double
+    let fuel: Double
+    let service: Double
+    let expense: Double
     let ridden: Double
+    let oil: Reminder
 
     var body: some View {
-        let s = store.settings
-        let unit = s.distanceUnit.rawValue
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
-                Bubble(symbol: "gauge.with.needle")
-                Text(Day.month(monthKey)).font(.headline)
-                Spacer(minLength: 8)
-                if ridden > 0 {
-                    Text("\(Num.n(ridden)) \(unit)")
-                        .font(.subheadline.weight(.medium))
-                        .padding(.horizontal, 14).padding(.vertical, 7)
-                        .background(Color(.systemBackground), in: .capsule)
-                }
+        let face = Self.face(store.settings, monthKey: monthKey, stats: stats, fuel: fuel, service: service, expense: expense, ridden: ridden, oil: oil)
+        Group {
+            switch store.settings.homeStyle {
+            case .plate: plate(face)
+            case .lilac: pastel(face, .lilac)
+            case .sky: pastel(face, .sky)
+            case .rose: pastel(face, .rose)
+            case .sun: pastel(face, .sun)
+            case .arc: arc(face)
+            case .poster: poster(face)
+            case .overview: overview(face)
+            case .rows: rows(face)
+            case .ink: ink(face)
             }
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(Num.n(stats.odometer)).font(.system(size: 54, weight: .semibold, design: .rounded)).monospacedDigit()
-                Text(unit).foregroundStyle(.secondary)
-            }
-            .padding(.top, 16)
-            HStack(spacing: 8) {
-                chip(stats.estimated ? L("Avg. mileage ≈") : L("Avg. mileage"),
-                     value: stats.avgEconomy.map { Num.n($0, 1) } ?? "—",
-                     unit: s.economyUnit)
-                chip(L("Last mileage"),
-                     value: stats.lastEconomy.map { Num.n($0, 1) } ?? "—",
-                     unit: s.economyUnit)
-                chip(L("This month"), value: Num.money(spent, s), unit: L("spent"))
-            }
-            .padding(.top, 16)
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.lilac, in: .rect(cornerRadius: 30, style: .continuous))
-        .accessibilityElement(children: .combine)
+        .sheet(isPresented: $customizing) { customize }
     }
 
-    private func chip(_ title: String, value: String, unit: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(title).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
-            Text(value).font(.body.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-            Text(unit).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+    private var customize: some View {
+        NavigationStack {
+            Form {
+                Picker(L("Show"), selection: Binding(get: { store.settings.homeFocus }, set: { v in store.update { $0.homeFocus = v } })) {
+                    Text(L("Odometer")).tag(HomeFocus.odometer)
+                    Text(L("Mileage")).tag(HomeFocus.mileage)
+                    Text(L("This month")).tag(HomeFocus.month)
+                    Text(L("Engine oil")).tag(HomeFocus.oil)
+                }
+                Picker(L("Style"), selection: Binding(get: { store.settings.homeStyle }, set: { v in store.update { $0.homeStyle = v } })) {
+                    ForEach(HomeStyle.allCases, id: \.self) { Text(Self.styleName($0)).tag($0) }
+                }
+            }
+            .navigationTitle(L("Customize card"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Done")) { customizing = false } } }
         }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func tune(onDark: Bool) -> some View {
+        Button { customizing = true } label: {
+            Image(systemName: "slider.horizontal.3")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(onDark ? .white : Color.ink)
+                .frame(width: 42, height: 42)
+                .background(onDark ? AnyShapeStyle(.white.opacity(0.18)) : AnyShapeStyle(Color(.systemBackground)), in: .circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L("Customize card"))
+    }
+
+    private func plate(_ face: Face) -> some View {
+        VStack(spacing: 0) {
+            HStack { tune(onDark: true); Spacer() }
+            hero(face, light: true).padding(.top, 8)
+            figures(face.figures, onDark: true).padding(.top, 22)
+        }
+        .padding(16)
+        .foregroundStyle(.white)
+        .background(
+            LinearGradient(colors: [.lilacBar, Color(red: 0.333, green: 0.392, blue: 0.769), .skyBar], startPoint: .top, endPoint: .bottom),
+            in: .rect(cornerRadius: 32, style: .continuous)
+        )
+    }
+
+    private func pastel(_ face: Face, _ fill: Color) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 12) {
+                tune(onDark: false)
+                Text(face.label).font(.headline)
+                Spacer(minLength: 8)
+                Text(face.pill).font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
+                    .padding(.horizontal, 12).padding(.vertical, 7)
+                    .background(Color(.systemBackground), in: .capsule)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(face.value).font(.system(size: 54, weight: .semibold)).monospacedDigit()
+                if !face.unit.isEmpty { Text(face.unit).font(.title3).foregroundStyle(.secondary) }
+            }
+            .padding(.top, 16)
+            figures(face.figures, onDark: false).padding(.top, 16)
+        }
+        .padding(20)
+        .background(fill, in: .rect(cornerRadius: 30, style: .continuous))
+    }
+
+    private func arc(_ face: Face) -> some View {
+        VStack(spacing: 8) {
+            HStack { tune(onDark: false); Spacer() }
+            arcMeter(face.meter)
+            Text(face.label).font(.subheadline).foregroundStyle(.secondary)
+            Text(face.value).font(.system(size: 48, weight: .semibold)).monospacedDigit()
+            if !face.unit.isEmpty { Text(face.unit).foregroundStyle(.secondary) }
+            Text(face.pill).font(.subheadline).foregroundStyle(.secondary)
+            figures(face.figures, onDark: false)
+        }
+        .padding(16)
+        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 32, style: .continuous))
+    }
+
+    private func arcMeter(_ meter: Double?) -> some View {
+        let count = 13
+        let on = Int((min(1, max(0, meter ?? 1)) * Double(count)).rounded())
+        return ZStack {
+            ForEach(0..<count, id: \.self) { i in
+                Capsule()
+                    .fill(i < on ? (meter == nil ? Color.lilacBar : Color.roseBar) : Color(.systemBackground))
+                    .frame(width: 14, height: 22)
+                    .offset(y: -48)
+                    .rotationEffect(.degrees(-78 + (156 / Double(count - 1)) * Double(i)))
+            }
+        }
+        .frame(height: 90)
+        .accessibilityHidden(true)
+    }
+
+    private func poster(_ face: Face) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .bottom) {
+                VStack(alignment: .leading, spacing: 8) {
+                    tune(onDark: false)
+                    Text(face.label).font(.headline)
+                }
+                Spacer()
+                Text(face.value).font(.system(size: 44, weight: .semibold)).monospacedDigit().minimumScaleFactor(0.5).lineLimit(1)
+            }
+            ForEach(face.figures) { f in
+                HStack {
+                    Text(f.k).foregroundStyle(.secondary)
+                    Spacer()
+                    Text(f.v).font(.title2.weight(.semibold)).monospacedDigit()
+                }
+                .padding(.vertical, 12)
+                .overlay(alignment: .top) { Divider() }
+            }
+            Text(face.pill).font(.footnote).foregroundStyle(.secondary).padding(.top, 4)
+        }
+        .padding(18)
+        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 28, style: .continuous))
+    }
+
+    private func overview(_ face: Face) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            tune(onDark: false)
+            Text(face.label).font(.subheadline).foregroundStyle(.secondary)
+            Text(face.value).font(.system(size: 40, weight: .semibold)).monospacedDigit()
+            Text(face.pill).foregroundStyle(.secondary)
+            if let meter = face.meter {
+                ProgressView(value: meter).tint(.lilacBar)
+            }
+            figures(face.figures, onDark: false)
+        }
+        .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 12).padding(.vertical, 12)
-        .background(Color(.systemBackground), in: .rect(cornerRadius: 22, style: .continuous))
+        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 28, style: .continuous))
+    }
+
+    private func rows(_ face: Face) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(face.label).font(.headline)
+                Spacer()
+                tune(onDark: false)
+            }
+            row(face.pill, "\(face.value) \(face.unit)".trimmingCharacters(in: .whitespaces))
+            ForEach(face.figures) { f in row(f.k, f.v) }
+        }
+        .padding(18)
+        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 28, style: .continuous))
+    }
+
+    private func row(_ k: String, _ v: String) -> some View {
+        HStack {
+            Text(k).foregroundStyle(.secondary)
+            Spacer()
+            Text(v).fontWeight(.semibold).monospacedDigit()
+        }
+        .padding(.vertical, 10)
+    }
+
+    private func ink(_ face: Face) -> some View {
+        VStack(spacing: 8) {
+            HStack { tune(onDark: true); Spacer() }
+            hero(face, light: true)
+            figures(face.figures, onDark: true)
+        }
+        .padding(16)
+        .foregroundStyle(Color(.systemBackground))
+        .background(Color(.label), in: .rect(cornerRadius: 32, style: .continuous))
+    }
+
+    private func hero(_ face: Face, light: Bool) -> some View {
+        VStack(spacing: 8) {
+            Text(face.label).font(.subheadline).opacity(light ? 0.75 : 1).foregroundStyle(light ? .white : .secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(face.value).font(.system(size: 46, weight: .semibold)).monospacedDigit()
+                if !face.unit.isEmpty { Text(face.unit).font(.title3.weight(.medium)).opacity(0.8) }
+            }
+            Text(face.pill)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.ink)
+                .padding(.horizontal, 12).padding(.vertical, 6)
+                .background(Color.sun, in: .capsule)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func figures(_ items: [FaceItem], onDark: Bool) -> some View {
+        HStack(spacing: 8) {
+            ForEach(items) { f in
+                VStack(spacing: 2) {
+                    Text(f.k).font(.caption2).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(f.v).font(.callout.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(onDark ? AnyShapeStyle(.white.opacity(0.94)) : AnyShapeStyle(Color(.systemBackground)), in: .rect(cornerRadius: 18, style: .continuous))
+                .foregroundStyle(Color.ink)
+            }
+        }
+    }
+
+    private struct Face {
+        var label: String
+        var value: String
+        var unit: String
+        var pill: String
+        var figures: [FaceItem]
+        var meter: Double?
+    }
+
+    private struct FaceItem: Identifiable {
+        var id: String { k }
+        var k: String
+        var v: String
+    }
+
+    private static func styleName(_ style: HomeStyle) -> String {
+        switch style {
+        case .plate: L("Balance")
+        case .lilac: L("Lilac")
+        case .sky: L("Sky")
+        case .rose: L("Rose")
+        case .sun: L("Sun")
+        case .arc: L("Arc")
+        case .poster: L("Big type")
+        case .overview: L("Overview")
+        case .rows: L("Rows")
+        case .ink: L("Ink")
+        }
+    }
+
+    private static func face(_ s: Settings, monthKey: String, stats: VehicleStats, fuel: Double, service: Double, expense: Double, ridden: Double, oil: Reminder) -> Face {
+        let unit = s.distanceUnit.rawValue
+        let econ = s.economyUnit
+        let spent = fuel + service + expense
+        let month = Day.date(monthKey + "-01").formatted(.dateTime.month(.wide).locale(Lang.locale))
+        switch s.homeFocus {
+        case .mileage:
+            return Face(
+                label: stats.estimated ? L("Avg. mileage ≈") : L("Avg. mileage"),
+                value: stats.avgEconomy.map { Num.n($0, 1) } ?? "—",
+                unit: econ,
+                pill: stats.lastEconomy.map { L("Last mileage") + " " + Num.n($0, 1) } ?? L("Not enough fill-ups yet"),
+                figures: [
+                    FaceItem(k: L("Odometer"), v: Num.n(stats.odometer)),
+                    FaceItem(k: L("Best %@", econ), v: stats.bestEconomy.map { Num.n($0, 1) } ?? "—"),
+                    FaceItem(k: L("Per %@", unit), v: stats.costPerDistance.map { Num.money($0, s, digits: 2) } ?? "—"),
+                ],
+                meter: stats.avgEconomy.flatMap { avg in stats.bestEconomy.map { best in min(1, avg / best) } }
+            )
+        case .month:
+            return Face(
+                label: month,
+                value: Num.money(spent, s),
+                unit: "",
+                pill: "\(Num.n(ridden)) \(unit)",
+                figures: [
+                    FaceItem(k: L("Fuel"), v: Num.money(fuel, s)),
+                    FaceItem(k: L("Service"), v: Num.money(service, s)),
+                    FaceItem(k: L("Other"), v: Num.money(expense, s)),
+                ],
+                meter: nil
+            )
+        case .oil:
+            let known = oil.state != .unknown && oil.remainingDistance != nil
+            let left = oil.remainingDistance ?? 0
+            let span = oil.dueDistance.flatMap { due in oil.last.map { due - $0.odometer } }
+            return Face(
+                label: L("Engine oil"),
+                value: known ? Num.n(abs(left)) : "—",
+                unit: known ? (left >= 0 ? L("%@ left", unit) : L("%@ over", unit)) : "",
+                pill: known ? L("%@%% used", "\(Int((oil.progress * 100).rounded()))") : L("Not set"),
+                figures: [
+                    FaceItem(k: L("Last"), v: oil.last.map { Num.n($0.odometer) } ?? "—"),
+                    FaceItem(k: L("Every"), v: span.map { Num.n($0) } ?? "—"),
+                    FaceItem(k: L("This month"), v: Num.money(spent, s)),
+                ],
+                meter: known ? oil.progress : nil
+            )
+        case .odometer:
+            return Face(
+                label: L("Odometer"),
+                value: Num.n(stats.odometer),
+                unit: unit,
+                pill: "\(Num.n(ridden)) \(unit) · \(month)",
+                figures: [
+                    FaceItem(k: stats.estimated ? L("Avg. mileage ≈") : L("Avg. mileage"), v: stats.avgEconomy.map { Num.n($0, 1) } ?? "—"),
+                    FaceItem(k: L("Last mileage"), v: stats.lastEconomy.map { Num.n($0, 1) } ?? "—"),
+                    FaceItem(k: L("This month"), v: Num.money(spent, s)),
+                ],
+                meter: nil
+            )
+        }
     }
 }

@@ -118,6 +118,10 @@ export type DistanceUnit = 'km' | 'mi'
 export type VolumeUnit = 'L' | 'gal'
 export type Theme = 'system' | 'light' | 'dark'
 export type Language = 'en' | 'bn'
+/** What the home card leads with. */
+export type HomeFocus = 'odometer' | 'mileage' | 'month' | 'oil'
+/** Which of the home card designs is on screen. */
+export type HomeStyle = 'plate' | 'lilac' | 'sky' | 'rose' | 'sun' | 'arc' | 'poster' | 'overview' | 'rows' | 'ink'
 
 export interface Settings {
   currency: string
@@ -128,6 +132,10 @@ export interface Settings {
   activeVehicleId?: string
   autoBackup: boolean
   notifications: boolean
+  /** What the home card leads with. */
+  homeFocus: HomeFocus
+  /** Which home card design is on screen. */
+  homeStyle: HomeStyle
 }
 
 export interface AppData {

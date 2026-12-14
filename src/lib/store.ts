@@ -1,6 +1,6 @@
 import { get, set } from 'idb-keyval'
 import { useSyncExternalStore } from 'react'
-import type { AppData, ExpenseLog, FuelLog, RideDocument, ServiceLog, Settings, Trip, Vehicle } from '../types'
+import type { AppData, ExpenseLog, FuelLog, HomeFocus, HomeStyle, RideDocument, ServiceLog, Settings, Trip, Vehicle } from '../types'
 
 const KEY = 'zenride:data'
 
@@ -12,6 +12,8 @@ export const defaultSettings: Settings = {
   language: 'en',
   autoBackup: true,
   notifications: false,
+  homeFocus: 'odometer',
+  homeStyle: 'plate',
 }
 
 export const emptyData = (): AppData => ({
@@ -57,6 +59,16 @@ const safePhoto = <T extends { photo?: string }>(x: T): T => (x.photo && !IMAGE_
 // Vehicle cover photos were removed; drop old ones so they stop bloating backups.
 const withoutCover = ({ cover: _cover, ...v }: Vehicle & { cover?: string }): Vehicle => v
 
+const HOME_FOCUS = new Set<HomeFocus>(['odometer', 'mileage', 'month', 'oil'])
+const HOME_STYLE = new Set<HomeStyle>(['plate', 'lilac', 'sky', 'rose', 'sun', 'arc', 'poster', 'overview', 'rows', 'ink'])
+
+function cleanSettings(raw?: Partial<Settings>): Settings {
+  const s = { ...defaultSettings, ...(raw ?? {}) }
+  if (!HOME_FOCUS.has(s.homeFocus)) s.homeFocus = 'odometer'
+  if (!HOME_STYLE.has(s.homeStyle)) s.homeStyle = 'plate'
+  return s
+}
+
 export function normalize(raw: Partial<AppData>): AppData {
   return {
     schema: 1,
@@ -67,7 +79,7 @@ export function normalize(raw: Partial<AppData>): AppData {
     trips: list<Trip>(raw.trips),
     docs: list<RideDocument>(raw.docs).filter((d) => typeof d?.id === 'string' && typeof d.kind === 'string'),
     deleted: raw.deleted && typeof raw.deleted === 'object' ? raw.deleted : {},
-    settings: { ...defaultSettings, ...(raw.settings ?? {}) },
+    settings: cleanSettings(raw.settings),
     updatedAt: raw.updatedAt ?? Date.now(),
   }
 }

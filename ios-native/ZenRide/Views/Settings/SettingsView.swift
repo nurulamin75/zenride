@@ -56,8 +56,6 @@ struct SettingsView: View {
                         .tint(.green)
                         Button(L("Disconnect Google Drive"), systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) { confirmDisconnect = true }
                     }
-                } footer: {
-                    Text(L("Saved as ZenRide/zenride-backup.json in your Drive — the same backup the web and Android apps use. ZenRide can only see files it created."))
                 }
 
                 Section {
@@ -66,9 +64,7 @@ struct SettingsView: View {
                     ShareLink(item: ExportFile(name: "zenride-\(Day.today).csv", type: .commaSeparatedText, data: store.data.csv()), preview: SharePreview("ZenRide CSV")) {
                         Label(L("Export CSV"), systemImage: "tablecells")
                     }
-                } header: { Text(L("On this device")) } footer: {
-                    Text(L("Importing combines the file with this device. The CSV opens in Excel or Google Sheets."))
-                }
+                } header: { Text(L("On this device")) }
 
                 Section {
                     NavigationLink { DocumentsView() } label: {
@@ -78,8 +74,6 @@ struct SettingsView: View {
                         Label(L("Notifications"), systemImage: "bell")
                     }
                     .tint(.green)
-                } footer: {
-                    Text(L("Reminds you before services and papers fall due, and if no fill-up is logged for 2 weeks."))
                 }
 
                 Section(L("Units & display")) {
@@ -109,8 +103,6 @@ struct SettingsView: View {
                 Section {
                     Link(destination: URL(string: "https://zen.thenurulamin.com")!) { Label(L("Website"), systemImage: "globe") }
                     Link(destination: URL(string: "https://zen.thenurulamin.com/privacy")!) { Label(L("Privacy policy"), systemImage: "hand.raised") }
-                } footer: {
-                    Text(L("ZenRide %@ · Your data stays on your iPhone and in your own Drive.", Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""))
                 }
             }
             .navigationTitle(L("Settings"))

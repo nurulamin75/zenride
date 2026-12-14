@@ -251,6 +251,8 @@ enum DistanceUnit: String, Codable, CaseIterable, Sendable { case km, mi }
 enum VolumeUnit: String, Codable, CaseIterable, Sendable { case L, gal }
 enum Theme: String, Codable, CaseIterable, Sendable { case system, light, dark }
 enum Language: String, Codable, CaseIterable, Sendable { case en, bn }
+enum HomeFocus: String, Codable, CaseIterable, Sendable { case odometer, mileage, month, oil }
+enum HomeStyle: String, Codable, CaseIterable, Sendable { case plate, lilac, sky, rose, sun, arc, poster, overview, rows, ink }
 
 struct Settings: Codable, Hashable, Sendable {
     var currency: String = "৳"
@@ -261,6 +263,8 @@ struct Settings: Codable, Hashable, Sendable {
     var activeVehicleId: String?
     var autoBackup: Bool = true
     var notifications: Bool = false
+    var homeFocus: HomeFocus = .odometer
+    var homeStyle: HomeStyle = .plate
 
     init() {}
     // Tolerant decoding: missing keys keep their defaults.
@@ -274,6 +278,8 @@ struct Settings: Codable, Hashable, Sendable {
         activeVehicleId = try? c.decodeIfPresent(String.self, forKey: .activeVehicleId)
         autoBackup = (try? c.decode(Bool.self, forKey: .autoBackup)) ?? true
         notifications = (try? c.decode(Bool.self, forKey: .notifications)) ?? false
+        homeFocus = (try? c.decode(HomeFocus.self, forKey: .homeFocus)) ?? .odometer
+        homeStyle = (try? c.decode(HomeStyle.self, forKey: .homeStyle)) ?? .plate
     }
 
     var economyUnit: String { "\(distanceUnit.rawValue)/\(volumeUnit.rawValue)" }

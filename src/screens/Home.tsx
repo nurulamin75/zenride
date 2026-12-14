@@ -3,6 +3,7 @@ import { EntryRow, vehicleEntries } from '../components/Entries'
 import { Icon, serviceIcon } from '../components/Icon'
 import { SummaryCard } from '../components/SummaryCard'
 import { NavBar } from '../components/ui'
+import { AddMenu } from '../components/AddMenu'
 import { VehicleSwitcher, useActiveVehicle } from '../components/VehiclePicker'
 import { distanceIn, mileageDrop, monthlySpend, oilReminder, otherReminders, vehicleStats, type Reminder } from '../lib/calc'
 import { fmtDate, num, relDays, serviceLabel } from '../lib/format'
@@ -42,24 +43,27 @@ export function Home() {
     <div className="screen">
       <NavBar title={v.name} />
 
-      <h1 className="headline">
-        <VehicleSwitcher>
-          <span>
-            {rest.length ? (
-              <>
-                {first} <b>{rest.join(' ')}</b>
-              </>
-            ) : (
-              <>
-                {t('My')} <b>{v.name}</b>
-              </>
-            )}
-          </span>
-        </VehicleSwitcher>
-        {subtitle && <span className="sub">{subtitle}</span>}
-      </h1>
+      <div className="home-head">
+        <h1 className="headline">
+          <VehicleSwitcher>
+            <span>
+              {rest.length ? (
+                <>
+                  {first} <b>{rest.join(' ')}</b>
+                </>
+              ) : (
+                <>
+                  {t('My')} <b>{v.name}</b>
+                </>
+              )}
+            </span>
+          </VehicleSwitcher>
+          {subtitle && <span className="sub">{subtitle}</span>}
+        </h1>
+        <AddMenu />
+      </div>
 
-      <SummaryCard monthKey={month.key} spent={month.fuel + month.service + month.expense} ridden={ridden} stats={stats} s={s} />
+      <SummaryCard monthKey={month.key} fuel={month.fuel} service={month.service} expense={month.expense} ridden={ridden} stats={stats} oil={oil} s={s} />
 
       {stats.avgEconomy == null ? (
         <p className="field-help" style={{ marginTop: 8, padding: '0 6px' }}>
@@ -154,7 +158,7 @@ export function Home() {
 
 const BLOCKS = 8
 
-function ReminderCard({ r, s, tone }: { r: Reminder; s: Settings; tone: (typeof TONES)[number] }) {
+export function ReminderCard({ r, s, tone }: { r: Reminder; s: Settings; tone: (typeof TONES)[number] }) {
   const open = () => go(`/service/new?kind=${r.kind}`)
 
   if (r.state === 'unknown') {
