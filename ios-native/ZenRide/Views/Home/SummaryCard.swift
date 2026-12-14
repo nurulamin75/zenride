@@ -1,5 +1,33 @@
 import SwiftUI
 
+/// Semicircle of ticks, drawn from one pivot so the segments stay evenly spaced.
+private struct ArcGauge: View {
+    var meter: Double?
+
+    var body: some View {
+        Canvas { context, size in
+            let count = 13
+            let pivot = CGPoint(x: size.width / 2, y: size.height - 4)
+            let stem: CGFloat = 100
+            let tickH: CGFloat = 24
+            let tickW: CGFloat = 13
+            let filled = Int((min(1, max(0, meter ?? 1)) * Double(count)).rounded())
+            let active = meter == nil ? Color.lilacBar : Color.roseBar
+            let idle = Color(.systemBackground)
+            for i in 0..<count {
+                let deg = -80.0 + (160.0 / Double(count - 1)) * Double(i)
+                var mark = context
+                mark.translateBy(x: pivot.x, y: pivot.y)
+                mark.rotate(by: .degrees(deg))
+                let rect = CGRect(x: -tickW / 2, y: -stem, width: tickW, height: tickH)
+                mark.fill(Path(roundedRect: rect, cornerRadius: tickW / 2), with: .color(i < filled ? active : idle))
+            }
+        }
+        .frame(height: 112)
+        .accessibilityHidden(true)
+    }
+}
+
 /// The home card. The round button swaps what it shows and which of the ten styles it uses.
 struct SummaryCard: View {
     @Environment(Store.self) private var store
@@ -113,19 +141,7 @@ struct SummaryCard: View {
     }
 
     private func arcMeter(_ meter: Double?) -> some View {
-        let count = 13
-        let on = Int((min(1, max(0, meter ?? 1)) * Double(count)).rounded())
-        return ZStack {
-            ForEach(0..<count, id: \.self) { i in
-                Capsule()
-                    .fill(i < on ? (meter == nil ? Color.lilacBar : Color.roseBar) : Color(.systemBackground))
-                    .frame(width: 14, height: 22)
-                    .offset(y: -48)
-                    .rotationEffect(.degrees(-78 + (156 / Double(count - 1)) * Double(i)))
-            }
-        }
-        .frame(height: 90)
-        .accessibilityHidden(true)
+        ArcGauge(meter: meter)
     }
 
     private func poster(_ face: Face) -> some View {
