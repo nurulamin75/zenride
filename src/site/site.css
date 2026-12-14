@@ -219,6 +219,14 @@ strong {
   margin: 0;
   text-align: center;
 }
+.hero-mark {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 28px;
+  display: block;
+  border-radius: 16px;
+  box-shadow: 0 12px 28px rgba(17, 17, 17, 0.08);
+}
 .hero h1 {
   font-size: clamp(52px, 7vw, 88px);
   line-height: 1.02;
@@ -253,99 +261,92 @@ strong {
 .float {
   position: absolute;
   z-index: 0;
-  border-radius: 22px;
-  box-shadow: 0 18px 40px rgba(17, 17, 17, 0.08);
+  border-radius: 18px;
+  background: color-mix(in srgb, #fff 78%, transparent);
+  border: 1px solid color-mix(in srgb, #fff 70%, transparent);
+  box-shadow: 0 10px 28px rgba(17, 17, 17, 0.05);
+  color: #111;
+  backdrop-filter: blur(6px);
   pointer-events: none;
 }
 .float.note {
-  top: 11%;
-  left: 6%;
-  width: 210px;
-  padding: 22px 20px 18px;
-  background: var(--sun);
-  color: #111;
-  transform: rotate(-8deg);
+  top: 12%;
+  left: 5%;
+  width: 188px;
+  padding: 16px 16px 14px;
+  background: color-mix(in srgb, var(--sun) 62%, #fff);
+  transform: rotate(-7deg);
 }
 .float.note strong,
 .float.oil strong {
   display: block;
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 .float.note span,
 .float.oil span,
 .float.mileage span,
 .float.month > span {
   display: block;
-  margin-top: 4px;
-  font-size: 13px;
-  color: #3b3b3b;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #6b6b66;
 }
 .float.mileage {
-  top: 14%;
-  right: 8%;
-  width: 168px;
-  padding: 18px 18px 16px;
-  background: #fff;
-  color: #111;
-  transform: rotate(7deg);
-  text-align: left;
+  top: 16%;
+  right: 7%;
+  width: 132px;
+  padding: 14px 14px 12px;
+  transform: rotate(6deg);
 }
 .float.mileage b {
   display: block;
-  font-size: 40px;
+  font-size: 28px;
   font-weight: 500;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
   line-height: 1;
 }
-.float.mileage span {
-  color: #666662;
-}
 .float.oil {
-  right: 5%;
-  bottom: 12%;
-  width: 220px;
-  padding: 18px 18px 16px;
-  background: #fff;
-  color: #111;
-  transform: rotate(4deg);
+  right: 6%;
+  bottom: 14%;
+  width: 196px;
+  padding: 14px 14px 12px;
+  transform: rotate(3deg);
 }
 .float.oil i {
   display: block;
-  height: 8px;
-  margin-top: 14px;
+  height: 5px;
+  margin-top: 12px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #6672d6 68%, #e8e8e5 68%);
+  background: linear-gradient(90deg, #9aa4e4 62%, #ecebe8 62%);
 }
 .float.month {
-  left: 7%;
-  bottom: 10%;
-  width: 230px;
-  padding: 16px 18px 8px;
-  background: #fff;
-  color: #111;
-  transform: rotate(-4deg);
+  left: 6%;
+  bottom: 12%;
+  width: 210px;
+  padding: 12px 14px 6px;
+  transform: rotate(-3deg);
 }
 .float.month > span {
-  color: #666662;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 .float.month p {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   margin: 0;
-  padding: 9px 0;
-  border-top: 1px solid #ecebe8;
-  font-size: 14px;
+  padding: 7px 0;
+  border-top: 1px solid rgba(17, 17, 17, 0.06);
+  font-size: 13px;
 }
 .float.month b {
   font-weight: 500;
 }
 .float.month em {
   font-style: normal;
-  color: #666662;
+  color: #6b6b66;
 }
 @media (max-width: 1080px) {
   .float {
