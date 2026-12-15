@@ -190,9 +190,9 @@ enum ExpenseKind: String, Codable, CaseIterable, Identifiable, Sendable {
     }
     var symbol: String {
         switch self {
-        case .parking: "parkingsign"
+        case .parking: "p.square"
         case .toll: "road.lanes"
-        case .wash: "drop.triangle"
+        case .wash: "bubbles.and.sparkles"
         case .fine: "exclamationmark.octagon"
         case .accessory: "bag"
         case .insurance: "checkmark.shield"

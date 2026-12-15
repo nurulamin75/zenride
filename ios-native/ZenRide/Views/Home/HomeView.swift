@@ -134,8 +134,8 @@ private struct HomeHeader: View {
             Image("Mark")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 50, height: 50)
-                .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                .frame(width: 52, height: 52)
+                .clipShape(.circle)
                 .accessibilityHidden(true)
             Menu {
                 ForEach(store.data.vehicles) { other in
@@ -149,7 +149,7 @@ private struct HomeHeader: View {
                 Button(L("Add vehicle"), systemImage: "plus") { editor = .vehicle(nil) }
                 Button(L("Edit %@", vehicle.name), systemImage: "pencil") { editor = .vehicle(vehicle) }
             } label: {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 0) {
                     name.font(.system(size: 26)).lineLimit(1)
                     if !vehicle.subtitle.isEmpty {
                         Text(vehicle.subtitle).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)

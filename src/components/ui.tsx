@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { fmtDate } from '../lib/format'
 import { haptic } from '../lib/haptics'
 import { t } from '../lib/i18n'
 import { compressReceipt } from '../lib/image'
@@ -90,18 +91,39 @@ export function RowField({ icon, label, hint, error, warn, value, onChange, nume
           </span>
         )}
       </span>
-      <input
-        id={`${id}-in`}
-        className="rf-input"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        inputMode={numeric ? 'decimal' : undefined}
-        autoComplete="off"
-        aria-labelledby={`${id}-l`}
-        aria-describedby={[note ? `${id}-d` : '', unit ? `${id}-u` : ''].filter(Boolean).join(' ') || undefined}
-        aria-invalid={error ? true : undefined}
-        {...rest}
-      />
+      {rest.type === 'date' ? (
+        // Browsers draw dates in the phone's locale ("12/15/2026", "mm/dd/yyyy"). Show the app's own
+        // format instead, with the real date input laid invisibly on top so tapping opens the picker.
+        <span className="rf-date">
+          <span className={`rf-date-text${value ? '' : ' empty'}`} aria-hidden="true">
+            {value ? fmtDate(value, true) : t('Not set')}
+          </span>
+          <input
+            id={`${id}-in`}
+            className="rf-input"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            onClick={(e) => (e.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.()}
+            aria-labelledby={`${id}-l`}
+            aria-describedby={note ? `${id}-d` : undefined}
+            aria-invalid={error ? true : undefined}
+            {...rest}
+          />
+        </span>
+      ) : (
+        <input
+          id={`${id}-in`}
+          className="rf-input"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          inputMode={numeric ? 'decimal' : undefined}
+          autoComplete="off"
+          aria-labelledby={`${id}-l`}
+          aria-describedby={[note ? `${id}-d` : '', unit ? `${id}-u` : ''].filter(Boolean).join(' ') || undefined}
+          aria-invalid={error ? true : undefined}
+          {...rest}
+        />
+      )}
       {suffix != null && (
         <span className="rf-suffix" id={`${id}-u`}>
           {suffix}

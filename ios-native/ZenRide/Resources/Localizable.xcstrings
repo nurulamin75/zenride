@@ -4157,6 +4157,83 @@
         }
       }
     },
+    "Valid till %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ পর্যন্ত বৈধ"
+          }
+        }
+      }
+    },
+    "Expired %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মেয়াদ শেষ হয়েছে %@"
+          }
+        }
+      }
+    },
+    "No expiry date" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মেয়াদের তারিখ নেই"
+          }
+        }
+      }
+    },
+    "Photo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ছবি"
+          }
+        }
+      }
+    },
+    "Ride Log" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "রাইড লগ"
+          }
+        }
+      }
+    },
+    "Fuel Insights" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জ্বালানি বিশ্লেষণ"
+          }
+        }
+      }
+    },
+    "More info" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আরও তথ্য"
+          }
+        }
+      }
+    },
     "Till %@" : {
       "extractionState" : "manual",
       "localizations" : {

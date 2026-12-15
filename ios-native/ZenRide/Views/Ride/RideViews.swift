@@ -8,6 +8,7 @@ struct RideRecorderView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var vehicleId = ""
     @State private var purpose: TripPurpose = .personal
+    @State private var showInfo = false
     @State private var camera: MapCameraPosition = .userLocation(fallback: .automatic)
     @State private var confirmDiscard = false
     @State private var tooShort = false
@@ -78,17 +79,25 @@ struct RideRecorderView: View {
             }
             Picker(L("Purpose"), selection: $purpose) { ForEach(TripPurpose.allCases) { Text($0.label).tag($0) } }
                 .pickerStyle(.segmented)
-            HStack(alignment: .top, spacing: 14) {
-                Bubble(symbol: "map", size: 48)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L("ZenRide draws your route as you ride")).font(.headline)
-                    Text(L("Lock the phone and ride; iOS shows a blue location pill while it records. Distance, time and speed are saved with the trip, and the odometer moves on by the distance."))
-                        .font(.subheadline).foregroundStyle(.secondary)
+            // One line, with the details behind an info button.
+            HStack(spacing: 10) {
+                Image(systemName: "map").accessibilityHidden(true)
+                Text(L("ZenRide draws your route as you ride")).font(.subheadline.weight(.medium))
+                Spacer(minLength: 4)
+                Button { withAnimation(.snappy) { showInfo.toggle() } } label: {
+                    Image(systemName: showInfo ? "info.circle.fill" : "info.circle").font(.title3)
                 }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(L("More info"))
             }
-            .padding(18)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.sky, in: .rect(cornerRadius: 30, style: .continuous))
+            .padding(.leading, 18).padding(.trailing, 12).padding(.vertical, 12)
+            .background(Color.sky, in: .capsule)
+            if showInfo {
+                Text(L("Lock the phone and ride; iOS shows a blue location pill while it records. Distance, time and speed are saved with the trip, and the odometer moves on by the distance."))
+                    .font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 18)
+                    .transition(.opacity)
+            }
             Button {
                 ride.start(vehicleId: vehicleId, purpose: purpose)
             } label: {

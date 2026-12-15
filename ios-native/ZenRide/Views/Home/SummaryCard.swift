@@ -31,6 +31,7 @@ private struct ArcGauge: View {
 /// The home card. The round button swaps what it shows and which of the ten styles it uses.
 struct SummaryCard: View {
     @Environment(Store.self) private var store
+    @Environment(\.colorScheme) private var scheme
     @State private var customizing = false
     let monthKey: String
     let stats: VehicleStats
@@ -95,14 +96,12 @@ struct SummaryCard: View {
         VStack(spacing: 0) {
             HStack { tune(onDark: true); Spacer() }
             hero(face, light: true).padding(.top, 8)
-            figures(face.figures, onDark: true).padding(.top, 22)
+            figures(face.figures, onDark: true, onPlate: true).padding(.top, 22)
         }
         .padding(16)
         .foregroundStyle(.white)
-        .background(
-            LinearGradient(colors: [.lilacBar, Color(red: 0.333, green: 0.392, blue: 0.769), .skyBar], startPoint: .top, endPoint: .bottom),
-            in: .rect(cornerRadius: 32, style: .continuous)
-        )
+        // Solid purple (no gradient); white text stays above 4.5:1 in both modes.
+        .background(Color.plate, in: .rect(cornerRadius: 32, style: .continuous))
     }
 
     private func pastel(_ face: Face, _ fill: Color) -> some View {
@@ -221,10 +220,10 @@ struct SummaryCard: View {
 
     private func hero(_ face: Face, light: Bool) -> some View {
         VStack(spacing: 8) {
-            Text(face.label).font(.subheadline).opacity(light ? 0.75 : 1).foregroundStyle(light ? .white : .secondary)
+            Text(face.label).font(.subheadline).opacity(light ? 0.9 : 1).foregroundStyle(light ? .white : .secondary)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(face.value).font(.system(size: 46, weight: .semibold)).monospacedDigit()
-                if !face.unit.isEmpty { Text(face.unit).font(.title3.weight(.medium)).opacity(0.8) }
+                if !face.unit.isEmpty { Text(face.unit).font(.title3.weight(.medium)).opacity(0.9) }
             }
             Text(face.pill)
                 .font(.subheadline.weight(.semibold))
@@ -235,8 +234,10 @@ struct SummaryCard: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func figures(_ items: [FaceItem], onDark: Bool) -> some View {
-        HStack(spacing: 8) {
+    private func figures(_ items: [FaceItem], onDark: Bool, onPlate: Bool = false) -> some View {
+        // On the purple card in dark mode, white tiles glare: use translucent dark tiles there.
+        let dim = onPlate && scheme == .dark
+        return HStack(spacing: 8) {
             ForEach(items) { f in
                 VStack(spacing: 2) {
                     Text(f.k).font(.caption2).lineLimit(1).minimumScaleFactor(0.6)
@@ -244,8 +245,8 @@ struct SummaryCard: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background(onDark ? AnyShapeStyle(.white.opacity(0.94)) : AnyShapeStyle(Color(.systemBackground)), in: .rect(cornerRadius: 18, style: .continuous))
-                .foregroundStyle(Color.ink)
+                .background(dim ? AnyShapeStyle(Color(red: 0.325, green: 0.373, blue: 0.753)) : onDark ? AnyShapeStyle(.white.opacity(0.94)) : AnyShapeStyle(Color(.systemBackground)), in: .rect(cornerRadius: 18, style: .continuous))
+                .foregroundStyle(dim ? Color.white : Color.ink)
             }
         }
     }

@@ -14,7 +14,7 @@ struct InsightsView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .top, spacing: 0) {
-                ScreenHeader(title: L("Insights")) { AddMenu(editor: $editor, circled: true) }
+                ScreenHeader(title: L("Fuel Insights")) { AddMenu(editor: $editor, circled: true) }
             }
             .editorSheet($editor)
         }

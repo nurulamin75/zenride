@@ -10,6 +10,8 @@ extension Color {
     static let sky = dyn(0xE7F1F8, 0x17252E)
     static let rose = dyn(0xFBEAF0, 0x2C1C22)
     static let lilacBar = dyn(0x6672D6, 0x8A95EF)
+    /// Solid purple for the Home summary card (white text ≥ 5.8:1 light, 7.6:1 dark).
+    static let plate = dyn(0x4F5BC4, 0x3F4AA8)
     static let skyBar = dyn(0x58809B, 0x6A93AD)
     static let roseBar = dyn(0xB94F74, 0xC97B97)
     static let sun = Color(UIColor(hex: 0xF6E27F))
@@ -70,4 +72,37 @@ struct Tag: View {
             .foregroundStyle(danger ? Color.white : Color(.systemBackground))
             .background(danger ? Color.dangerFill : Color(.label), in: .capsule)
     }
+}
+
+
+/// iOS Settings-style row icon: a white symbol on a coloured rounded square, all the same width.
+struct TileLabelStyle: LabelStyle {
+    let color: Color
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 14) {
+            configuration.icon
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 30, height: 30)
+                .background(color, in: .rect(cornerRadius: 8, style: .continuous))
+                .accessibilityHidden(true)
+            configuration.title
+        }
+    }
+}
+
+extension LabelStyle where Self == TileLabelStyle {
+    static func tile(_ color: Color) -> TileLabelStyle { TileLabelStyle(color: color) }
+}
+
+extension Color {
+    // Accessible (≥ 4.4:1 with white) versions of the iOS system tints, same as the web app.
+    static let tileBlue = Color(UIColor(hex: 0x0062CC))
+    static let tileGreen = Color(UIColor(hex: 0x248A3D))
+    static let tileOrange = Color(UIColor(hex: 0xC93400))
+    static let tilePurple = Color(UIColor(hex: 0x5856D6))
+    static let tileViolet = Color(UIColor(hex: 0x8944AB))
+    static let tileGray = Color(UIColor(hex: 0x6C6C70))
+    static let tileRed = Color(UIColor(hex: 0xD70015))
+    static let tileInk = Color(UIColor(hex: 0x1C1C1E))
 }

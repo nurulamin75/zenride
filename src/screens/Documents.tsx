@@ -45,6 +45,58 @@ export function DocRow({ doc, vehicles }: { doc: RideDocument; vehicles: Vehicle
   )
 }
 
+const DOC_TONE: Record<DocKind, string> = {
+  licence: 'lilac',
+  registration: 'sky',
+  insurance: 'rose',
+  tax_token: 'sun',
+  fitness: 'sky',
+  other: 'plain',
+}
+
+/** Files tab: one pastel card per document, like a card in a wallet. */
+function DocCard({ doc, vehicles }: { doc: RideDocument; vehicles: Vehicle[] }) {
+  const exp = expiry(doc)
+  const vehicle = vehicles.find((v) => v.id === doc.vehicleId)
+  const days = doc.expiresOn ? daysBetween(today(), doc.expiresOn) : null
+  const state = days == null ? 'none' : days < 0 ? 'expired' : exp?.due ? 'soon' : 'ok'
+  const status =
+    state === 'none'
+      ? t('No expiry date')
+      : state === 'expired'
+        ? t('Expired {when}', { when: relDays(days!) })
+        : state === 'soon'
+          ? (exp?.text ?? '')
+          : t('Valid till {d}', { d: fmtDate(doc.expiresOn!, true) })
+  return (
+    <button className={`doc-card ${DOC_TONE[doc.kind] ?? 'plain'}`} onClick={() => go(`/document/${doc.id}`)}>
+      <span className="doc-card-top">
+        <span className="bubble" aria-hidden="true">
+          <Icon name={docIcon(doc.kind)} size={22} />
+        </span>
+        <span className="doc-card-name">
+          <span className="t">{doc.title || docLabel(doc.kind)}</span>
+          <span className="s">{[doc.title && docLabel(doc.kind), vehicle?.name ?? t('Personal')].filter(Boolean).join(' · ')}</span>
+        </span>
+        <Icon name="chevRight" size={18} />
+      </span>
+      {doc.number && <span className="doc-card-number">{doc.number}</span>}
+      <span className="doc-card-foot">
+        <span className={`doc-status ${state}`}>
+          <Icon name={state === 'ok' ? 'check' : state === 'none' ? 'calendar' : 'alert'} size={15} stroke={2.2} />
+          {status}
+        </span>
+        {doc.driveFileId && (
+          <span className="doc-attach">
+            <Icon name="clip" size={15} />
+            {doc.mimeType === PDF ? 'PDF' : t('Photo')}
+          </span>
+        )}
+      </span>
+    </button>
+  )
+}
+
 export function Documents() {
   const docs = useStore((d) => d.docs)
   const vehicles = useStore((d) => d.vehicles)
@@ -74,9 +126,9 @@ export function Documents() {
         groups.map((g) => (
           <section key={g.key} className="section" style={{ marginTop: 22 }}>
             <h2 className="group-label">{g.label}</h2>
-            <div className="choice-list">
+            <div className="doc-cards">
               {g.items.map((doc) => (
-                <DocRow key={doc.id} doc={doc} vehicles={vehicles} />
+                <DocCard key={doc.id} doc={doc} vehicles={vehicles} />
               ))}
             </div>
           </section>

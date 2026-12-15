@@ -102,12 +102,11 @@ export function VehicleForm({ id, first }: { id?: string; first?: boolean }) {
         </h1>
       )}
       <form className="form" onSubmit={submit} noValidate style={{ marginTop: first ? 0 : 18 }}>
-        <div className="type-chips" role="group" aria-label={t('Vehicle type')}>
+        {/* Three-way segmented control: all three types always fit (chips cut "Car" off). */}
+        <div className="pills on-white type-seg" role="group" aria-label={t('Vehicle type')}>
           {VEHICLE_TYPES.map((vt) => (
-            <button type="button" key={vt.value} className="type-chip" aria-pressed={type === vt.value} onClick={() => onType(vt.value)}>
-              <span className="rf-icon">
-                <Icon name={vehicleIcon(vt.value)} size={20} />
-              </span>
+            <button type="button" key={vt.value} aria-pressed={type === vt.value} onClick={() => onType(vt.value)}>
+              <Icon name={vehicleIcon(vt.value)} size={18} />
               {t(vt.label)}
             </button>
           ))}

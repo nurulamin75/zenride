@@ -41,7 +41,7 @@ const FOCI: { id: HomeFocus; label: string }[] = [
 ]
 
 const STYLES: { id: HomeStyle; label: string; swatch: string }[] = [
-  { id: 'plate', label: 'Balance', swatch: 'linear-gradient(180deg, var(--lilac-bar), var(--sky-bar))' },
+  { id: 'plate', label: 'Balance', swatch: 'var(--plate)' },
   { id: 'lilac', label: 'Lilac', swatch: 'var(--lilac)' },
   { id: 'sky', label: 'Sky', swatch: 'var(--sky)' },
   { id: 'rose', label: 'Rose', swatch: 'var(--rose)' },

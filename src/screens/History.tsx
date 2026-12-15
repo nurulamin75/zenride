@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { EntryRow, entryCost, vehicleEntries, type Entry } from '../components/Entries'
-import { Tabs } from '../components/ui'
+import { haptic } from '../lib/haptics'
 import { TabHeader, useActiveVehicle } from '../components/VehiclePicker'
 import { economyById } from '../lib/calc'
 import { fmtMonth, money, num } from '../lib/format'
@@ -44,11 +44,28 @@ export function History() {
 
   return (
     <div className="screen">
-      <TabHeader title={t('Log')} />
+      <TabHeader title={t('Ride Log')} />
       <h1 className="headline">
         {t('Ride')} <b>{t('Log')}</b>
       </h1>
-      <Tabs label={t('Filter')} value={filter} onChange={setFilter} options={options.filter((o) => o.value === 'all' || o.value === filter || o.count > 0)} />
+      {/* Segmented control that always fits the screen (chips used to scroll off at "Ex…"). */}
+      <div className="pills log-filter" role="group" aria-label={t('Filter')}>
+        {options
+          .filter((o) => o.value === 'all' || o.value === filter || o.count > 0)
+          .map((o) => (
+            <button
+              key={o.value}
+              aria-pressed={filter === o.value}
+              aria-label={`${o.label}, ${o.count}`}
+              onClick={() => {
+                if (filter !== o.value) haptic.select()
+                setFilter(o.value)
+              }}
+            >
+              {o.label}
+            </button>
+          ))}
+      </div>
 
       {groups.length === 0 ? (
         <div className="empty" style={{ marginTop: 18 }}>

@@ -46,7 +46,7 @@ export function Insights() {
 
   return (
     <div className="screen">
-      <TabHeader title={t('Insights')} />
+      <TabHeader title={t('Fuel Insights')} />
       <h1 className="headline">
         {t('Fuel')} <b>{t('Insights')}</b>
       </h1>

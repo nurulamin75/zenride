@@ -21,7 +21,7 @@ struct DocRow: View {
             Bubble(symbol: doc.kind.symbol, size: 44)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(doc.displayTitle).font(.headline)
+                    Text(doc.displayTitle).font(.headline).lineLimit(1)
                     if doc.driveFileId != nil { Image(systemName: "paperclip").font(.caption).foregroundStyle(.secondary).accessibilityLabel(L("Has a file")) }
                 }
                 let detail = [doc.title == nil ? nil : doc.kind.label, vehicle?.name, doc.number].compactMap { $0 }.joined(separator: " · ")
@@ -32,6 +32,65 @@ struct DocRow: View {
                 if exp.due { Tag(text: exp.text, danger: true) } else { Text(exp.text).font(.footnote).foregroundStyle(.secondary) }
             }
         }
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Files tab: one pastel card per document, like a card in a wallet.
+struct DocCard: View {
+    @Environment(Store.self) private var store
+    let doc: RideDocument
+
+    private var tone: Color {
+        switch doc.kind {
+        case .licence: .lilac
+        case .registration, .fitness: .sky
+        case .insurance: .rose
+        case .tax_token: Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: 0x2C2817) : UIColor(hex: 0xFBF3CF) })
+        case .other: Color(.secondarySystemBackground)
+        }
+    }
+
+    var body: some View {
+        let vehicle = store.data.vehicles.first { $0.id == doc.vehicleId }
+        let days = doc.expiresOn.map { Day.daysBetween(Day.today, $0) }
+        let state: (text: String, symbol: String, alert: Bool, ok: Bool) = {
+            guard let days, let on = doc.expiresOn else { return (L("No expiry date"), "calendar", false, false) }
+            if days < 0 { return (L("Expired %@", Day.relative(days)), "exclamationmark.triangle.fill", true, false) }
+            if days <= 30 { return (L("Expires %@", Day.relative(days)), "exclamationmark.triangle.fill", true, false) }
+            return (L("Valid till %@", Day.short(on, withYear: true)), "checkmark", false, true)
+        }()
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                Bubble(symbol: doc.kind.symbol, size: 46)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(doc.displayTitle).font(.headline).lineLimit(1)
+                    Text([doc.title == nil ? nil : doc.kind.label, vehicle?.name ?? L("Personal")].compactMap { $0 }.joined(separator: " · "))
+                        .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            }
+            if let number = doc.number, !number.isEmpty {
+                Text(number).font(.system(size: 22, weight: .semibold)).tracking(1.6).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+            }
+            HStack(spacing: 8) {
+                Label(state.text, systemImage: state.symbol)
+                    .font(.footnote.weight(.semibold))
+                    .padding(.horizontal, 12).padding(.vertical, 7)
+                    .foregroundStyle(state.alert ? Color.white : state.ok ? Color.okText : Color.secondary)
+                    .background(state.alert ? AnyShapeStyle(Color.dangerFill) : AnyShapeStyle(.background), in: .capsule)
+                if doc.driveFileId != nil {
+                    Label(doc.mimeType == "application/pdf" ? "PDF" : L("Photo"), systemImage: "paperclip")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                        .padding(.horizontal, 12).padding(.vertical, 7)
+                        .background(.background, in: .capsule)
+                }
+            }
+        }
+        .padding(16)
+        .background(tone, in: .rect(cornerRadius: 28, style: .continuous))
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }
@@ -64,20 +123,11 @@ struct DocumentsView: View {
                 }
                 ForEach(groups, id: \.key) { group in
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(group.label).font(.caption.weight(.semibold)).foregroundStyle(.secondary).textCase(.uppercase)
-                        VStack(spacing: 8) {
+                        Text(group.label).font(.caption.weight(.semibold)).foregroundStyle(.secondary).textCase(.uppercase).padding(.leading, 6)
+                        VStack(spacing: 10) {
                             ForEach(group.items) { doc in
-                                Button { editor = .document(doc) } label: {
-                                    HStack(spacing: 8) {
-                                        DocRow(doc: doc)
-                                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
-                                    }
-                                    .padding(.leading, 6)
-                                    .padding(.trailing, 16)
-                                    .padding(.vertical, 6)
-                                    .background(Color(.secondarySystemBackground), in: Capsule())
-                                }
-                                .buttonStyle(.plain)
+                                Button { editor = .document(doc) } label: { DocCard(doc: doc) }
+                                    .buttonStyle(.plain)
                             }
                         }
                     }
@@ -104,7 +154,8 @@ struct DocumentsView: View {
             if root {
                 ScreenHeader(title: L("Files")) {
                     Button { editor = .document(nil) } label: {
-                        Image(systemName: "plus").font(.system(size: 17, weight: .semibold)).foregroundStyle(.primary)
+                        // Same size as the plus on Home and Ride Log.
+                        Image(systemName: "plus").font(.system(size: 22, weight: .semibold)).foregroundStyle(.primary).frame(width: 34, height: 34)
                     }
                     .buttonStyle(.glass)
                     .buttonBorderShape(.circle)

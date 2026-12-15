@@ -49,32 +49,32 @@ struct SettingsView: View {
                     driveCard
                     if backup.connected {
                         Toggle(isOn: Binding(get: { s.autoBackup }, set: { v in store.update { $0.autoBackup = v } })) {
-                            Label(L("Back up automatically"), systemImage: "arrow.triangle.2.circlepath.icloud")
+                            Label(L("Back up automatically"), systemImage: "arrow.triangle.2.circlepath.icloud").labelStyle(.tile(.tileGreen))
                         }
                         .tint(.green)
-                        Button(L("Disconnect Google Drive"), systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) { confirmDisconnect = true }
+                        Button(L("Disconnect Google Drive"), systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) { confirmDisconnect = true }.labelStyle(.tile(.tileRed))
                     }
                 }
 
                 Section {
-                    NavigationLink { ConfigurationSettings() } label: { Label(L("Configuration"), systemImage: "slider.horizontal.3") }
-                    NavigationLink { BackupSettings() } label: { Label(L("Backup"), systemImage: "externaldrive") }
+                    NavigationLink { ConfigurationSettings() } label: { Label(L("Configuration"), systemImage: "slider.horizontal.3").labelStyle(.tile(.tileGray)) }
+                    NavigationLink { BackupSettings() } label: { Label(L("Backup"), systemImage: "externaldrive").labelStyle(.tile(.tileBlue)) }
                 }
 
                 Section(L("Garage")) {
                     NavigationLink { VehiclesView() } label: {
-                        LabeledContent { Text("\(store.data.vehicles.count)") } label: { Label(L("Vehicles"), systemImage: "motorcycle") }
+                        LabeledContent { Text("\(store.data.vehicles.count)") } label: { Label(L("Vehicles"), systemImage: "motorcycle").labelStyle(.tile(.tileInk)) }
                     }
                     NavigationLink { DocumentsView() } label: {
-                        LabeledContent { Text("\(store.data.docs.count)") } label: { Label(L("Documents"), systemImage: "doc.text") }
+                        LabeledContent { Text("\(store.data.docs.count)") } label: { Label(L("Documents"), systemImage: "doc.text").labelStyle(.tile(.tileBlue)) }
                     }
                 }
 
                 Section {
-                    Link(destination: URL(string: "https://zen.thenurulamin.com")!) { Label(L("Website"), systemImage: "globe") }
-                    Link(destination: URL(string: "https://zen.thenurulamin.com/privacy")!) { Label(L("Privacy policy"), systemImage: "hand.raised") }
+                    Link(destination: URL(string: "https://zen.thenurulamin.com")!) { Label(L("Website"), systemImage: "globe").labelStyle(.tile(.tileGray)) }
+                    Link(destination: URL(string: "https://zen.thenurulamin.com/privacy")!) { Label(L("Privacy policy"), systemImage: "hand.raised").labelStyle(.tile(.tileGray)) }
                     Link(destination: URL(string: "mailto:hello@thenurulamin.com?subject=ZenRide%20feedback")!) {
-                        Label(L("Send feedback"), systemImage: "envelope")
+                        Label(L("Send feedback"), systemImage: "envelope").labelStyle(.tile(.tileBlue))
                     }
                 }
             }
@@ -130,7 +130,7 @@ struct SettingsView: View {
             .controlSize(.large)
         }
         .padding(.vertical, 6)
-        .listRowBackground(Color(UIColor { $0.userInterfaceStyle == .dark ? .secondarySystemGroupedBackground : .white }))
+        .listRowBackground(Color.sky)
     }
 
     private var status: String {
@@ -190,11 +190,11 @@ struct ConfigurationSettings: View {
                         store.save(nv)
                     })) {
                         ForEach(FuelType.allCases) { Text($0.label).tag($0) }
-                    } label: { Label(L("Fuel type"), systemImage: "fuelpump") }
+                    } label: { Label(L("Fuel type"), systemImage: "fuelpump").labelStyle(.tile(.tileOrange)) }
                     Picker(selection: Binding(get: { v.fuelType2 }, set: { f in var nv = v; nv.fuelType2 = f; store.save(nv) })) {
                         Text(L("Nothing else")).tag(FuelType?.none)
                         ForEach(FuelType.allCases.filter { $0 != v.mainFuel }) { Text($0.label).tag(FuelType?.some($0)) }
-                    } label: { Label(L("Also runs on"), systemImage: "drop") }
+                    } label: { Label(L("Also runs on"), systemImage: "drop").labelStyle(.tile(.tileGreen)) }
                 } header: {
                     Text(L("Fuel · %@", v.name))
                 }
@@ -203,24 +203,24 @@ struct ConfigurationSettings: View {
             Section(L("Units & display")) {
                 Picker(selection: Binding(get: { s.language }, set: { v in store.update { $0.language = v } })) {
                     Text(verbatim: "English").tag(Language.en); Text(verbatim: "বাংলা").tag(Language.bn)
-                } label: { Label(L("Language"), systemImage: "character.bubble") }
+                } label: { Label(L("Language"), systemImage: "character.bubble").labelStyle(.tile(.tileBlue)) }
                 Picker(selection: Binding(get: { s.currency }, set: { v in store.update { $0.currency = v } })) {
                     ForEach(currencies, id: \.value) { Text(L($0.label)).tag($0.value) }
-                } label: { Label(L("Currency"), systemImage: "banknote") }
+                } label: { Label(L("Currency"), systemImage: "banknote").labelStyle(.tile(.tileGreen)) }
                 Picker(selection: Binding(get: { s.distanceUnit }, set: { v in store.update { $0.distanceUnit = v } })) {
                     Text(L("Kilometres")).tag(DistanceUnit.km); Text(L("Miles")).tag(DistanceUnit.mi)
-                } label: { Label(L("Distance"), systemImage: "ruler") }
+                } label: { Label(L("Distance"), systemImage: "ruler").labelStyle(.tile(.tileOrange)) }
                 Picker(selection: Binding(get: { s.volumeUnit }, set: { v in store.update { $0.volumeUnit = v } })) {
                     Text(L("Litres")).tag(VolumeUnit.L); Text(L("Gallons")).tag(VolumeUnit.gal)
-                } label: { Label(L("Fuel volume"), systemImage: "drop") }
+                } label: { Label(L("Fuel volume"), systemImage: "drop").labelStyle(.tile(.tileBlue)) }
                 Picker(selection: Binding(get: { s.theme }, set: { v in store.update { $0.theme = v } })) {
                     Text(L("Automatic")).tag(Theme.system); Text(L("Light")).tag(Theme.light); Text(L("Dark")).tag(Theme.dark)
-                } label: { Label(L("Appearance"), systemImage: "circle.lefthalf.filled") }
+                } label: { Label(L("Appearance"), systemImage: "circle.lefthalf.filled").labelStyle(.tile(.tileViolet)) }
             }
 
             Section {
                 Toggle(isOn: Binding(get: { s.notifications }, set: { v in Task { await setNotifications(v) } })) {
-                    Label(L("Notifications"), systemImage: "bell")
+                    Label(L("Notifications"), systemImage: "bell").labelStyle(.tile(.tileRed))
                 }
                 .tint(.green)
             } footer: {
@@ -252,10 +252,10 @@ struct BackupSettings: View {
     var body: some View {
         Form {
             Section(L("On this device")) {
-                Button(L("Export backup file"), systemImage: "square.and.arrow.up") { exporting = true }
-                Button(L("Import backup file"), systemImage: "square.and.arrow.down") { importing = true }
+                Button(L("Export backup file"), systemImage: "square.and.arrow.up") { exporting = true }.labelStyle(.tile(.tileBlue)).foregroundStyle(.primary)
+                Button(L("Import backup file"), systemImage: "square.and.arrow.down") { importing = true }.labelStyle(.tile(.tilePurple)).foregroundStyle(.primary)
                 ShareLink(item: ExportFile(name: "zenride-\(Day.today).csv", type: .commaSeparatedText, data: store.data.csv()), preview: SharePreview("ZenRide CSV")) {
-                    Label(L("Export CSV"), systemImage: "tablecells")
+                    Label(L("Export CSV"), systemImage: "tablecells").labelStyle(.tile(.tileGreen))
                 }
             }
         }

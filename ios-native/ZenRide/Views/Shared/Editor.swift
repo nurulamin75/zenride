@@ -62,8 +62,10 @@ struct AddMenu: View {
             Button(L("Add vehicle"), systemImage: "motorcycle") { editor = .vehicle(nil) }
         } label: {
             Image(systemName: "plus")
-                .font(.system(size: 17, weight: .semibold))
+                .font(.system(size: circled ? 22 : 17, weight: .semibold))
                 .foregroundStyle(.primary)
+                // Home's circled plus matches the 52 pt logo on the other side.
+                .frame(width: circled ? 34 : nil, height: circled ? 34 : nil)
         }
         .modifier(GlassCircleButton(enabled: circled))
         .accessibilityLabel(L("Add"))
@@ -95,6 +97,8 @@ struct PlusGlyph: View {
 /// Large title and trailing action, vertically centered with each other.
 struct ScreenHeader<Trailing: View>: View {
     let title: String
+    /// Match the screen behind it (grouped lists are gray) so there's no white strip.
+    var background: Color = Color(.systemBackground)
     @ViewBuilder var trailing: () -> Trailing
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
@@ -109,6 +113,6 @@ struct ScreenHeader<Trailing: View>: View {
         .padding(.horizontal, 20)
         .padding(.top, 4)
         .padding(.bottom, 6)
-        .background(Color(.systemBackground))
+        .background(background)
     }
 }

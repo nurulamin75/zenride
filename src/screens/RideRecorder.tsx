@@ -37,6 +37,7 @@ function useTick(on: boolean) {
 const elapsed = (r: RideState) => (r.startedAt ? (Date.now() - r.startedAt) / 1000 : 0)
 
 export function RideRecorder() {
+  const [showInfo, setShowInfo] = useState(false)
   const data = useStore((d) => d)
   const s = data.settings
   const active = useActiveVehicle()
@@ -128,19 +129,21 @@ export function RideRecorder() {
         <div className="form" style={{ marginTop: 18 }}>
           <VehicleTabs vehicles={data.vehicles} value={vehicleId} onChange={setVehicleId} />
           <Tabs label={t('Purpose')} value={purpose} onChange={setPurpose} options={translated(TRIP_PURPOSES)} />
-          <div className="ride-intro">
-            <span className="bubble" aria-hidden="true">
-              <Icon name="map" size={24} />
-            </span>
-            <div>
-              <b>{t('ZenRide draws your route as you ride')}</b>
-              <p>
-                {native
-                  ? t('Lock the phone and ride; a notification shows while it records. Distance, time and speed are saved with the trip, and the odometer moves on by the distance.')
-                  : t('Keep this screen open while you ride: browsers pause GPS in the background. The Android app keeps recording with the screen off.')}
-              </p>
-            </div>
+          {/* One line, with the details behind an info button (the full box took half the screen). */}
+          <div className="ride-hint">
+            <Icon name="map" size={18} />
+            <span>{t('ZenRide draws your route as you ride')}</span>
+            <button type="button" className="ride-info-btn" aria-expanded={showInfo} aria-controls="ride-more" aria-label={t('More info')} onClick={() => setShowInfo((x) => !x)}>
+              <Icon name="info" size={20} />
+            </button>
           </div>
+          {showInfo && (
+            <p className="field-help ride-more" id="ride-more">
+              {native
+                ? t('Lock the phone and ride; a notification shows while it records. Distance, time and speed are saved with the trip, and the odometer moves on by the distance.')
+                : t('Keep this screen open while you ride: browsers pause GPS in the background. The Android app keeps recording with the screen off.')}
+            </p>
+          )}
           <button className="btn btn-primary btn-block ride-start" onClick={start} disabled={!vehicleId}>
             <Icon name="play" size={20} /> {t('Start recording')}
           </button>

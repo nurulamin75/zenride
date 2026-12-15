@@ -31,7 +31,7 @@ struct LogView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .top, spacing: 0) {
-                ScreenHeader(title: L("Log")) { AddMenu(editor: $editor, circled: true) }
+                ScreenHeader(title: L("Ride Log"), background: Color(.systemGroupedBackground)) { AddMenu(editor: $editor, circled: true) }
             }
             .editorSheet($editor)
         }
@@ -79,6 +79,7 @@ struct LogView: View {
         }
         .listStyle(.insetGrouped)
         .listSectionSpacing(.compact)
+        .contentMargins(.top, 2, for: .scrollContent)
         .animation(.snappy, value: filter)
     }
 
