@@ -24,6 +24,7 @@ struct TripFormView: View {
 
         NavigationStack {
             Form {
+                if let e = existing, e.isGPS { TripRouteSection(trip: e) }
                 if store.data.vehicles.count > 1 && existing == nil {
                     Picker(L("Vehicle"), selection: $vehicleId) { ForEach(store.data.vehicles) { Text($0.name).tag($0.id) } }
                         .onChange(of: vehicleId) { _, id in
@@ -62,8 +63,11 @@ struct TripFormView: View {
                     Button(L("Save"), systemImage: "checkmark") {
                         tried = true
                         guard valid, let v = vehicle, let nStart, let nEnd else { return }
-                        store.save(Trip(id: existing?.id ?? newId(), vehicleId: v.id, date: Day.string(date), startOdometer: nStart, endOdometer: nEnd,
-                                        purpose: purpose, note: note.nilIfBlank, createdAt: existing?.createdAt ?? nowMs()))
+                        // Start from the existing trip so a GPS route and its numbers survive an edit.
+                        var t = existing ?? Trip(id: newId(), vehicleId: v.id, date: "", startOdometer: 0, endOdometer: 0, purpose: purpose, createdAt: nowMs())
+                        t.vehicleId = v.id; t.date = Day.string(date); t.startOdometer = nStart; t.endOdometer = nEnd
+                        t.purpose = purpose; t.note = note.nilIfBlank
+                        store.save(t)
                         saved += 1
                         dismiss()
                     }

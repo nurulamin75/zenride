@@ -40,6 +40,8 @@ struct DocRow: View {
 struct DocumentsView: View {
     @Environment(Store.self) private var store
     @Environment(Backup.self) private var backup
+    /// Tab root draws its own title row. Pushed from Home or Settings keeps the system back button.
+    var root = false
     @State private var editor: Editor?
 
     var body: some View {
@@ -48,32 +50,69 @@ struct DocumentsView: View {
             + store.data.vehicles.map { v in (key: v.id, label: v.name, items: docs.filter { $0.vehicleId == v.id }) })
             .filter { !$0.items.isEmpty }
 
-        List {
-            if groups.isEmpty {
-                ContentUnavailableView {
-                    Label(L("No documents yet"), systemImage: "doc.text")
-                } description: {
-                    Text(L("Add your driving licence, registration, insurance or tax token to keep them in one place."))
-                } actions: {
-                    Button(L("Add document")) { editor = .document(nil) }.buttonStyle(.glassProminent)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                if groups.isEmpty {
+                    ContentUnavailableView {
+                        Label(L("No documents yet"), systemImage: "doc.text")
+                    } description: {
+                        Text(L("Add your driving licence, registration, insurance or tax token to keep them in one place."))
+                    } actions: {
+                        Button(L("Add document")) { editor = .document(nil) }.buttonStyle(.glassProminent)
+                    }
+                    .padding(.top, 40)
                 }
-                .listRowBackground(Color.clear)
-            }
-            ForEach(groups, id: \.key) { group in
-                Section(group.label) {
-                    ForEach(group.items) { doc in
-                        Button { editor = .document(doc) } label: { DocRow(doc: doc) }.buttonStyle(.plain)
+                ForEach(groups, id: \.key) { group in
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(group.label).font(.caption.weight(.semibold)).foregroundStyle(.secondary).textCase(.uppercase)
+                        VStack(spacing: 8) {
+                            ForEach(group.items) { doc in
+                                Button { editor = .document(doc) } label: {
+                                    HStack(spacing: 8) {
+                                        DocRow(doc: doc)
+                                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                                    }
+                                    .padding(.leading, 6)
+                                    .padding(.trailing, 16)
+                                    .padding(.vertical, 6)
+                                    .background(Color(.secondarySystemBackground), in: Capsule())
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
                     }
                 }
-            }
-            Section {} footer: {
                 Text(backup.connected
                     ? L("Attached files are saved in your Google Drive, in ZenRide/Documents.")
                     : L("Connect Google Drive in Settings to attach photos and PDFs. Expiry reminders work without it."))
+                    .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity).multilineTextAlignment(.center)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+        }
+        .navigationTitle(root ? "" : L("Files"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(root ? .hidden : .automatic, for: .navigationBar)
+        .toolbar {
+            if !root {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L("Add document"), systemImage: "plus") { editor = .document(nil) }
+                }
             }
         }
-        .navigationTitle(L("Documents"))
-        .toolbar { Button(L("Add document"), systemImage: "plus") { editor = .document(nil) } }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if root {
+                ScreenHeader(title: L("Files")) {
+                    Button { editor = .document(nil) } label: {
+                        Image(systemName: "plus").font(.system(size: 17, weight: .semibold)).foregroundStyle(.primary)
+                    }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+                    .tint(.primary)
+                    .accessibilityLabel(L("Add document"))
+                }
+            }
+        }
         .editorSheet($editor)
     }
 }

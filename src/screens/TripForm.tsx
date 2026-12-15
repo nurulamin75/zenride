@@ -1,13 +1,15 @@
 import { useState } from 'react'
+import { Icon } from '../components/Icon'
 import { FormFooter, RowField, Tabs, TopBar, VehicleTabs, confirm, toast } from '../components/ui'
 import { useActiveVehicle } from '../components/VehiclePicker'
 import { checkOdometer, currentOdometer } from '../lib/calc'
 import { TRIP_PURPOSES, num, odoWarning, today, toNum, translated } from '../lib/format'
 import { t } from '../lib/i18n'
-import { back } from '../lib/router'
+import { back, go } from '../lib/router'
 import { deleteTrip, saveTrip, uid, useStore } from '../lib/store'
 import type { TripPurpose } from '../types'
 import { Missing } from './FuelForm'
+import { TripRoute } from './RideRecorder'
 
 export function TripForm({ id }: { id?: string }) {
   const data = useStore((d) => d)
@@ -38,6 +40,8 @@ export function TripForm({ id }: { id?: string }) {
     setTried(true)
     if (errors.start || errors.end || !vehicle) return
     saveTrip({
+      // Keep the GPS route and its numbers when the odometer or note is edited.
+      ...existing,
       id: existing?.id ?? uid(),
       vehicleId: vehicle.id,
       date,
@@ -65,7 +69,13 @@ export function TripForm({ id }: { id?: string }) {
   return (
     <div className="screen bare">
       <TopBar title={existing ? t('Edit trip') : t('New trip')} />
+      {existing?.route && <TripRoute trip={existing} s={s} />}
       <form className="form" onSubmit={submit} noValidate style={{ marginTop: 18 }}>
+        {!existing && (
+          <button type="button" className="btn btn-secondary btn-block" onClick={() => go('/trip/record', { replace: true })}>
+            <Icon name="gps" size={19} /> {t('Record with GPS instead')}
+          </button>
+        )}
         {!existing && (
           <VehicleTabs
             vehicles={data.vehicles}

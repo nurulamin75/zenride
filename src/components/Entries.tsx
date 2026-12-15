@@ -1,7 +1,8 @@
 import type { AppData, ExpenseLog, FuelLog, ServiceLog, Settings, Trip } from '../types'
-import { expenseLabel, fmtDate, money, num, purposeLabel, serviceLabel } from '../lib/format'
+import { clock, econUnit, expenseLabel, fmtDate, fuelLabel, fuelOf, fuelsOf, money, num, purposeLabel, serviceLabel, volUnit } from '../lib/format'
 import { t } from '../lib/i18n'
 import { go } from '../lib/router'
+import { getState } from '../lib/store'
 import { Icon, expenseIcon, serviceIcon, type IconName } from './Icon'
 
 export type Entry =
@@ -33,15 +34,20 @@ export function EntryRow({ item, s, economy }: { item: Entry; s: Settings; econo
   const unit = s.distanceUnit
   if (item.t === 'fuel') {
     const f = item.e
+    const v = getState().vehicles.find((x) => x.id === f.vehicleId)
+    const fuel = fuelOf(f, v)
+    const vu = volUnit(s, fuel)
+    // Name the fuel only where it can differ between fill-ups.
+    const fuelName = fuelsOf(v).length > 1 ? ` · ${fuelLabel(fuel)}` : ''
     return (
       <Row
         to={`/fuel/${f.id}`}
         icon="fuel"
         kind={t('Fuel')}
         title={money(f.total, s)}
-        sub={`${num(f.volume, 2)} ${s.volumeUnit === 'L' ? t('Litre') : 'gal'}${f.full ? '' : ` · ${t('partial')}`}`}
+        sub={`${num(f.volume, 2)} ${vu === 'L' ? t('Litre') : vu}${fuelName}${f.full ? '' : ` · ${t('partial')}`}`}
         date={f.date}
-        end={economy != null ? `${num(economy, 1)} ${unit}/${s.volumeUnit}` : `${num(f.odometer)} ${unit}`}
+        end={economy != null ? `${num(economy, 1)} ${econUnit(s, fuel)}` : `${num(f.odometer)} ${unit}`}
         photo={Boolean(f.photo)}
       />
     )
@@ -75,13 +81,15 @@ export function EntryRow({ item, s, economy }: { item: Entry; s: Settings; econo
     )
   }
   const tr = item.e
+  const gps = Boolean(tr.route)
+  const time = tr.startedAt && tr.endedAt ? clock((tr.endedAt - tr.startedAt) / 1000) : ''
   return (
     <Row
       to={`/trip/${tr.id}`}
-      icon="route"
-      kind={t('Trip')}
+      icon={gps ? 'map' : 'route'}
+      kind={gps ? t('GPS trip') : t('Trip')}
       title={`${num(tr.endOdometer - tr.startOdometer, 1)} ${unit}`}
-      sub={tr.note?.trim() || purposeLabel(tr.purpose)}
+      sub={[tr.note?.trim() || (gps ? 'GPS' : purposeLabel(tr.purpose)), time].filter(Boolean).join(' · ')}
       date={tr.date}
       end={purposeLabel(tr.purpose)}
     />

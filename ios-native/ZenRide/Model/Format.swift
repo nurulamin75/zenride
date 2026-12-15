@@ -75,3 +75,32 @@ let currencies: [(value: String, label: String)] = [
     ("৳", "Taka (৳)"), ("₹", "Rupee (₹)"), ("Rs ", "Rupee (Rs)"), ("$", "Dollar ($)"),
     ("€", "Euro (€)"), ("£", "Pound (£)"), ("RM ", "Ringgit (RM)"), ("AED ", "Dirham (AED)"),
 ]
+
+/// Speed, time and distance for GPS trips (port of the helpers in src/lib/format.ts).
+enum Ride {
+    /// Metres → the user's distance unit.
+    static func distance(_ m: Double, _ s: Settings) -> Double { m / (s.distanceUnit == .mi ? 1609.344 : 1000) }
+    /// m/s → km/h or mph.
+    static func speed(_ mps: Double, _ s: Settings) -> Double { mps * (s.distanceUnit == .mi ? 2.236936 : 3.6) }
+    static func speedUnit(_ s: Settings) -> String { s.distanceUnit == .mi ? "mph" : "km/h" }
+
+    /// 1:05:09 or 12:04
+    static func clock(_ sec: Double) -> String {
+        let s = max(0, Int(sec.rounded()))
+        let h = s / 3600, m = (s % 3600) / 60
+        return h > 0 ? String(format: "%d:%02d:%02d", h, m, s % 60) : String(format: "%d:%02d", m, s % 60)
+    }
+
+    /// 1 h 5 min, 12 min, 40 s
+    static func duration(_ sec: Double) -> String {
+        let s = max(0, Int(sec.rounded()))
+        if s < 60 { return L("%@ s", "\(s)") }
+        let h = s / 3600, m = Int((Double(s % 3600) / 60).rounded())
+        return h > 0 ? L("%1$@ h %2$@ min", "\(h)", "\(m)") : L("%@ min", "\(m)")
+    }
+
+    /// 9:41 in the local clock.
+    static func timeOfDay(_ ms: Double) -> String {
+        Date(timeIntervalSince1970: ms / 1000).formatted(.dateTime.hour().minute().locale(Lang.locale))
+    }
+}

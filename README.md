@@ -25,6 +25,8 @@ Stack: React 19 + Vite + TypeScript, `vite-plugin-pwa`, Capacitor 9. No backend.
 ## Features
 
 - Multiple vehicles, switch from the title bar
+- Fuel type per vehicle (petrol, octane, diesel, CNG, LPG), set in Settings or the vehicle form; dual-fuel vehicles (e.g. CNG + petrol) get a fuel picker on each fill-up. CNG is in m³; mileage, prices and station stats are kept per fuel; the last price of the chosen fuel is prefilled
+- GPS trips: record a ride (Android keeps recording with the screen off via a foreground service; the PWA needs the screen on). Saved with the trip: route coloured by speed, distance, duration, moving time, average and top speed. Noise filtering, pause/resume, crash-safe drafts, idle tail trimmed, odometer moves on by the distance
 - Fuel log: litres / price / total (any two fill the third), full vs. partial fills, last station prefilled, today's odometer estimated from your riding pace
 - Mileage by the full-to-full method (partial fills are carried into the next full fill), tank range, alert when mileage drops ≥15%
 - Odometer sanity checks (lower than an earlier entry, unusually large jump)
@@ -104,6 +106,9 @@ Launch with the `-demo` argument (Debug only) to load sample data.
 
 - Sync, restore and import **merge** instead of overwriting: every record carries an `updatedAt`, the newer copy wins, and deletions are kept as tombstones (`deleted`) so they spread to other devices. Settings stay per device.
 - Sharing a vehicle exports a backup file with just that vehicle and its entries; importing it on another phone merges it in. There is no live shared vehicle — `drive.file` can't see files another account created and there is no backend.
+- GPS routes are stored on the trip as an encoded polyline of (lat, lng, seconds) triples, simplified to ~8 m (an 18 km ride ≈ 300 bytes). Format: `src/lib/geo.ts`, Swift port `ios-native/ZenRide/Model/Route.swift`.
+- Maps use OpenStreetMap's tiles (free, light use). Set `VITE_MAP_TILES` to a keyed provider's `{z}/{x}/{y}` URL before the user count grows.
+- Android: `useLegacyBridge: true` in `capacitor.config.ts` is required, or GPS fixes stop reaching the web view after 5 minutes in the background.
 - Any new field must be added to `src/types.ts` **and** `ios-native/ZenRide/Model/Models.swift`; Swift's `Codable` drops keys it doesn't know, which would erase them on the next iPhone sync.
 - UI text goes through `t('English text')` (`src/lib/i18n.ts`); add the Bangla line to `src/lib/bn.ts`. Missing keys fall back to English.
 - Google Drive keeps revision history of the backup file for ~30 days, so an accidental overwrite can be recovered from Drive's *Manage versions*.

@@ -1,6 +1,6 @@
 import { useRef, type ReactNode } from 'react'
 import { Icon, Logo, type IconName } from '../components/Icon'
-import { NavBar, Switch, confirm, toast } from '../components/ui'
+import { NavBar, Switch, TopBar, confirm, toast } from '../components/ui'
 import { haptic } from '../lib/haptics'
 import {
   applyRestore,
@@ -17,12 +17,13 @@ import {
 } from '../lib/backup'
 import { CONTACT_EMAIL } from '../config'
 import { exportCsv } from '../lib/csv'
-import { CURRENCIES, translated } from '../lib/format'
+import { CURRENCIES, FUEL_TYPES, fuelLabel, mainFuel, translated } from '../lib/format'
 import { t, tn } from '../lib/i18n'
 import { enableNotifications, notificationsSupported } from '../lib/notify'
 import { go } from '../lib/router'
-import { getState, updateSettings, useStore } from '../lib/store'
-import type { AppData, DistanceUnit, Language, Theme, VolumeUnit } from '../types'
+import { getState, saveVehicle, updateSettings, useStore } from '../lib/store'
+import { useActiveVehicle } from '../components/VehiclePicker'
+import type { AppData, DistanceUnit, FuelType, Language, Theme, VolumeUnit } from '../types'
 
 const feedbackMailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('ZenRide feedback')}`
 
@@ -110,7 +111,7 @@ export function Settings() {
   const s = useStore((d) => d.settings)
   const data = useStore((d) => d)
   const sync = useSync()
-  const { fromDrive, fromFile, fileInput } = useRestore()
+  const { fromDrive } = useRestore()
   const pending = hasPendingChanges(data)
   const configured = googleConfigured()
   const fail = (e: unknown) => toast((e as Error).message, false)
@@ -122,11 +123,6 @@ export function Settings() {
     } catch (e) {
       fail(e)
     }
-  }
-
-  const toggleNotifications = async (on: boolean) => {
-    if (!on) return updateSettings({ notifications: false })
-    if (!(await enableNotifications())) toast(t('Allow notifications for ZenRide in your phone settings.'), false)
   }
 
   const status = !sync.connected
@@ -145,8 +141,6 @@ export function Settings() {
       <h1 className="headline">
         {t('App')} <b>{t('Settings')}</b>
       </h1>
-      {fileInput}
-
       <section className="pcard sky">
         <div className="pcard-head">
           <span className="bubble" aria-hidden="true">
@@ -213,17 +207,70 @@ export function Settings() {
         </Group>
       )}
 
-      {notificationsSupported() && (
-        <Group label={t('Reminders')} foot={t('Service due dates (estimated from how much you ride), paper renewals, and a nudge if you forget to log fuel.')}>
-          <SwitchRow icon="bell" bg="#D70015" title={t('Notifications')} checked={s.notifications} onChange={toggleNotifications} />
+      <Group>
+        <Row icon="settings" bg="#0062CC" title={t('Configuration')} onClick={() => go('/settings/configuration')} />
+        <Row icon="download" bg="#5856D6" title={t('Backup')} onClick={() => go('/settings/backup')} />
+      </Group>
+
+      <Group label={t('Garage')}>
+        <Row icon="bike" bg="#111111" title={t('Vehicles')} value={String(data.vehicles.length)} onClick={() => go('/vehicles')} />
+        <Row icon="docs" bg="#0062CC" title={t('Documents')} value={String(data.docs.length)} onClick={() => go('/documents')} />
+      </Group>
+
+      <Group label={t('About')}>
+        <Row icon="info" bg="#6C6C70" title={t('Website')} value="zen.thenurulamin.com" onClick={() => window.open('https://zen.thenurulamin.com', '_blank')} />
+        <Row icon="note" bg="#6C6C70" title={t('Privacy policy')} onClick={() => window.open('https://zen.thenurulamin.com/privacy', '_blank')} />
+        <Row
+          icon="mail"
+          bg="#0062CC"
+          title={t('Send feedback')}
+          value={CONTACT_EMAIL}
+          onClick={() => window.open(feedbackMailto)}
+        />
+      </Group>
+
+      <p className="small muted" style={{ marginTop: 28, textAlign: 'center' }}>
+        ZenRide {__APP_VERSION__}
+      </p>
+    </div>
+  )
+}
+
+export function Configuration() {
+  const s = useStore((d) => d.settings)
+  const vehicle = useActiveVehicle()
+
+  const toggleNotifications = async (on: boolean) => {
+    if (!on) return updateSettings({ notifications: false })
+    if (!(await enableNotifications())) toast(t('Allow notifications for ZenRide in your phone settings.'), false)
+  }
+
+  return (
+    <div className="screen bare">
+      <TopBar title={t('Configuration')} />
+      {vehicle && (
+        <Group label={t('Fuel · {name}', { name: vehicle.name })}>
+          <PickRow<FuelType>
+            icon="fuel"
+            bg="#C93400"
+            label={t('Fuel type')}
+            value={mainFuel(vehicle)}
+            options={translated(FUEL_TYPES)}
+            onChange={(v) => {
+              saveVehicle({ ...vehicle, fuelType: v, fuelType2: vehicle.fuelType2 === v ? undefined : vehicle.fuelType2 })
+              toast(t('{name} now runs on {fuel}', { name: vehicle.name, fuel: fuelLabel(v) }))
+            }}
+          />
+          <PickRow<FuelType | ''>
+            icon="drop"
+            bg="#248A3D"
+            label={t('Also runs on')}
+            value={vehicle.fuelType2 ?? ''}
+            options={[{ value: '', label: t('Nothing else') }, ...translated(FUEL_TYPES).filter((o) => o.value !== mainFuel(vehicle))]}
+            onChange={(v) => saveVehicle({ ...vehicle, fuelType2: v || undefined })}
+          />
         </Group>
       )}
-
-      <Group label={t('On this device')}>
-        <Row icon="upload" bg="#0062CC" title={t('Export backup file')} onClick={() => exportToDevice().catch(fail)} />
-        <Row icon="download" bg="#5856D6" title={t('Import backup or shared vehicle')} onClick={fromFile} />
-        <Row icon="table" bg="#248A3D" title={t('Export CSV')} onClick={() => exportCsv(getState()).catch(fail)} />
-      </Group>
 
       <Group label={t('Units & display')}>
         <PickRow<Language>
@@ -274,28 +321,28 @@ export function Settings() {
         />
       </Group>
 
-      <Group label={t('Garage')}>
-        <Row icon="bike" bg="#111111" title={t('Vehicles')} value={String(data.vehicles.length)} onClick={() => go('/vehicles')} />
-        <Row icon="docs" bg="#0062CC" title={t('Documents')} value={String(data.docs.length)} onClick={() => go('/documents')} />
-      </Group>
+      {notificationsSupported() && (
+        <Group label={t('Reminders')} foot={t('Service due dates (estimated from how much you ride), paper renewals, and a nudge if you forget to log fuel.')}>
+          <SwitchRow icon="bell" bg="#D70015" title={t('Notifications')} checked={s.notifications} onChange={toggleNotifications} />
+        </Group>
+      )}
+    </div>
+  )
+}
 
-      <Group label={t('About')} foot={t('Suggestions, bug reports, and feature requests.')}>
-        <Row icon="info" bg="#6C6C70" title={t('Website')} value="zen.thenurulamin.com" onClick={() => window.open('https://zen.thenurulamin.com', '_blank')} />
-        <Row icon="note" bg="#6C6C70" title={t('Privacy policy')} onClick={() => window.open('https://zen.thenurulamin.com/privacy', '_blank')} />
-        <Row
-          icon="mail"
-          bg="#0062CC"
-          title={t('Send feedback')}
-          value={CONTACT_EMAIL}
-          onClick={() => window.open(feedbackMailto)}
-        />
-      </Group>
+export function BackupSettings() {
+  const { fromFile, fileInput } = useRestore()
+  const fail = (e: unknown) => toast((e as Error).message, false)
 
-      <p className="small muted" style={{ marginTop: 28, textAlign: 'center' }}>
-        ZenRide {__APP_VERSION__}
-        <br />
-        {t('Your data stays on your device and in your own Drive.')}
-      </p>
+  return (
+    <div className="screen bare">
+      <TopBar title={t('Backup')} />
+      {fileInput}
+      <Group label={t('On this device')}>
+        <Row icon="upload" bg="#0062CC" title={t('Export backup file')} onClick={() => exportToDevice().catch(fail)} />
+        <Row icon="download" bg="#5856D6" title={t('Import backup or shared vehicle')} onClick={fromFile} />
+        <Row icon="table" bg="#248A3D" title={t('Export CSV')} onClick={() => exportCsv(getState()).catch(fail)} />
+      </Group>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { get, set } from 'idb-keyval'
 import { useSyncExternalStore } from 'react'
-import type { AppData, ExpenseLog, FuelLog, HomeFocus, HomeStyle, RideDocument, ServiceLog, Settings, Trip, Vehicle } from '../types'
+import type { AppData, ExpenseLog, FuelLog, FuelType, HomeFocus, HomeStyle, RideDocument, ServiceLog, Settings, Trip, Vehicle } from '../types'
 
 /** Sample ride on the website. Kept apart from a real log on this browser. */
 export const isDemo = () => location.pathname.startsWith('/app') && new URLSearchParams(location.search).has('demo')
@@ -62,6 +62,14 @@ const safePhoto = <T extends { photo?: string }>(x: T): T => (x.photo && !IMAGE_
 // Vehicle cover photos were removed; drop old ones so they stop bloating backups.
 const withoutCover = ({ cover: _cover, ...v }: Vehicle & { cover?: string }): Vehicle => v
 
+const FUELS = new Set<FuelType>(['petrol', 'octane', 'diesel', 'cng', 'lpg'])
+const fuelOrNone = (f: unknown) => (FUELS.has(f as FuelType) ? (f as FuelType) : undefined)
+const cleanVehicle = (v: Vehicle): Vehicle => ({ ...v, fuelType: fuelOrNone(v.fuelType), fuelType2: fuelOrNone(v.fuelType2) })
+const cleanFuel = (f: FuelLog): FuelLog => ({ ...f, fuelType: fuelOrNone(f.fuelType) })
+// An encoded route is printable ASCII (polyline characters are 63–126).
+const ROUTE = /^[\x3F-\x7E]*$/
+const cleanTrip = (x: Trip): Trip => (x.route != null && (typeof x.route !== 'string' || !ROUTE.test(x.route)) ? { ...x, route: undefined } : x)
+
 const HOME_FOCUS = new Set<HomeFocus>(['odometer', 'mileage', 'month', 'oil'])
 const HOME_STYLE = new Set<HomeStyle>(['plate', 'lilac', 'sky', 'rose', 'sun', 'arc', 'poster', 'overview', 'rows', 'ink'])
 
@@ -75,11 +83,11 @@ function cleanSettings(raw?: Partial<Settings>): Settings {
 export function normalize(raw: Partial<AppData>): AppData {
   return {
     schema: 1,
-    vehicles: list<Vehicle & { cover?: string }>(raw.vehicles).map(withoutCover),
-    fuel: list<FuelLog>(raw.fuel).map(safePhoto),
+    vehicles: list<Vehicle & { cover?: string }>(raw.vehicles).map(withoutCover).map(cleanVehicle),
+    fuel: list<FuelLog>(raw.fuel).map(safePhoto).map(cleanFuel),
     services: list<ServiceLog>(raw.services).map(safePhoto),
     expenses: list<ExpenseLog>(raw.expenses).map(safePhoto),
-    trips: list<Trip>(raw.trips),
+    trips: list<Trip>(raw.trips).map(cleanTrip),
     docs: list<RideDocument>(raw.docs).filter((d) => typeof d?.id === 'string' && typeof d.kind === 'string'),
     deleted: raw.deleted && typeof raw.deleted === 'object' ? raw.deleted : {},
     settings: cleanSettings(raw.settings),
@@ -143,9 +151,19 @@ function removeFrom(key: Collection, id: string) {
 
 export function saveVehicle(v: Vehicle) {
   update((d) => {
-    const exists = d.vehicles.some((x) => x.id === v.id)
-    const settings = d.settings.activeVehicleId && exists ? d.settings : { ...d.settings, activeVehicleId: v.id }
-    return { vehicles: upsert(d.vehicles, v), settings }
+    const prev = d.vehicles.find((x) => x.id === v.id)
+    const settings = d.settings.activeVehicleId && prev ? d.settings : { ...d.settings, activeVehicleId: v.id }
+    // Older fill-ups have no fuel of their own, so they follow the vehicle.
+    // The first time that vehicle is named as something other than petrol
+    // (or later, when a petrol car is converted to CNG), pin those fills to
+    // what they were, so they are not rewritten as the new fuel.
+    const prevFuel = prev ? (prev.fuelType ?? 'petrol') : undefined
+    const nextFuel = v.fuelType ?? 'petrol'
+    const fuel =
+      prev && prevFuel !== nextFuel
+        ? d.fuel.map((f) => (f.vehicleId === v.id && !f.fuelType ? { ...f, fuelType: prevFuel, updatedAt: Date.now() } : f))
+        : d.fuel
+    return { vehicles: upsert(d.vehicles, v), settings, fuel }
   })
 }
 

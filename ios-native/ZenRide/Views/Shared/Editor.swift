@@ -48,17 +48,67 @@ extension View {
 /// Toolbar "+" (actions live in the toolbar, not the tab bar — Apple HIG).
 struct AddMenu: View {
     @Binding var editor: Editor?
+    /// Draws the glass circle itself. Tab screens use this beside a large title; the system toolbar draws its own circle.
+    var circled = false
+    @Environment(RideRecorder.self) private var ride
     var body: some View {
         Menu {
             Button(L("Add fuel"), systemImage: "fuelpump") { editor = .fuel(nil) }
             Button(L("Add service"), systemImage: "wrench.adjustable") { editor = .service(nil, .engine_oil) }
             Button(L("Add expense"), systemImage: "creditcard") { editor = .expense(nil) }
+            Button(L("Record trip (GPS)"), systemImage: "location.north.circle") { ride.presented = true }
             Button(L("Add trip"), systemImage: "point.topleft.down.to.point.bottomright.curvepath") { editor = .trip(nil) }
             Divider()
             Button(L("Add vehicle"), systemImage: "motorcycle") { editor = .vehicle(nil) }
         } label: {
             Image(systemName: "plus")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(.primary)
         }
+        .modifier(GlassCircleButton(enabled: circled))
         .accessibilityLabel(L("Add"))
+    }
+}
+
+/// Same round glass control the system draws in the Home toolbar.
+struct GlassCircleButton: ViewModifier {
+    var enabled: Bool
+    func body(content: Content) -> some View {
+        if enabled {
+            content.buttonStyle(.glass).buttonBorderShape(.circle).tint(.primary)
+        } else {
+            content
+        }
+    }
+}
+
+/// The round plus used beside a large page title.
+struct PlusGlyph: View {
+    var body: some View {
+        Image(systemName: "plus")
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundStyle(.primary)
+            .modifier(GlassCircleButton(enabled: true))
+    }
+}
+
+/// Large title and trailing action, vertically centered with each other.
+struct ScreenHeader<Trailing: View>: View {
+    let title: String
+    @ViewBuilder var trailing: () -> Trailing
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Text(title)
+                .font(.system(size: 34, weight: .bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            trailing()
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 4)
+        .padding(.bottom, 6)
+        .background(Color(.systemBackground))
     }
 }

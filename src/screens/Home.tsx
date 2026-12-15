@@ -5,7 +5,7 @@ import { SummaryCard } from '../components/SummaryCard'
 import { NavBar } from '../components/ui'
 import { AddMenu } from '../components/AddMenu'
 import { VehicleSwitcher, useActiveVehicle } from '../components/VehiclePicker'
-import { distanceIn, mileageDrop, monthlySpend, oilReminder, otherReminders, vehicleStats, type Reminder } from '../lib/calc'
+import { distanceIn, economyById, mileageDrop, monthlySpend, oilReminder, otherReminders, vehicleStats, type Reminder } from '../lib/calc'
 import { fmtDate, num, relDays, serviceLabel } from '../lib/format'
 import { t } from '../lib/i18n'
 import { go } from '../lib/router'
@@ -24,7 +24,7 @@ export function Home() {
     if (!v) return null
     const stats = vehicleStats(data, v)
     const month = monthlySpend(data, v.id, 1)[0]
-    const econById = new Map(stats.segments.map((x) => [x.endId, x.economy]))
+    const econById = economyById(data, v)
     const recent = vehicleEntries(data, v.id).slice(0, 4)
     // Papers for this vehicle plus personal ones, soonest expiry first.
     const docs = data.docs
@@ -44,6 +44,7 @@ export function Home() {
       <NavBar title={v.name} />
 
       <div className="home-head">
+        <VehicleSwitcher />
         <h1 className="headline">
           <VehicleSwitcher>
             <span>

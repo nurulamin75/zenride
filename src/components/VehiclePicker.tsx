@@ -3,7 +3,7 @@ import { currentOdometer } from '../lib/calc'
 import { num } from '../lib/format'
 import { go } from '../lib/router'
 import { getState, updateSettings, useStore } from '../lib/store'
-import { Icon, vehicleIcon } from './Icon'
+import { Icon, Mark, vehicleIcon } from './Icon'
 import { haptic } from '../lib/haptics'
 import { AddMenu } from './AddMenu'
 import { NavBar, Sheet } from './ui'
@@ -24,7 +24,7 @@ export function VehicleSwitcher({ children }: { children?: React.ReactNode }) {
   return (
     <>
       <button
-        className={children ? 'title-switch' : 'circle-btn solid'}
+        className={children ? 'title-switch' : 'circle-btn mark-btn'}
         onClick={() => {
           haptic.tap()
           setOpen(true)
@@ -33,7 +33,7 @@ export function VehicleSwitcher({ children }: { children?: React.ReactNode }) {
         aria-expanded={open}
         aria-label={children ? undefined : t('{name}. Switch vehicle', { name: active.name })}
       >
-        {children ?? <Icon name={vehicleIcon(active.type)} size={24} />}
+        {children ?? <Mark size={50} />}
         {children && (
           <span className="title-chev" aria-hidden="true">
             <Icon name="chevDown" size={22} stroke={2.2} />

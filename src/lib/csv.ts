@@ -1,6 +1,6 @@
 import type { AppData } from '../types'
 import { saveTextFile } from './backup'
-import { today } from './format'
+import { fromMetres, fuelOf, today } from './format'
 
 const COLUMNS = [
   'type',
@@ -11,12 +11,19 @@ const COLUMNS = [
   'volume',
   'price_per_unit',
   'full',
+  'fuel_type',
   'station',
   'category',
   'title',
   'start_odometer',
   'end_odometer',
   'purpose',
+  'gps_distance',
+  'duration_min',
+  'moving_min',
+  'max_speed',
+  'start_time',
+  'end_time',
   'note',
 ] as const
 
@@ -30,6 +37,10 @@ const cell = (v: Row[keyof Row]) => {
 /** Every entry as one spreadsheet-friendly table, oldest first. */
 function toCsv(d: AppData) {
   const name = new Map(d.vehicles.map((v) => [v.id, v.name]))
+  const vehicle = new Map(d.vehicles.map((v) => [v.id, v]))
+  const s = d.settings
+  const iso = (ms?: number) => (ms ? new Date(ms).toISOString() : undefined)
+  const mins = (sec?: number) => (sec != null ? Math.round(sec / 60) : undefined)
   const rows: Row[] = [
     ...d.fuel.map((f): Row => ({
       type: 'fuel',
@@ -40,6 +51,7 @@ function toCsv(d: AppData) {
       volume: f.volume,
       price_per_unit: f.pricePerUnit,
       full: f.full,
+      fuel_type: fuelOf(f, vehicle.get(f.vehicleId)),
       station: f.station,
       note: f.note,
     })),
@@ -53,6 +65,13 @@ function toCsv(d: AppData) {
       start_odometer: tr.startOdometer,
       end_odometer: tr.endOdometer,
       purpose: tr.purpose,
+      // GPS figures in the user's units: distance, km/h or mph.
+      gps_distance: tr.gpsDistance != null ? Math.round(fromMetres(tr.gpsDistance, s) * 100) / 100 : undefined,
+      duration_min: tr.startedAt && tr.endedAt ? mins((tr.endedAt - tr.startedAt) / 1000) : undefined,
+      moving_min: mins(tr.movingTime),
+      max_speed: tr.maxSpeed != null ? Math.round(tr.maxSpeed * (s.distanceUnit === 'mi' ? 2.236936 : 3.6)) : undefined,
+      start_time: iso(tr.startedAt),
+      end_time: iso(tr.endedAt),
       note: tr.note,
     })),
   ].sort((a, b) => String(a.date).localeCompare(String(b.date)))

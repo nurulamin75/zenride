@@ -20,12 +20,14 @@
 		38FB8300F4CB9716B31624F1 /* Export.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5B832127AA4CAFE1637FD77 /* Export.swift */; };
 		3DB3C7FDCE5DC283D730CF07 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 66B646BAD1167BFA6A0D509F /* Localizable.xcstrings */; };
 		4D03AE503303FF154D9B2321 /* LogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DC80D2D08E8F9A2D010EC8B /* LogView.swift */; };
+		4E1665797B0A42E11E1448B5 /* Route.swift in Sources */ = {isa = PBXBuildFile; fileRef = 562254E18D9794F1C42E4D4C /* Route.swift */; };
 		4E8BD761C4623FD17D24B43E /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7657FEBE2E0DD507EBF1BB2 /* Store.swift */; };
 		5434C3D94E7BF683541259C3 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576FC4F658D34C89F5D3C642 /* SettingsView.swift */; };
 		56910CF22FDD630A8002C365 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A3EB892C8D499B7764672F0 /* Theme.swift */; };
 		5756C841532E81BCC35EF0EA /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D3AB8438B797A6DCB2FC7EF /* Localization.swift */; };
 		57AE7DE53CDF60C506D2EA84 /* Editor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CA8E16FB4BBA132C7C636ED /* Editor.swift */; };
 		61A1B768F288971C4F4C8609 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = F146F7CBE8FECCA947A020AF /* GoogleSignIn */; };
+		64A9A4A54A9A23BD29B8219D /* RideRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42B887B6CE94D16849C90F6B /* RideRecorder.swift */; };
 		762BB91CBA052AABFC6AB686 /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAAB2EBAFF8CCAD9EEDDE5B7 /* Notifications.swift */; };
 		7DA0B83741E1609A92414E5C /* ServiceFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72FD7C7C5683C7959A71B138 /* ServiceFormView.swift */; };
 		85B7B7F939EBA5A60A505B62 /* ExpenseFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC8E469F69CD9DEDAFA969A0 /* ExpenseFormView.swift */; };
@@ -33,6 +35,7 @@
 		94A45CB920DEF713E4146F42 /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A8F4A4E2718F90418CE970 /* Backup.swift */; };
 		9757B9B9D225E81A75E0C84C /* Insights.swift in Sources */ = {isa = PBXBuildFile; fileRef = A04FA31497193808EEA33E75 /* Insights.swift */; };
 		9A2B113DC45856C9DB241294 /* EntryRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 036F26BF560B635DD5575CF4 /* EntryRow.swift */; };
+		A18CC43ADD5F4F23A14930E7 /* RideViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFC38AA8072892278B762EDD /* RideViews.swift */; };
 		A66275E088A25CFCB3105D96 /* TripFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB51FEF0C43636BA94DA0DBD /* TripFormView.swift */; };
 		AA4345E1E823698B3C7CE4C5 /* Merge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE583297C49B777559DFE3B /* Merge.swift */; };
 		AC91AE5A414975F26ADCD5F8 /* FormParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = B01E2BABF8C4B5B97FEA169B /* FormParts.swift */; };
@@ -46,7 +49,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		021E7D12C9ACA20E6BA0300B /* ZenRide.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ZenRide.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		021E7D12C9ACA20E6BA0300B /* ZenRide.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZenRide.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		036F26BF560B635DD5575CF4 /* EntryRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryRow.swift; sourceTree = "<group>"; };
 		093C1922BB12C34E375E45A1 /* Demo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Demo.swift; sourceTree = "<group>"; };
 		0F4D69E55D6423DA46D68105 /* DocumentFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentFormView.swift; sourceTree = "<group>"; };
@@ -57,9 +60,11 @@
 		2EE63A5A4B992A6FC3C5B5F5 /* DriveClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveClient.swift; sourceTree = "<group>"; };
 		33056ED57F02CDA40C81D78F /* Shortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shortcuts.swift; sourceTree = "<group>"; };
 		41A8F4A4E2718F90418CE970 /* Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Backup.swift; sourceTree = "<group>"; };
+		42B887B6CE94D16849C90F6B /* RideRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideRecorder.swift; sourceTree = "<group>"; };
 		42E913932637F9F5E40CEC87 /* DocumentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentsView.swift; sourceTree = "<group>"; };
 		48E609113F52C4B49C8ED6D4 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		4E13EEDDDBC5D1335A890393 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		562254E18D9794F1C42E4D4C /* Route.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Route.swift; sourceTree = "<group>"; };
 		576FC4F658D34C89F5D3C642 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		60373AF6D1A4C5F9A81A6282 /* Photos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Photos.swift; sourceTree = "<group>"; };
 		647B866D2CB5ECD512BA993D /* ReminderCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderCard.swift; sourceTree = "<group>"; };
@@ -83,6 +88,7 @@
 		DBB872CF9D9BA08470CC59CA /* Mileage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mileage.swift; sourceTree = "<group>"; };
 		F56FEE808078BD2A94459C79 /* InsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsView.swift; sourceTree = "<group>"; };
 		F5B832127AA4CAFE1637FD77 /* Export.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Export.swift; sourceTree = "<group>"; };
+		FFC38AA8072892278B762EDD /* RideViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideViews.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -144,6 +150,14 @@
 			path = Settings;
 			sourceTree = "<group>";
 		};
+		4D94DCE5C026B8CC3AFA28CA /* Ride */ = {
+			isa = PBXGroup;
+			children = (
+				FFC38AA8072892278B762EDD /* RideViews.swift */,
+			);
+			path = Ride;
+			sourceTree = "<group>";
+		};
 		4E428CF8D3087768CF059073 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
@@ -163,6 +177,7 @@
 				25F4D2CDF1BC7634B8C2F905 /* Home */,
 				8C9CB623A97C40E6D0C3B5CD /* Insights */,
 				A8FA232C53781609036E5246 /* Log */,
+				4D94DCE5C026B8CC3AFA28CA /* Ride */,
 				41FFAA201BB5CEF71958A15B /* Settings */,
 				1A944F30CD6634E23BB0AB71 /* Shared */,
 			);
@@ -222,6 +237,8 @@
 				9DE583297C49B777559DFE3B /* Merge.swift */,
 				DBB872CF9D9BA08470CC59CA /* Mileage.swift */,
 				48E609113F52C4B49C8ED6D4 /* Models.swift */,
+				42B887B6CE94D16849C90F6B /* RideRecorder.swift */,
+				562254E18D9794F1C42E4D4C /* Route.swift */,
 				A7657FEBE2E0DD507EBF1BB2 /* Store.swift */,
 			);
 			path = Model;
@@ -285,7 +302,6 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					E39D95C4489CF266460D54EA = {
-						DevelopmentTeam = 5W3NQRQ83X;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -354,6 +370,9 @@
 				762BB91CBA052AABFC6AB686 /* Notifications.swift in Sources */,
 				91A2F19ECDBA29A2020EB384 /* Photos.swift in Sources */,
 				B6C688B9CF007FC69A63C15F /* ReminderCard.swift in Sources */,
+				64A9A4A54A9A23BD29B8219D /* RideRecorder.swift in Sources */,
+				A18CC43ADD5F4F23A14930E7 /* RideViews.swift in Sources */,
+				4E1665797B0A42E11E1448B5 /* Route.swift in Sources */,
 				7DA0B83741E1609A92414E5C /* ServiceFormView.swift in Sources */,
 				5434C3D94E7BF683541259C3 /* SettingsView.swift in Sources */,
 				049A4AD8DC7BEE93B990C51B /* Shortcuts.swift in Sources */,
@@ -375,11 +394,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 5W3NQRQ83X;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ZenRide/Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = ZenRide;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "ZenRide can take photos of your vehicle, receipts and documents.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "ZenRide keeps recording a trip you started while the phone is locked. It never tracks you otherwise.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "ZenRide uses your location only while you record a trip, to draw its route and measure distance and speed.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ZenRide uses photos you pick for receipts and documents.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -403,11 +425,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 5W3NQRQ83X;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ZenRide/Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = ZenRide;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "ZenRide can take photos of your vehicle, receipts and documents.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "ZenRide keeps recording a trip you started while the phone is locked. It never tracks you otherwise.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "ZenRide uses your location only while you record a trip, to draw its route and measure distance and speed.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ZenRide uses photos you pick for receipts and documents.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

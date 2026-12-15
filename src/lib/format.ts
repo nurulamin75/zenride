@@ -1,4 +1,4 @@
-import type { DocKind, ExpenseKind, ServiceKind, Settings, TripPurpose, VehicleType } from '../types'
+import type { DocKind, ExpenseKind, FuelLog, FuelType, ServiceKind, Settings, TripPurpose, Vehicle, VehicleType } from '../types'
 import type { OdoIssue } from './calc'
 import { t } from './i18n'
 
@@ -71,7 +71,61 @@ export function money(n: number, s: Settings, decimals?: number) {
   return `${sign}${s.currency}${num(Math.abs(n), max)}`
 }
 
-export const econUnit = (s: Settings) => `${s.distanceUnit}/${s.volumeUnit === 'L' ? 'L' : 'gal'}`
+/** Unit the fuel is bought in: CNG by the cubic metre, liquids in the chosen volume unit. */
+export const volUnit = (s: Settings, fuel?: FuelType) => (fuel === 'cng' ? 'm³' : s.volumeUnit)
+
+/** Mileage unit, e.g. km/L or km/m³. */
+export const econUnit = (s: Settings, fuel?: FuelType) => `${s.distanceUnit}/${volUnit(s, fuel)}`
+
+export const FUEL_TYPES: { value: FuelType; label: string }[] = [
+  { value: 'petrol', label: 'Petrol' },
+  { value: 'octane', label: 'Octane' },
+  { value: 'diesel', label: 'Diesel' },
+  { value: 'cng', label: 'CNG' },
+  { value: 'lpg', label: 'LPG' },
+]
+
+/** A vehicle's main fuel. Vehicles from before fuel types existed count as petrol. */
+export const mainFuel = (v?: Pick<Vehicle, 'fuelType'>): FuelType => v?.fuelType ?? 'petrol'
+
+/** Every fuel a vehicle takes, main first. */
+export const fuelsOf = (v?: Pick<Vehicle, 'fuelType' | 'fuelType2'>): FuelType[] => {
+  const main = mainFuel(v)
+  return v?.fuelType2 && v.fuelType2 !== main ? [main, v.fuelType2] : [main]
+}
+
+/** The fuel a fill-up was. Untyped (older) fill-ups follow the vehicle's main fuel. */
+export const fuelOf = (f: Pick<FuelLog, 'fuelType'>, v?: Pick<Vehicle, 'fuelType'>): FuelType => f.fuelType ?? mainFuel(v)
+
+/* ---------- speed & time (GPS trips) ---------- */
+
+/** Metres → the user's distance unit. */
+export const fromMetres = (m: number, s: Settings) => m / (s.distanceUnit === 'mi' ? 1609.344 : 1000)
+
+/** Metres per second → km/h or mph. */
+export const speedOf = (mps: number, s: Settings) => mps * (s.distanceUnit === 'mi' ? 2.236936 : 3.6)
+
+export const speedUnit = (s: Settings) => (s.distanceUnit === 'mi' ? 'mph' : 'km/h')
+
+/** 1:05:09 or 12:04 */
+export function clock(sec: number) {
+  const s = Math.max(0, Math.round(sec))
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`
+}
+
+/** 1 h 5 min, 12 min, 40 s */
+export function duration(sec: number) {
+  const s = Math.max(0, Math.round(sec))
+  if (s < 60) return t('{n} s', { n: s })
+  const h = Math.floor(s / 3600)
+  const m = Math.round((s % 3600) / 60)
+  return h ? t('{h} h {m} min', { h, m }) : t('{n} min', { n: m })
+}
+
+/** 9:41 in the local clock. */
+export const timeOfDay = (ms: number) => new Date(ms).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
 
 export const VEHICLE_TYPES: { value: VehicleType; label: string }[] = [
   { value: 'motorcycle', label: 'Motorcycle' },
@@ -118,6 +172,7 @@ const labelOf = <T extends string>(list: { value: T; label: string }[], k: T, fa
 export const serviceLabel = (k: ServiceKind) => labelOf(SERVICE_KINDS, k, 'Service')
 export const expenseLabel = (k: ExpenseKind) => labelOf(EXPENSE_KINDS, k, 'Expense')
 export const purposeLabel = (k: TripPurpose) => labelOf(TRIP_PURPOSES, k, 'Trip')
+export const fuelLabel = (k: FuelType) => labelOf(FUEL_TYPES, k, 'Fuel')
 
 export const DOC_KINDS: { value: DocKind; label: string }[] = [
   { value: 'licence', label: 'Driving licence' },

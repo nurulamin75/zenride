@@ -12,6 +12,16 @@
     </shortcut>
     <shortcut
         android:icon="@mipmap/ic_launcher"
+        android:shortcutId="trip"
+        android:shortcutShortLabel="@string/shortcut_trip">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="zenride://trip/record"
+            android:targetClass="com.zenride.app.MainActivity"
+            android:targetPackage="com.zenride.app" />
+    </shortcut>
+    <shortcut
+        android:icon="@mipmap/ic_launcher"
         android:shortcutId="service"
         android:shortcutShortLabel="@string/shortcut_service">
         <intent

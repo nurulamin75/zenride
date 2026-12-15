@@ -59,9 +59,11 @@ extension AppData {
         fuel.filter { $0.vehicleId == vehicleId }.sorted { ($0.date, $0.createdAt) < ($1.date, $1.createdAt) }
     }
 
-    func stationStats(_ vehicleId: String) -> [StationStat] {
+    private func mainFuel(_ vehicleId: String) -> FuelType { vehicles.first { $0.id == vehicleId }?.mainFuel ?? .petrol }
+
+    func stationStats(_ vehicleId: String, fuel type: FuelType? = nil) -> [StationStat] {
         struct Group { var label: String; var fills = 0; var spend = 0.0; var volume = 0.0; var dist = 0.0; var segVol = 0.0 }
-        let f = fuel(for: vehicleId)
+        let f = fuel(for: vehicleId, fuel: type ?? mainFuel(vehicleId))
         let stationOf = Dictionary(uniqueKeysWithValues: f.map { ($0.id, $0.station?.trimmingCharacters(in: .whitespaces) ?? "") })
         var order: [String] = []
         var groups: [String: Group] = [:]
@@ -89,12 +91,16 @@ extension AppData {
             .sorted { $0.fills > $1.fills }
     }
 
-    func lastStation(_ vehicleId: String) -> String? {
-        byDate(vehicleId).last { !($0.station ?? "").trimmingCharacters(in: .whitespaces).isEmpty }?.station
+    func lastStation(_ vehicleId: String, fuel type: FuelType? = nil) -> String? {
+        let logs = type == nil ? byDate(vehicleId) : fuel(for: vehicleId, fuel: type).sorted { ($0.date, $0.createdAt) < ($1.date, $1.createdAt) }
+        return logs.last { !($0.station ?? "").trimmingCharacters(in: .whitespaces).isEmpty }?.station
     }
 
-    func priceTrend(_ vehicleId: String) -> [PricePoint] {
-        byDate(vehicleId).filter { $0.pricePerUnit > 0 }.map { PricePoint(id: $0.id, date: $0.date, value: $0.pricePerUnit) }
+    func priceTrend(_ vehicleId: String, fuel type: FuelType? = nil) -> [PricePoint] {
+        fuel(for: vehicleId, fuel: type ?? mainFuel(vehicleId))
+            .filter { $0.pricePerUnit > 0 }
+            .sorted { ($0.date, $0.createdAt) < ($1.date, $1.createdAt) }
+            .map { PricePoint(id: $0.id, date: $0.date, value: $0.pricePerUnit) }
     }
 
     /// Distance ridden in a period given as `yyyy` or `yyyy-MM`.
@@ -109,7 +115,8 @@ extension AppData {
         let prefix = "\(year)-"
         let inYear = { (date: String) in date.hasPrefix(prefix) }
         let f = fuel.filter { $0.vehicleId == v.id && inYear($0.date) }
-        let segs = economySegments(fuel(for: v.id)).filter { inYear($0.date) }
+        let main = f.filter { $0.fuel(v) == v.mainFuel }
+        let segs = economySegments(fuel(for: v.id, fuel: v.mainFuel)).filter { inYear($0.date) }
         let segVol = segs.reduce(0) { $0 + $1.volume }
         var byMonth: [String: (dist: Double, vol: Double)] = [:]
         for s in segs {
@@ -124,7 +131,7 @@ extension AppData {
             service: services.filter { $0.vehicleId == v.id && inYear($0.date) }.reduce(0) { $0 + $1.cost },
             expense: expenses.filter { $0.vehicleId == v.id && inYear($0.date) }.reduce(0) { $0 + $1.amount },
             fills: f.count,
-            volume: f.reduce(0) { $0 + $1.volume },
+            volume: main.reduce(0) { $0 + $1.volume },
             bestMonth: best?.key,
             economy: segVol > 0 ? segs.reduce(0) { $0 + $1.distance } / segVol : nil
         )

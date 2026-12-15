@@ -58,6 +58,7 @@ export default defineConfig({
         ],
         shortcuts: [
           { name: 'Log fuel', url: '/app/#/fuel/new', icons: [{ src: '/pwa-192.png', sizes: '192x192' }] },
+          { name: 'Record trip', url: '/app/#/trip/record', icons: [{ src: '/pwa-192.png', sizes: '192x192' }] },
           { name: 'Log service', url: '/app/#/service/new', icons: [{ src: '/pwa-192.png', sizes: '192x192' }] },
           { name: 'Log expense', url: '/app/#/expense/new', icons: [{ src: '/pwa-192.png', sizes: '192x192' }] },
         ],

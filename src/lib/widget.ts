@@ -34,7 +34,7 @@ function summary(d: AppData): WidgetData | null {
           : left != null
             ? t('Oil: {n} {u} left', { n: num(left), u: s.distanceUnit })
             : t('Oil: {n} days left', { n: oil.remainingDays ?? 0 }),
-    line2: stats.avgEconomy != null ? t('Avg {n} {u}', { n: num(stats.avgEconomy, 1), u: econUnit(s) }) : '',
+    line2: stats.avgEconomy != null ? t('Avg {n} {u}', { n: num(stats.avgEconomy, 1), u: econUnit(s, stats.fuelType) }) : '',
     action: t('+ Fuel'),
   }
 }

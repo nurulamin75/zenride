@@ -21,6 +21,7 @@ import {
   IconFileCertificate,
   IconFileText,
   IconFiles,
+  IconFilesFilled,
   IconGasStation,
   IconId,
   IconLicense,
@@ -71,6 +72,13 @@ import {
   IconTable,
   IconTrendingDown,
   IconWash,
+  IconMap2,
+  IconCurrentLocation,
+  IconPlayerPlayFilled,
+  IconPlayerPauseFilled,
+  IconPlayerStopFilled,
+  IconStopwatch,
+  IconBrandSpeedtest,
   type Icon as TablerIcon,
 } from '@tabler/icons-react'
 import type { DocKind, ExpenseKind, ServiceKind, VehicleType } from '../types'
@@ -130,6 +138,7 @@ const icons = {
   photo: IconPhoto,
   photoPlus: IconPhotoPlus,
   docs: IconFiles,
+  docsFilled: IconFilesFilled,
   doc: IconFileText,
   idCard: IconId,
   license: IconLicense,
@@ -149,6 +158,13 @@ const icons = {
   trendDown: IconTrendingDown,
   tune: IconAdjustmentsHorizontal,
   wash: IconWash,
+  map: IconMap2,
+  gps: IconCurrentLocation,
+  play: IconPlayerPlayFilled,
+  pause: IconPlayerPauseFilled,
+  stop: IconPlayerStopFilled,
+  stopwatch: IconStopwatch,
+  speed: IconBrandSpeedtest,
 } satisfies Record<string, TablerIcon>
 
 export type IconName = keyof typeof icons

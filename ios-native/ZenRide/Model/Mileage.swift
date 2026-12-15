@@ -26,10 +26,28 @@ enum OdoIssue {
     case below(prev: Double), above(next: Double), jump(distance: Double, days: Int)
 }
 
+extension FuelLog {
+    /// The fuel this fill-up was. Untyped (older) fill-ups follow the vehicle's main fuel.
+    func fuel(_ v: Vehicle?) -> FuelType { fuelType ?? v?.mainFuel ?? .petrol }
+}
+
 extension AppData {
-    func fuel(for vehicleId: String) -> [FuelLog] {
-        fuel.filter { $0.vehicleId == vehicleId }.sorted(by: Self.byOdo)
+    /// A vehicle's fill-ups in odometer order. With `fuel`, only that fuel's: mileage, prices and
+    /// volumes only compare within one fuel (a CNG car's m³ and its petrol litres don't add up).
+    func fuel(for vehicleId: String, fuel type: FuelType? = nil) -> [FuelLog] {
+        let v = vehicles.first { $0.id == vehicleId }
+        return fuel.filter { $0.vehicleId == vehicleId && (type == nil || $0.fuel(v) == type) }.sorted(by: Self.byOdo)
     }
+
+    /// Mileage stretches of every fuel the vehicle takes, keyed by the fill that closes them.
+    func economyById(_ v: Vehicle) -> [String: Double] {
+        var out: [String: Double] = [:]
+        for f in v.fuels { for seg in economySegments(fuel(for: v.id, fuel: f)) { out[seg.endId] = seg.economy } }
+        return out
+    }
+
+    /// Last price paid for a fuel on this vehicle, to prefill the next fill-up.
+    func lastPrice(_ vehicleId: String, fuel type: FuelType) -> Double? { priceTrend(vehicleId, fuel: type).last?.value }
 
     func services(for vehicleId: String) -> [ServiceLog] {
         services.filter { $0.vehicleId == vehicleId }.sorted { ($0.odometer, $0.date, $0.createdAt) < ($1.odometer, $1.date, $1.createdAt) }
@@ -127,6 +145,8 @@ func economySegments(_ fuel: [FuelLog]) -> [EconomySegment] {
 }
 
 struct VehicleStats {
+    /// The fuel the mileage, volume and price figures are for (the main fuel).
+    var fuelType: FuelType
     var odometer: Double
     var avgEconomy: Double?
     var lastEconomy: Double?
@@ -138,6 +158,7 @@ struct VehicleStats {
     var fuelSpend: Double
     var serviceSpend: Double
     var expenseSpend: Double
+    /// Volume of the main fuel only.
     var totalVolume: Double
     var fills: Int
     var segments: [EconomySegment]
@@ -149,19 +170,23 @@ struct VehicleStats {
 
 extension AppData {
     func stats(_ v: Vehicle) -> VehicleStats {
-        let f = fuel(for: v.id)
+        // Mileage, volume and prices on the main fuel; spend counts every fill-up.
+        let all = fuel(for: v.id)
+        let f = fuel(for: v.id, fuel: v.mainFuel)
         let odometer = currentOdometer(v)
         let segs = economySegments(f)
         let dist = segs.reduce(0) { $0 + $1.distance }
         let vol = segs.reduce(0) { $0 + $1.volume }
         let cost = segs.reduce(0) { $0 + $1.cost }
-        let spend = f.reduce(0) { $0 + $1.total }
+        let spend = all.reduce(0) { $0 + $1.total }
+        let mainSpend = f.reduce(0) { $0 + $1.total }
         let litres = f.reduce(0) { $0 + $1.volume }
         let serviceSpend = services(for: v.id).reduce(0) { $0 + $1.cost }
         let expenseSpend = expenses(for: v.id).reduce(0) { $0 + $1.amount }
         let driven = odometer - v.startOdometer
         let avg = vol > 0 ? dist / vol : nil
         return VehicleStats(
+            fuelType: v.mainFuel,
             odometer: odometer,
             avgEconomy: avg,
             lastEconomy: segs.last?.economy,
@@ -173,9 +198,9 @@ extension AppData {
             serviceSpend: serviceSpend,
             expenseSpend: expenseSpend,
             totalVolume: litres,
-            fills: f.count,
+            fills: all.count,
             segments: segs,
-            avgPrice: litres > 0 ? spend / litres : nil,
+            avgPrice: litres > 0 ? mainSpend / litres : nil,
             lastPrice: f.sorted { ($0.date, $0.createdAt) < ($1.date, $1.createdAt) }.last?.pricePerUnit,
             range: avg.flatMap { a in v.tankCapacity.flatMap { $0 > 0 ? a * $0 : nil } }
         )

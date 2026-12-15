@@ -29,15 +29,17 @@ struct LogView: View {
             Group {
                 if let v = store.activeVehicle { list(v) }
             }
-            .navigationTitle(L("Log"))
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { AddMenu(editor: $editor) } }
+            .toolbar(.hidden, for: .navigationBar)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                ScreenHeader(title: L("Log")) { AddMenu(editor: $editor, circled: true) }
+            }
             .editorSheet($editor)
         }
     }
 
     private func list(_ v: Vehicle) -> some View {
         let s = store.settings
-        let econ = Dictionary(uniqueKeysWithValues: economySegments(store.data.fuel(for: v.id)).map { ($0.endId, $0.economy) })
+        let econ = store.data.economyById(v)
         let all = Entry.sorted(Entry.all(store.data, v.id).filter(filter.includes))
         let groups = Dictionary(grouping: all) { String($0.date.prefix(7)) }.sorted { $0.key > $1.key }
 

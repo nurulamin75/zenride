@@ -13,6 +13,8 @@ struct VehicleFormView: View {
     @State private var plate = ""
     @State private var odo = ""
     @State private var tank = ""
+    @State private var fuelType: FuelType = .petrol
+    @State private var fuelType2: FuelType?
     @State private var oilKm = "2000"
     @State private var oilMonths = "3"
     @State private var touchedOil = false
@@ -49,8 +51,18 @@ struct VehicleFormView: View {
                 }
                 Section {
                     NumberField(title: L("Odometer today"), text: $odo, unit: s.distanceUnit.rawValue)
-                    NumberField(title: L("Tank size"), text: $tank, unit: s.volumeUnit.rawValue, prompt: L("Optional"))
                 }
+                Section {
+                    Picker(L("Fuel type"), selection: $fuelType) { ForEach(FuelType.allCases) { Text($0.label).tag($0) } }
+                    Picker(L("Also runs on"), selection: $fuelType2) {
+                        Text(L("Nothing else")).tag(FuelType?.none)
+                        ForEach(FuelType.allCases.filter { $0 != fuelType }) { Text($0.label).tag(FuelType?.some($0)) }
+                    }
+                    NumberField(title: fuelType == .cng ? L("Cylinder size") : L("Tank size"), text: $tank, unit: fuelType.unit(s), prompt: L("Optional"))
+                } header: { Text(L("Fuel")) } footer: {
+                    Text(L("Set once; fill-ups, prices and mileage use it everywhere. Pick a second fuel for dual-fuel vehicles, like a CNG car that also takes petrol."))
+                }
+                .onChange(of: fuelType) { _, f in if fuelType2 == f { fuelType2 = nil } }
                 Section {
                     NumberField(title: L("Every"), text: Binding(get: { oilKm }, set: { oilKm = $0; touchedOil = true }), unit: s.distanceUnit.rawValue)
                     NumberField(title: L("Or every"), text: Binding(get: { oilMonths }, set: { oilMonths = $0; touchedOil = true }), unit: L("months"))
@@ -81,7 +93,8 @@ struct VehicleFormView: View {
                         store.save(Vehicle(id: existing?.id ?? newId(), name: name.trimmingCharacters(in: .whitespaces).isEmpty ? fallback : name,
                                            type: type, make: make.nilIfBlank, model: model.nilIfBlank,
                                            year: y > 1900 ? y : nil, plate: plate.nilIfBlank,
-                                           tankCapacity: Num.parse(tank).flatMap { $0 > 0 ? $0 : nil }, startOdometer: Num.parse(odo) ?? 0,
+                                           tankCapacity: Num.parse(tank).flatMap { $0 > 0 ? $0 : nil },
+                                           fuelType: fuelType, fuelType2: fuelType2 == fuelType ? nil : fuelType2, startOdometer: Num.parse(odo) ?? 0,
                                            oilIntervalDistance: Num.parse(oilKm) ?? 0, oilIntervalMonths: Int(oilMonths) ?? 0,
                                            createdAt: existing?.createdAt ?? nowMs()))
                         dismiss()
@@ -98,6 +111,7 @@ struct VehicleFormView: View {
                 type = e.type; name = e.name; make = e.make ?? ""; model = e.model ?? ""; year = e.year.map(String.init) ?? ""
                 plate = e.plate ?? ""; odo = Num.plain(e.startOdometer, 0)
                 tank = e.tankCapacity.map { Num.plain($0, 1) } ?? ""
+                fuelType = e.mainFuel; fuelType2 = e.fuelType2
                 oilKm = Num.plain(e.oilIntervalDistance, 0); oilMonths = "\(e.oilIntervalMonths)"
                 touchedOil = true
             }

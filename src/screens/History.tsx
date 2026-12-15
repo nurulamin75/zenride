@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { EntryRow, entryCost, vehicleEntries, type Entry } from '../components/Entries'
 import { Tabs } from '../components/ui'
 import { TabHeader, useActiveVehicle } from '../components/VehiclePicker'
-import { economySegments, fuelFor } from '../lib/calc'
+import { economyById } from '../lib/calc'
 import { fmtMonth, money, num } from '../lib/format'
 import { t } from '../lib/i18n'
 import { useStore } from '../lib/store'
@@ -31,7 +31,7 @@ export function History() {
       g.total += entryCost(item)
       if (item.t === 'trip') g.distance += item.e.endOdometer - item.e.startOdometer
     }
-    return { groups: out, counts, econ: new Map(economySegments(fuelFor(data, v.id)).map((x) => [x.endId, x.economy])) }
+    return { groups: out, counts, econ: economyById(data, v) }
   }, [data, v, filter])
 
   const options: { value: Filter; label: string; count: number }[] = [

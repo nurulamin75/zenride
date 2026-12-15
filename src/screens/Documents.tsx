@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon, docIcon } from '../components/Icon'
 import { FormFooter, RowField, RowSelect, TopBar, confirm, toast } from '../components/ui'
-import { useActiveVehicle } from '../components/VehiclePicker'
+import { TabHeader, useActiveVehicle } from '../components/VehiclePicker'
 import { useSync, withDrive } from '../lib/backup'
 import { downloadBlob, trashFile, uploadDocument } from '../lib/drive'
 import { DOC_KINDS, daysBetween, docLabel, fmtDate, relDays, today, translated } from '../lib/format'
@@ -55,15 +55,11 @@ export function Documents() {
   ].filter((g) => g.items.length > 0)
 
   return (
-    <div className="screen bare">
-      <TopBar
-        title={t('Documents')}
-        right={
-          <button className="circle-btn solid" onClick={() => go('/document/new')} aria-label={t('Add document')}>
-            <Icon name="plus" />
-          </button>
-        }
-      />
+    <div className="screen">
+      <TabHeader title={t('Files')} />
+      <h1 className="headline">
+        <b>{t('Files')}</b>
+      </h1>
       {groups.length === 0 ? (
         <div className="empty" style={{ marginTop: 18 }}>
           <div className="empty-title">{t('No documents yet')}</div>
@@ -78,7 +74,7 @@ export function Documents() {
         groups.map((g) => (
           <section key={g.key} className="section" style={{ marginTop: 22 }}>
             <h2 className="group-label">{g.label}</h2>
-            <div className="choice-list" style={{ marginTop: 8 }}>
+            <div className="choice-list">
               {g.items.map((doc) => (
                 <DocRow key={doc.id} doc={doc} vehicles={vehicles} />
               ))}

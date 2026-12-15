@@ -4,7 +4,7 @@ import { Icon, vehicleIcon } from '../components/Icon'
 import { SummaryCard } from '../components/SummaryCard'
 import { NavBar } from '../components/ui'
 import { VehicleSwitcher, useActiveVehicle } from '../components/VehiclePicker'
-import { distanceIn, mileageDrop, monthlySpend, oilReminder, otherReminders, vehicleStats, type Reminder, type VehicleStats } from '../lib/calc'
+import { distanceIn, economyById, mileageDrop, monthlySpend, oilReminder, otherReminders, vehicleStats, type Reminder, type VehicleStats } from '../lib/calc'
 import { econUnit, fmtDate, fmtMonth, money, num } from '../lib/format'
 import { t } from '../lib/i18n'
 import { go } from '../lib/router'
@@ -43,7 +43,7 @@ export function Sandbox() {
     if (!v) return null
     const stats = vehicleStats(data, v)
     const month = monthlySpend(data, v.id, 1)[0]
-    const econById = new Map(stats.segments.map((x) => [x.endId, x.economy]))
+    const econById = economyById(data, v)
     const recent = vehicleEntries(data, v.id).slice(0, 4)
     const docs = data.docs
       .filter((x) => !x.vehicleId || x.vehicleId === v.id)
@@ -146,7 +146,7 @@ function ButtonsFirst(m: Model) {
 }
 
 function AllPills(m: Model) {
-  const unit = econUnit(m.s)
+  const unit = econUnit(m.s, m.stats.fuelType)
   return (
     <>
       <div className="list-rows">
@@ -200,7 +200,7 @@ function MonthCard({ m }: { m: Model }) {
         <span>
           {t('Odometer')} {num(m.stats.odometer)}
         </span>
-        <span>{m.stats.avgEconomy == null ? '—' : `${num(m.stats.avgEconomy, 1)} ${econUnit(m.s)}`}</span>
+        <span>{m.stats.avgEconomy == null ? '—' : `${num(m.stats.avgEconomy, 1)} ${econUnit(m.s, m.stats.fuelType)}`}</span>
       </div>
     </section>
   )
@@ -235,7 +235,7 @@ function LogFirst(m: Model) {
 }
 
 function NumberThenRows(m: Model) {
-  const unit = econUnit(m.s)
+  const unit = econUnit(m.s, m.stats.fuelType)
   return (
     <>
       <section className="pcard lilac" aria-label={t('Odometer')}>
@@ -449,7 +449,7 @@ function Meal({ item, m }: { item: Entry; m: Model }) {
         {item.t === 'trip' ? `${num(item.e.endOdometer - item.e.startOdometer)} ${m.s.distanceUnit}` : money(entryCost(item), m.s)}
         {economy != null && (
           <small>
-            {num(economy, 1)} {econUnit(m.s)}
+            {num(economy, 1)} {econUnit(m.s, m.stats.fuelType)}
           </small>
         )}
       </span>
@@ -459,7 +459,7 @@ function Meal({ item, m }: { item: Entry; m: Model }) {
 
 function BigType(m: Model) {
   const month = fmtMonth(m.month.key)
-  const unit = econUnit(m.s)
+  const unit = econUnit(m.s, m.stats.fuelType)
   const rows = [
     { k: t('Avg. mileage'), v: m.stats.avgEconomy == null ? '—' : num(m.stats.avgEconomy, 1), u: unit },
     { k: t('Last mileage'), v: m.stats.lastEconomy == null ? '—' : num(m.stats.lastEconomy, 1), u: unit },
@@ -532,7 +532,7 @@ function Overview(m: Model) {
             {num(m.ridden)} {m.s.distanceUnit}
           </span>
           <span className="up">
-            {m.stats.avgEconomy == null ? '—' : num(m.stats.avgEconomy, 1)} {econUnit(m.s)}
+            {m.stats.avgEconomy == null ? '—' : num(m.stats.avgEconomy, 1)} {econUnit(m.s, m.stats.fuelType)}
           </span>
         </div>
         <div className="ov-actions">
@@ -587,12 +587,12 @@ function Chips({ m, tone, title, tag }: { m: Model; tone: string; title?: string
         <div className="chip2">
           <div className="k">{m.stats.estimated ? t('Avg. mileage ≈') : t('Avg. mileage')}</div>
           <div className={`v${m.stats.avgEconomy == null ? ' dim' : ''}`}>{m.stats.avgEconomy == null ? '—' : num(m.stats.avgEconomy, 1)}</div>
-          <small>{econUnit(m.s)}</small>
+          <small>{econUnit(m.s, m.stats.fuelType)}</small>
         </div>
         <div className="chip2">
           <div className="k">{t('Last mileage')}</div>
           <div className={`v${m.stats.lastEconomy == null ? ' dim' : ''}`}>{m.stats.lastEconomy == null ? '—' : num(m.stats.lastEconomy, 1)}</div>
-          <small>{econUnit(m.s)}</small>
+          <small>{econUnit(m.s, m.stats.fuelType)}</small>
         </div>
         <div className="chip2">
           <div className="k">{t('This month')}</div>
@@ -628,7 +628,7 @@ function Title({ v, extra }: { v: Vehicle; extra?: string }) {
 }
 
 function factLine(m: Model) {
-  const avg = m.stats.avgEconomy == null ? '—' : `${num(m.stats.avgEconomy, 1)} ${econUnit(m.s)}`
+  const avg = m.stats.avgEconomy == null ? '—' : `${num(m.stats.avgEconomy, 1)} ${econUnit(m.s, m.stats.fuelType)}`
   return `${num(m.stats.odometer)} ${m.s.distanceUnit} · ${avg} · ${money(m.spent, m.s)}`
 }
 

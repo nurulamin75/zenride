@@ -292,7 +292,7 @@ function buildFace(focus: HomeFocus, p: Props): Face {
   const { monthKey, fuel, service, expense, ridden, stats, oil, s } = p
   const month = fmtMonth(monthKey)
   const unit = s.distanceUnit
-  const econ = econUnit(s)
+  const econ = econUnit(s, stats.fuelType)
   const spent = fuel + service + expense
   if (focus === 'mileage') {
     const best = stats.bestEconomy

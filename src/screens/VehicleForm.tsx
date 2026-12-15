@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Icon, vehicleIcon } from '../components/Icon'
-import { FormFooter, RowField, TopBar, confirm, toast } from '../components/ui'
+import { FormFooter, RowField, RowSelect, TopBar, confirm, toast } from '../components/ui'
 import { shareVehicle } from '../lib/backup'
 import { currentOdometer } from '../lib/calc'
-import { VEHICLE_TYPES, num, toNum } from '../lib/format'
+import { FUEL_TYPES, VEHICLE_TYPES, mainFuel, num, toNum, translated, volUnit } from '../lib/format'
 import { t, tn } from '../lib/i18n'
 import { back, go } from '../lib/router'
 import { deleteVehicle, getState, saveVehicle, uid, useStore } from '../lib/store'
-import type { VehicleType } from '../types'
+import type { FuelType, VehicleType } from '../types'
 import { Missing } from './FuelForm'
 
 // Sensible starting points; the rider can change them.
@@ -30,6 +30,8 @@ export function VehicleForm({ id, first }: { id?: string; first?: boolean }) {
   const [plate, setPlate] = useState(existing?.plate ?? '')
   const [odo, setOdo] = useState(existing ? String(existing.startOdometer) : '')
   const [tank, setTank] = useState(existing?.tankCapacity ? String(existing.tankCapacity) : '')
+  const [fuelType, setFuelType] = useState<FuelType>(mainFuel(existing))
+  const [fuelType2, setFuelType2] = useState<FuelType | ''>(existing?.fuelType2 ?? '')
   const [oilKm, setOilKm] = useState(String(existing?.oilIntervalDistance ?? OIL_DEFAULTS.motorcycle.km))
   const [oilMonths, setOilMonths] = useState(String(existing?.oilIntervalMonths ?? OIL_DEFAULTS.motorcycle.months))
   const [touchedOil, setTouchedOil] = useState(Boolean(existing))
@@ -62,6 +64,8 @@ export function VehicleForm({ id, first }: { id?: string; first?: boolean }) {
       plate: plate.trim() || undefined,
       startOdometer: toNum(odo) >= 0 ? toNum(odo) : 0,
       tankCapacity: toNum(tank) > 0 ? toNum(tank) : undefined,
+      fuelType,
+      fuelType2: fuelType2 && fuelType2 !== fuelType ? fuelType2 : undefined,
       oilIntervalDistance: toNum(oilKm) > 0 ? toNum(oilKm) : 0,
       oilIntervalMonths: toNum(oilMonths) > 0 ? Math.round(toNum(oilMonths)) : 0,
       createdAt,
@@ -116,7 +120,18 @@ export function VehicleForm({ id, first }: { id?: string; first?: boolean }) {
         <RowField icon="calendar" label={t('Year')} hint={t('Optional')} numeric inputMode="numeric" value={year} onChange={setYear} placeholder="2023" />
         <RowField icon="hash" label={t('Plate')} hint={t('Optional')} value={plate} onChange={setPlate} placeholder="DHA-LA 12-3456" />
         <RowField icon="odo" label={t('Odometer')} hint={t('Reading today')} numeric value={odo} onChange={setOdo} placeholder="0" suffix={s.distanceUnit} />
-        <RowField icon="fuel" label={t('Tank size')} hint={t('Optional')} numeric value={tank} onChange={setTank} placeholder="—" suffix={s.volumeUnit} />
+
+        <div className="form-group-label">{t('Fuel')}</div>
+        <RowSelect<FuelType> icon="fuel" label={t('Fuel type')} value={fuelType} onChange={setFuelType} options={translated(FUEL_TYPES)} />
+        <RowSelect<FuelType | ''>
+          icon="drop"
+          label={t('Also runs on')}
+          value={fuelType2 === fuelType ? '' : fuelType2}
+          onChange={setFuelType2}
+          options={[{ value: '', label: t('Nothing else') }, ...translated(FUEL_TYPES).filter((o) => o.value !== fuelType)]}
+        />
+        <RowField icon="fuel" label={fuelType === 'cng' ? t('Cylinder size') : t('Tank size')} hint={t('Optional')} numeric value={tank} onChange={setTank} placeholder="—" suffix={volUnit(s, fuelType)} />
+        <p className="field-help">{t('Set once; fill-ups, prices and mileage use it everywhere. Pick a second fuel for dual-fuel vehicles, like a CNG car that also takes petrol.')}</p>
 
         <div className="form-group-label">{t('Engine oil interval')}</div>
         <RowField

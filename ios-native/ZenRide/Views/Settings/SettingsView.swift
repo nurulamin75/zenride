@@ -37,8 +37,6 @@ struct Restore {
 struct SettingsView: View {
     @Environment(Store.self) private var store
     @Environment(Backup.self) private var backup
-    @State private var exporting = false
-    @State private var importing = false
     @State private var pendingRestore: (AppData, String)?
     @State private var message: String?
     @State private var confirmDisconnect = false
@@ -59,44 +57,16 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Button(L("Export backup file"), systemImage: "square.and.arrow.up") { exporting = true }
-                    Button(L("Import backup file"), systemImage: "square.and.arrow.down") { importing = true }
-                    ShareLink(item: ExportFile(name: "zenride-\(Day.today).csv", type: .commaSeparatedText, data: store.data.csv()), preview: SharePreview("ZenRide CSV")) {
-                        Label(L("Export CSV"), systemImage: "tablecells")
-                    }
-                } header: { Text(L("On this device")) }
-
-                Section {
-                    NavigationLink { DocumentsView() } label: {
-                        LabeledContent { Text("\(store.data.docs.count)") } label: { Label(L("Documents"), systemImage: "doc.text") }
-                    }
-                    Toggle(isOn: Binding(get: { s.notifications }, set: { v in Task { await setNotifications(v) } })) {
-                        Label(L("Notifications"), systemImage: "bell")
-                    }
-                    .tint(.green)
-                }
-
-                Section(L("Units & display")) {
-                    Picker(selection: Binding(get: { s.language }, set: { v in store.update { $0.language = v } })) {
-                        Text(verbatim: "English").tag(Language.en); Text(verbatim: "বাংলা").tag(Language.bn)
-                    } label: { Label(L("Language"), systemImage: "character.bubble") }
-                    Picker(selection: Binding(get: { s.currency }, set: { v in store.update { $0.currency = v } })) {
-                        ForEach(currencies, id: \.value) { Text(L($0.label)).tag($0.value) }
-                    } label: { Label(L("Currency"), systemImage: "banknote") }
-                    Picker(selection: Binding(get: { s.distanceUnit }, set: { v in store.update { $0.distanceUnit = v } })) {
-                        Text(L("Kilometres")).tag(DistanceUnit.km); Text(L("Miles")).tag(DistanceUnit.mi)
-                    } label: { Label(L("Distance"), systemImage: "ruler") }
-                    Picker(selection: Binding(get: { s.volumeUnit }, set: { v in store.update { $0.volumeUnit = v } })) {
-                        Text(L("Litres")).tag(VolumeUnit.L); Text(L("Gallons")).tag(VolumeUnit.gal)
-                    } label: { Label(L("Fuel volume"), systemImage: "drop") }
-                    Picker(selection: Binding(get: { s.theme }, set: { v in store.update { $0.theme = v } })) {
-                        Text(L("Automatic")).tag(Theme.system); Text(L("Light")).tag(Theme.light); Text(L("Dark")).tag(Theme.dark)
-                    } label: { Label(L("Appearance"), systemImage: "circle.lefthalf.filled") }
+                    NavigationLink { ConfigurationSettings() } label: { Label(L("Configuration"), systemImage: "slider.horizontal.3") }
+                    NavigationLink { BackupSettings() } label: { Label(L("Backup"), systemImage: "externaldrive") }
                 }
 
                 Section(L("Garage")) {
                     NavigationLink { VehiclesView() } label: {
                         LabeledContent { Text("\(store.data.vehicles.count)") } label: { Label(L("Vehicles"), systemImage: "motorcycle") }
+                    }
+                    NavigationLink { DocumentsView() } label: {
+                        LabeledContent { Text("\(store.data.docs.count)") } label: { Label(L("Documents"), systemImage: "doc.text") }
                     }
                 }
 
@@ -106,8 +76,6 @@ struct SettingsView: View {
                     Link(destination: URL(string: "mailto:hello@thenurulamin.com?subject=ZenRide%20feedback")!) {
                         Label(L("Send feedback"), systemImage: "envelope")
                     }
-                } footer: {
-                    Text(L("Suggestions, bug reports, and feature requests."))
                 }
             }
             .navigationTitle(L("Settings"))
@@ -122,12 +90,6 @@ struct SettingsView: View {
                 .sharedBackgroundVisibility(.hidden)
             }
             .tint(Color(.label))
-            .fileExporter(isPresented: $exporting, document: BackupFile(data: store.encoded(pretty: true)), contentType: .json, defaultFilename: "zenride-backup-\(Day.today)") { result in
-                if case .success = result { message = L("Backup saved") }
-            }
-            .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
-                do { pendingRestore = (try Restore(store: store, backup: backup).decode(try result.get()), L("file")) } catch { message = error.localizedDescription }
-            }
             .restoreConfirmation($pendingRestore, store: store, backup: backup)
             .confirmationDialog(L("Disconnect Google Drive?"), isPresented: $confirmDisconnect, titleVisibility: .visible) {
                 Button(L("Disconnect"), role: .destructive) { backup.disconnect() }
@@ -168,7 +130,7 @@ struct SettingsView: View {
             .controlSize(.large)
         }
         .padding(.vertical, 6)
-        .listRowBackground(Color.sky)
+        .listRowBackground(Color(UIColor { $0.userInterfaceStyle == .dark ? .secondarySystemGroupedBackground : .white }))
     }
 
     private var status: String {
@@ -176,14 +138,6 @@ struct SettingsView: View {
         if backup.hasPendingChanges { return L("Changes waiting to back up") }
         guard let t = backup.lastBackupAt else { return L("Not backed up yet") }
         return L("Backed up %@", t.formatted(.relative(presentation: .named).locale(Lang.locale)))
-    }
-
-    private func setNotifications(_ on: Bool) async {
-        if on, !(await Notifications.requestPermission()) {
-            message = L("Allow notifications for ZenRide in the iPhone Settings app to get reminders.")
-            return
-        }
-        store.update { $0.notifications = on }
     }
 
     private func connect() async {
@@ -218,6 +172,103 @@ extension View {
                     : " " + L("Entries from the backup are combined with this device. Nothing here is lost; the newest edit wins.")))
             }
         }
+    }
+}
+
+struct ConfigurationSettings: View {
+    @Environment(Store.self) private var store
+    @State private var message: String?
+
+    var body: some View {
+        let s = store.settings
+        Form {
+            if let v = store.activeVehicle {
+                Section {
+                    Picker(selection: Binding(get: { v.mainFuel }, set: { f in
+                        var nv = v; nv.fuelType = f
+                        if nv.fuelType2 == f { nv.fuelType2 = nil }
+                        store.save(nv)
+                    })) {
+                        ForEach(FuelType.allCases) { Text($0.label).tag($0) }
+                    } label: { Label(L("Fuel type"), systemImage: "fuelpump") }
+                    Picker(selection: Binding(get: { v.fuelType2 }, set: { f in var nv = v; nv.fuelType2 = f; store.save(nv) })) {
+                        Text(L("Nothing else")).tag(FuelType?.none)
+                        ForEach(FuelType.allCases.filter { $0 != v.mainFuel }) { Text($0.label).tag(FuelType?.some($0)) }
+                    } label: { Label(L("Also runs on"), systemImage: "drop") }
+                } header: {
+                    Text(L("Fuel · %@", v.name))
+                }
+            }
+
+            Section(L("Units & display")) {
+                Picker(selection: Binding(get: { s.language }, set: { v in store.update { $0.language = v } })) {
+                    Text(verbatim: "English").tag(Language.en); Text(verbatim: "বাংলা").tag(Language.bn)
+                } label: { Label(L("Language"), systemImage: "character.bubble") }
+                Picker(selection: Binding(get: { s.currency }, set: { v in store.update { $0.currency = v } })) {
+                    ForEach(currencies, id: \.value) { Text(L($0.label)).tag($0.value) }
+                } label: { Label(L("Currency"), systemImage: "banknote") }
+                Picker(selection: Binding(get: { s.distanceUnit }, set: { v in store.update { $0.distanceUnit = v } })) {
+                    Text(L("Kilometres")).tag(DistanceUnit.km); Text(L("Miles")).tag(DistanceUnit.mi)
+                } label: { Label(L("Distance"), systemImage: "ruler") }
+                Picker(selection: Binding(get: { s.volumeUnit }, set: { v in store.update { $0.volumeUnit = v } })) {
+                    Text(L("Litres")).tag(VolumeUnit.L); Text(L("Gallons")).tag(VolumeUnit.gal)
+                } label: { Label(L("Fuel volume"), systemImage: "drop") }
+                Picker(selection: Binding(get: { s.theme }, set: { v in store.update { $0.theme = v } })) {
+                    Text(L("Automatic")).tag(Theme.system); Text(L("Light")).tag(Theme.light); Text(L("Dark")).tag(Theme.dark)
+                } label: { Label(L("Appearance"), systemImage: "circle.lefthalf.filled") }
+            }
+
+            Section {
+                Toggle(isOn: Binding(get: { s.notifications }, set: { v in Task { await setNotifications(v) } })) {
+                    Label(L("Notifications"), systemImage: "bell")
+                }
+                .tint(.green)
+            } footer: {
+                Text(L("Service due dates (estimated from how much you ride), paper renewals, and a nudge if you forget to log fuel."))
+            }
+        }
+        .navigationTitle(L("Configuration"))
+        .navigationBarTitleDisplayMode(.inline)
+        .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) { Button(L("OK")) {} }
+    }
+
+    private func setNotifications(_ on: Bool) async {
+        if on, !(await Notifications.requestPermission()) {
+            message = L("Allow notifications for ZenRide in the iPhone Settings app to get reminders.")
+            return
+        }
+        store.update { $0.notifications = on }
+    }
+}
+
+struct BackupSettings: View {
+    @Environment(Store.self) private var store
+    @Environment(Backup.self) private var backup
+    @State private var exporting = false
+    @State private var importing = false
+    @State private var pendingRestore: (AppData, String)?
+    @State private var message: String?
+
+    var body: some View {
+        Form {
+            Section(L("On this device")) {
+                Button(L("Export backup file"), systemImage: "square.and.arrow.up") { exporting = true }
+                Button(L("Import backup file"), systemImage: "square.and.arrow.down") { importing = true }
+                ShareLink(item: ExportFile(name: "zenride-\(Day.today).csv", type: .commaSeparatedText, data: store.data.csv()), preview: SharePreview("ZenRide CSV")) {
+                    Label(L("Export CSV"), systemImage: "tablecells")
+                }
+            }
+        }
+        .navigationTitle(L("Backup"))
+        .navigationBarTitleDisplayMode(.inline)
+        .fileExporter(isPresented: $exporting, document: BackupFile(data: store.encoded(pretty: true)), contentType: .json, defaultFilename: "zenride-backup-\(Day.today)") { result in
+            if case .success = result { message = L("Backup saved") }
+        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
+            do { pendingRestore = (try Restore(store: store, backup: backup).decode(try result.get()), L("file")) } catch { message = error.localizedDescription }
+        }
+        .restoreConfirmation($pendingRestore, store: store, backup: backup)
+        .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) { Button(L("OK")) {} }
     }
 }
 

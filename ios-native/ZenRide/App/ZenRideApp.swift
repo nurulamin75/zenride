@@ -6,6 +6,7 @@ struct ZenRideApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var store = Store()
     @State private var backup = Backup()
+    @State private var ride = RideRecorder()
     @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
@@ -13,6 +14,7 @@ struct ZenRideApp: App {
             RootView()
                 .environment(store)
                 .environment(backup)
+                .environment(ride)
                 .environment(\.locale, Lang.locale(store.settings.language.rawValue))
                 .preferredColorScheme(store.settings.theme == .system ? nil : store.settings.theme == .dark ? .dark : .light)
                 .onAppear { backup.attach(store) }
@@ -28,11 +30,12 @@ struct ZenRideApp: App {
     }
 }
 
-enum AppTab: Hashable { case home, log, insights, settings }
+enum AppTab: Hashable { case home, log, insights, files, settings }
 
 struct RootView: View {
     @Environment(Store.self) private var store
     @Environment(Backup.self) private var backup
+    @Environment(RideRecorder.self) private var ride
     @State private var tab: AppTab = .home
     private let router = Router.shared
 
@@ -45,6 +48,9 @@ struct RootView: View {
                 Tab(L("Home"), systemImage: "house", value: AppTab.home) { HomeView() }
                 Tab(L("Log"), systemImage: "list.bullet.rectangle", value: AppTab.log) { LogView() }
                 Tab(L("Insights"), systemImage: "chart.pie", value: AppTab.insights) { InsightsView() }
+                Tab(L("Files"), systemImage: "folder", value: AppTab.files) {
+                    NavigationStack { DocumentsView(root: true) }
+                }
                 Tab(L("Settings"), systemImage: "gearshape", value: AppTab.settings) { SettingsView() }
                     .badge(backup.error != nil ? Text(verbatim: "!") : nil)
             }
@@ -52,6 +58,16 @@ struct RootView: View {
             .id(store.settings.language)
             .sensoryFeedback(.selection, trigger: tab)
             .onChange(of: router.quickAdd, initial: true) { _, new in if new != nil { tab = .home } }
+            // While a trip records, a pill floats above the tab bar on every tab.
+            .overlay(alignment: .bottom) {
+                if !ride.presented { RidePill { ride.presented = true }.padding(.bottom, 70) }
+            }
+            .fullScreenCover(isPresented: Binding(get: { ride.presented }, set: { ride.presented = $0 })) {
+                RideRecorderView { trip in ride.savedTrip = trip }
+            }
+            .sheet(item: Binding(get: { ride.presented ? nil : ride.savedTrip }, set: { ride.savedTrip = $0 })) { trip in
+                TripFormView(existing: store.data.trips.first { $0.id == trip.id } ?? trip)
+            }
         }
     }
 }

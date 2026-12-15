@@ -80,6 +80,17 @@ final class Store {
 
     func save(_ v: Vehicle) {
         mutate { d in
+            // Older fill-ups have no fuel of their own, so they follow the vehicle. The first time
+            // that vehicle is named as something other than petrol (or later, when a petrol car is
+            // converted to CNG), pin those fills to what they were. Same rule as src/lib/store.ts.
+            if let prev = d.vehicles.first(where: { $0.id == v.id }), prev.mainFuel != v.mainFuel {
+                let was = prev.mainFuel
+                let now = nowMs()
+                for i in d.fuel.indices where d.fuel[i].vehicleId == v.id && d.fuel[i].fuelType == nil {
+                    d.fuel[i].fuelType = was
+                    d.fuel[i].updatedAt = now
+                }
+            }
             if !d.vehicles.contains(where: { $0.id == v.id }) { d.settings.activeVehicleId = v.id }
             Self.upsert(&d.vehicles, v)
             if d.settings.activeVehicleId == nil { d.settings.activeVehicleId = v.id }

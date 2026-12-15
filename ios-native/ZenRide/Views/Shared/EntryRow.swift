@@ -52,14 +52,21 @@ struct EntryRow: View {
         HStack(spacing: 14) {
             switch entry {
             case let .fuel(f):
-                row("fuelpump", Num.money(f.total, s), "\(Num.n(f.volume, 2)) \(s.volumeUnit == .L ? L("Litre") : "gal")\(f.full ? " · \(L("full"))" : "")",
-                    f.date, economy.map { "\(Num.n($0, 1)) \(s.economyUnit)" } ?? "\(Num.n(f.odometer)) \(km)", photo: f.photo != nil)
+                let v = store.data.vehicles.first { $0.id == f.vehicleId }
+                let fuel = f.fuel(v)
+                let vu = fuel.unit(s)
+                // Name the fuel only where it can differ between fill-ups.
+                let name = (v?.fuels.count ?? 1) > 1 ? " · \(fuel.label)" : ""
+                row("fuelpump", Num.money(f.total, s), "\(Num.n(f.volume, 2)) \(vu == "L" ? L("Litre") : vu)\(name)\(f.full ? " · \(L("full"))" : "")",
+                    f.date, economy.map { "\(Num.n($0, 1)) \(fuel.economyUnit(s))" } ?? "\(Num.n(f.odometer)) \(km)", photo: f.photo != nil)
             case let .service(v):
                 row(v.kind.symbol, v.displayTitle, v.cost > 0 ? Num.money(v.cost, s) : L("No cost"), v.date, "\(Num.n(v.odometer)) \(km)", photo: v.photo != nil)
             case let .expense(x):
                 row(x.kind.symbol, x.displayTitle, Num.money(x.amount, s), x.date, x.odometer.map { "\(Num.n($0)) \(km)" } ?? "", photo: x.photo != nil)
             case let .trip(t):
-                row("point.topleft.down.to.point.bottomright.curvepath", "\(Num.n(t.distance)) \(km)", [t.purpose.label, t.note].compactMap { $0 }.joined(separator: " · "),
+                let time = t.startedAt.flatMap { a in t.endedAt.map { Ride.clock(($0 - a) / 1000) } }
+                row(t.isGPS ? "map" : "point.topleft.down.to.point.bottomright.curvepath", "\(Num.n(t.distance, t.isGPS ? 1 : 0)) \(km)",
+                    [t.purpose.label, t.note, time].compactMap { $0 }.joined(separator: " · "),
                     t.date, "\(Num.n(t.endOdometer)) \(km)")
             }
         }

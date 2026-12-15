@@ -9,23 +9,10 @@ struct HomeView: View {
         NavigationStack {
             if let v = store.activeVehicle {
                 content(v)
-                    .navigationTitle(v.name)
-                    .navigationSubtitle(v.subtitle)
-                    .toolbarTitleDisplayMode(.inlineLarge)
-                    // Tap the title to switch vehicles (native title menu).
-                    .toolbarTitleMenu {
-                        ForEach(store.data.vehicles) { other in
-                            Button {
-                                store.setActive(other.id)
-                            } label: {
-                                if other.id == v.id { Label(other.name, systemImage: "checkmark") } else { Text(other.name) }
-                            }
-                        }
-                        Divider()
-                        Button(L("Add vehicle"), systemImage: "plus") { editor = .vehicle(nil) }
-                        Button(L("Edit %@", v.name), systemImage: "pencil") { editor = .vehicle(v) }
+                    .toolbar(.hidden, for: .navigationBar)
+                    .safeAreaInset(edge: .top, spacing: 0) {
+                        HomeHeader(vehicle: v, editor: $editor)
                     }
-                    .toolbar { ToolbarItem(placement: .topBarTrailing) { AddMenu(editor: $editor) } }
                     .editorSheet($editor)
             }
         }
@@ -42,7 +29,7 @@ struct HomeView: View {
         let stats = store.data.stats(v)
         let month = store.data.monthlySpend(v.id, months: 1).first
         let thisMonth = String(Day.today.prefix(7))
-        let econ = Dictionary(uniqueKeysWithValues: stats.segments.map { ($0.endId, $0.economy) })
+        let econ = store.data.economyById(v)
         let recent = Array(Entry.sorted(Entry.all(store.data, v.id)).prefix(4))
         let oil = store.data.oilReminder(v)
         let others = store.data.otherReminders(v)
@@ -133,6 +120,58 @@ struct HomeView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
+    }
+}
+
+/// Home title row: the app mark, the vehicle name, and the same glass plus as the other tabs.
+private struct HomeHeader: View {
+    @Environment(Store.self) private var store
+    let vehicle: Vehicle
+    @Binding var editor: Editor?
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Image("Mark")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 50, height: 50)
+                .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                .accessibilityHidden(true)
+            Menu {
+                ForEach(store.data.vehicles) { other in
+                    Button {
+                        store.setActive(other.id)
+                    } label: {
+                        if other.id == vehicle.id { Label(other.name, systemImage: "checkmark") } else { Text(other.name) }
+                    }
+                }
+                Divider()
+                Button(L("Add vehicle"), systemImage: "plus") { editor = .vehicle(nil) }
+                Button(L("Edit %@", vehicle.name), systemImage: "pencil") { editor = .vehicle(vehicle) }
+            } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    name.font(.system(size: 26)).lineLimit(1)
+                    if !vehicle.subtitle.isEmpty {
+                        Text(vehicle.subtitle).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            Spacer(minLength: 8)
+            AddMenu(editor: $editor, circled: true)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 4)
+        .padding(.bottom, 8)
+        .background(Color(.systemBackground))
+    }
+
+    private var name: Text {
+        let parts = vehicle.name.split(separator: " ", maxSplits: 1).map(String.init)
+        if parts.count == 2 {
+            return Text(parts[0]).fontWeight(.light) + Text(" ") + Text(parts[1]).fontWeight(.semibold)
+        }
+        return Text(vehicle.name).fontWeight(.semibold)
     }
 }
 

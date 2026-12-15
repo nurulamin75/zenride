@@ -1,5 +1,5 @@
-import type { AppData, FuelLog, RideDocument, ServiceKind, ServiceLog, Vehicle } from '../types'
-import { addDays, addMonths, daysBetween, today } from './format'
+import type { AppData, FuelLog, FuelType, RideDocument, ServiceKind, ServiceLog, Vehicle } from '../types'
+import { addDays, addMonths, daysBetween, fuelOf, fuelsOf, mainFuel, today } from './format'
 
 export interface EconomySegment {
   /** The fill whose fuel was burned over this stretch. */
@@ -17,8 +17,22 @@ export interface EconomySegment {
 const byOdo = <T extends { odometer: number; date: string; createdAt: number }>(a: T, b: T) =>
   a.odometer - b.odometer || a.date.localeCompare(b.date) || a.createdAt - b.createdAt
 
-export const fuelFor = (d: AppData, vehicleId: string) =>
-  d.fuel.filter((f) => f.vehicleId === vehicleId).sort(byOdo)
+/**
+ * A vehicle's fill-ups in odometer order. With `fuel`, only fill-ups of that
+ * fuel: mileage, prices and volumes are only comparable within one fuel
+ * (a CNG car's m³ and its petrol litres don't add up).
+ */
+export const fuelFor = (d: AppData, vehicleId: string, fuel?: FuelType) => {
+  const v = d.vehicles.find((x) => x.id === vehicleId)
+  return d.fuel.filter((f) => f.vehicleId === vehicleId && (!fuel || fuelOf(f, v) === fuel)).sort(byOdo)
+}
+
+/** Mileage stretches of every fuel the vehicle takes, keyed by the fill that closes them. */
+export function economyById(d: AppData, v: Vehicle) {
+  const out = new Map<string, number>()
+  for (const fuel of fuelsOf(v)) for (const seg of economySegments(fuelFor(d, v.id, fuel))) out.set(seg.endId, seg.economy)
+  return out
+}
 
 export const servicesFor = (d: AppData, vehicleId: string) =>
   d.services.filter((s) => s.vehicleId === vehicleId).sort(byOdo)
@@ -132,6 +146,8 @@ export function checkOdometer(d: AppData, vehicleId: string, odometer: number, d
 }
 
 export interface VehicleStats {
+  /** The fuel the mileage, volume and price figures are for (the main fuel). */
+  fuelType: FuelType
   odometer: number
   avgEconomy: number | null
   /** True when any estimated (non full-to-full) stretch feeds the numbers. */
@@ -144,6 +160,7 @@ export interface VehicleStats {
   fuelSpend: number
   serviceSpend: number
   expenseSpend: number
+  /** Volume of the main fuel only. */
   totalVolume: number
   fills: number
   segments: EconomySegment[]
@@ -154,7 +171,9 @@ export interface VehicleStats {
 }
 
 export function vehicleStats(d: AppData, v: Vehicle): VehicleStats {
-  const fuel = fuelFor(d, v.id)
+  // Mileage, volume and prices on the main fuel; spend counts every fill-up.
+  const all = fuelFor(d, v.id)
+  const fuel = fuelFor(d, v.id, mainFuel(v))
   const services = servicesFor(d, v.id)
   const odometer = currentOdometer(d, v)
   const expenseSpend = d.expenses.reduce((a, x) => a + (x.vehicleId === v.id ? x.amount : 0), 0)
@@ -164,11 +183,13 @@ export function vehicleStats(d: AppData, v: Vehicle): VehicleStats {
   const segDist = segments.reduce((a, s) => a + s.distance, 0)
   const segVol = segments.reduce((a, s) => a + s.volume, 0)
   const segCost = segments.reduce((a, s) => a + s.cost, 0)
-  const fuelSpend = fuel.reduce((a, f) => a + f.total, 0)
+  const fuelSpend = all.reduce((a, f) => a + f.total, 0)
+  const mainSpend = fuel.reduce((a, f) => a + f.total, 0)
   const totalVolume = fuel.reduce((a, f) => a + f.volume, 0)
   const byDate = [...fuel].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
   const avgEconomy = segVol > 0 ? segDist / segVol : null
   return {
+    fuelType: mainFuel(v),
     odometer,
     avgEconomy,
     estimated: segments.some((x) => !x.exact),
@@ -180,9 +201,9 @@ export function vehicleStats(d: AppData, v: Vehicle): VehicleStats {
     serviceSpend,
     expenseSpend,
     totalVolume,
-    fills: fuel.length,
+    fills: all.length,
     segments,
-    avgPrice: totalVolume > 0 ? fuelSpend / totalVolume : null,
+    avgPrice: totalVolume > 0 ? mainSpend / totalVolume : null,
     lastPrice: byDate.at(-1)?.pricePerUnit ?? null,
     range: avgEconomy != null && v.tankCapacity ? avgEconomy * v.tankCapacity : null,
   }
@@ -206,8 +227,8 @@ export interface StationStat {
   economy: number | null
 }
 
-export function stationStats(d: AppData, vehicleId: string): StationStat[] {
-  const fuel = fuelFor(d, vehicleId)
+export function stationStats(d: AppData, vehicleId: string, fuelType?: FuelType): StationStat[] {
+  const fuel = fuelFor(d, vehicleId, fuelType ?? mainFuel(d.vehicles.find((v) => v.id === vehicleId)))
   const segs = economySegments(fuel)
   const stationOf = new Map(fuel.map((f) => [f.id, f.station?.trim() ?? '']))
   const groups = new Map<string, { label: string; fills: number; spend: number; volume: number; dist: number; segVol: number }>()
@@ -238,9 +259,9 @@ export function stationStats(d: AppData, vehicleId: string): StationStat[] {
     .sort((a, b) => b.fills - a.fills)
 }
 
-export function lastStation(d: AppData, vehicleId: string) {
-  return [...d.fuel]
-    .filter((f) => f.vehicleId === vehicleId && f.station?.trim())
+export function lastStation(d: AppData, vehicleId: string, fuelType?: FuelType) {
+  return [...fuelFor(d, vehicleId, fuelType)]
+    .filter((f) => f.station?.trim())
     .sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
     .at(-1)?.station
 }
@@ -251,11 +272,14 @@ export interface PricePoint {
   value: number
 }
 
-export const priceTrend = (d: AppData, vehicleId: string): PricePoint[] =>
-  d.fuel
-    .filter((f) => f.vehicleId === vehicleId && f.pricePerUnit > 0)
+export const priceTrend = (d: AppData, vehicleId: string, fuelType?: FuelType): PricePoint[] =>
+  fuelFor(d, vehicleId, fuelType ?? mainFuel(d.vehicles.find((v) => v.id === vehicleId)))
+    .filter((f) => f.pricePerUnit > 0)
     .sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
     .map((f) => ({ id: f.id, date: f.date, value: f.pricePerUnit }))
+
+/** Last price paid for a fuel on this vehicle, to prefill the next fill-up. */
+export const lastPriceOf = (d: AppData, vehicleId: string, fuelType: FuelType) => priceTrend(d, vehicleId, fuelType).at(-1)?.value
 
 /** This month's spend so far, run forward to the end of the month at the same daily rate. */
 export function monthProjection(spentSoFar: number, now = new Date()) {
@@ -287,7 +311,8 @@ export interface YearSummary {
 export function yearSummary(d: AppData, v: Vehicle, year = new Date().getFullYear()): YearSummary {
   const inYear = (date: string) => date.startsWith(`${year}-`)
   const fuel = d.fuel.filter((f) => f.vehicleId === v.id && inYear(f.date))
-  const segs = economySegments(fuelFor(d, v.id)).filter((s) => inYear(s.date))
+  const main = fuel.filter((f) => fuelOf(f, v) === mainFuel(v))
+  const segs = economySegments(fuelFor(d, v.id, mainFuel(v))).filter((s) => inYear(s.date))
   const segVol = segs.reduce((a, s) => a + s.volume, 0)
   const byMonth = new Map<string, { dist: number; vol: number }>()
   for (const s of segs) {
@@ -304,7 +329,7 @@ export function yearSummary(d: AppData, v: Vehicle, year = new Date().getFullYea
     service: d.services.reduce((a, s) => a + (s.vehicleId === v.id && inYear(s.date) ? s.cost : 0), 0),
     expense: d.expenses.reduce((a, x) => a + (x.vehicleId === v.id && inYear(x.date) ? x.amount : 0), 0),
     fills: fuel.length,
-    volume: fuel.reduce((a, f) => a + f.volume, 0),
+    volume: main.reduce((a, f) => a + f.volume, 0),
     bestMonth: best?.key ?? null,
     economy: segVol > 0 ? segs.reduce((a, s) => a + s.distance, 0) / segVol : null,
   }

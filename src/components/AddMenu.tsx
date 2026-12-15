@@ -8,6 +8,7 @@ const ITEMS: { label: string; icon: IconName; to: string }[] = [
   { label: 'Add fuel', icon: 'fuel', to: '/fuel/new' },
   { label: 'Add service', icon: 'wrench', to: '/service/new' },
   { label: 'Add expense', icon: 'receipt', to: '/expense/new' },
+  { label: 'Record trip (GPS)', icon: 'gps', to: '/trip/record' },
   { label: 'Add trip', icon: 'route', to: '/trip/new' },
   { label: 'Add document', icon: 'doc', to: '/document/new' },
   { label: 'Add vehicle', icon: 'bike', to: '/vehicle/new' },

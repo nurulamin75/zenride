@@ -9,6 +9,7 @@ import { wireBackButton, wireDeepLinks } from './lib/native'
 import { startNotifications } from './lib/notify'
 import { countHomeScreenInstall } from './lib/install'
 import { go } from './lib/router'
+import { loadRecorder } from './lib/recorder'
 import { loadStore } from './lib/store'
 import { startWidget } from './lib/widget'
 
@@ -21,6 +22,7 @@ loadStore().then(async () => {
     seedDemo(q.includes('dark') ? 'dark' : q.includes('light') ? 'light' : 'system')
     return
   }
+  loadRecorder()
   startAutoBackup()
   warmUp()
   startNotifications(go)

@@ -5,4 +5,6 @@
     <string name="shortcut_expense">খরচ লিখুন</string>
     <string name="widget_description">ওডোমিটার, পরের অয়েল চেঞ্জ আর মাইলেজ</string>
     <string name="widget_empty">সেট আপ করতে ZenRide খুলুন</string>
+    <string name="shortcut_trip">ট্রিপ রেকর্ড করুন</string>
+    <string name="capacitor_background_geolocation_notification_channel_name">ট্রিপ রেকর্ডিং</string>
 </resources>

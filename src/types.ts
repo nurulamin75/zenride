@@ -1,5 +1,8 @@
 export type VehicleType = 'motorcycle' | 'scooter' | 'car'
 
+/** What goes in the tank. CNG is bought by the cubic metre, everything else by volume. */
+export type FuelType = 'petrol' | 'octane' | 'diesel' | 'cng' | 'lpg'
+
 export interface Vehicle {
   id: string
   name: string
@@ -8,7 +11,12 @@ export interface Vehicle {
   model?: string
   year?: number
   plate?: string
+  /** Tank (or CNG cylinder) size, in the main fuel's unit. */
   tankCapacity?: number
+  /** Main fuel. Missing on vehicles added before fuel types existed: treated as petrol. */
+  fuelType?: FuelType
+  /** Second fuel of a dual-fuel vehicle, such as a CNG-converted car that also takes petrol. */
+  fuelType2?: FuelType
   startOdometer: number
   /** Engine oil change interval, in the user's distance unit. */
   oilIntervalDistance: number
@@ -26,6 +34,8 @@ export interface FuelLog {
   volume: number
   pricePerUnit: number
   total: number
+  /** Missing = the vehicle's main fuel (logs from before fuel types existed). */
+  fuelType?: FuelType
   /** Tank filled to the brim. Mileage is computed between two full fills. */
   full: boolean
   station?: string
@@ -93,6 +103,21 @@ export interface Trip {
   endOdometer: number
   purpose: TripPurpose
   note?: string
+  /**
+   * Path recorded by GPS: an encoded polyline of (lat, lng, seconds since
+   * startedAt) triples — Google's polyline algorithm with a third dimension.
+   * See src/lib/geo.ts and ios-native/ZenRide/Model/Route.swift.
+   */
+  route?: string
+  /** Recording start and end, ms since epoch. */
+  startedAt?: number
+  endedAt?: number
+  /** Seconds spent moving (stops and pauses left out). */
+  movingTime?: number
+  /** Distance measured by GPS, in metres. */
+  gpsDistance?: number
+  /** Top speed, metres per second. */
+  maxSpeed?: number
   createdAt: number
   updatedAt?: number
 }

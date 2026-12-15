@@ -43,6 +43,32 @@ enum VehicleType: String, Codable, CaseIterable, Identifiable, Sendable {
     var defaultOilMonths: Int { self == .car ? 6 : 3 }
 }
 
+/// What goes in the tank. CNG is bought by the cubic metre, everything else by volume.
+enum FuelType: String, Codable, CaseIterable, Identifiable, Sendable {
+    case petrol, octane, diesel, cng, lpg
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .petrol: L("Petrol")
+        case .octane: L("Octane")
+        case .diesel: L("Diesel")
+        case .cng: L("CNG")
+        case .lpg: L("LPG")
+        }
+    }
+    /// Unit the fuel is bought in.
+    func unit(_ s: Settings) -> String { self == .cng ? "m³" : s.volumeUnit.rawValue }
+    /// Mileage unit, e.g. km/L or km/m³.
+    func economyUnit(_ s: Settings) -> String { "\(s.distanceUnit.rawValue)/\(unit(s))" }
+}
+
+extension KeyedDecodingContainer {
+    /// A fuel this build doesn't know (from a newer app) reads as nil instead of failing the whole record.
+    func decodeIfPresent(_ type: FuelType.Type, forKey key: Key) throws -> FuelType? {
+        (try? decodeIfPresent(String.self, forKey: key)).flatMap { $0.flatMap(FuelType.init(rawValue:)) }
+    }
+}
+
 struct Vehicle: Record, Codable {
     var id: String
     var name: String
@@ -51,7 +77,12 @@ struct Vehicle: Record, Codable {
     var model: String?
     var year: Int?
     var plate: String?
+    /// Tank (or CNG cylinder) size, in the main fuel's unit.
     var tankCapacity: Double?
+    /// Main fuel. nil on vehicles added before fuel types existed: treated as petrol.
+    var fuelType: FuelType?
+    /// Second fuel of a dual-fuel vehicle, such as a CNG-converted car that also takes petrol.
+    var fuelType2: FuelType?
     var startOdometer: Double
     var oilIntervalDistance: Double
     var oilIntervalMonths: Int
@@ -63,6 +94,14 @@ struct Vehicle: Record, Codable {
             .filter { !$0.isEmpty }
             .joined(separator: " · ")
     }
+
+    /// Main fuel; vehicles from before fuel types existed count as petrol.
+    var mainFuel: FuelType { fuelType ?? .petrol }
+    /// Every fuel the vehicle takes, main first.
+    var fuels: [FuelType] {
+        if let f2 = fuelType2, f2 != mainFuel { return [mainFuel, f2] }
+        return [mainFuel]
+    }
 }
 
 struct FuelLog: VehicleRecord, Codable {
@@ -73,6 +112,8 @@ struct FuelLog: VehicleRecord, Codable {
     var volume: Double
     var pricePerUnit: Double
     var total: Double
+    /// nil = the vehicle's main fuel (logs from before fuel types existed).
+    var fuelType: FuelType?
     var full: Bool
     var station: String?
     var note: String?
@@ -195,10 +236,22 @@ struct Trip: VehicleRecord, Codable {
     var endOdometer: Double
     var purpose: TripPurpose
     var note: String?
+    /// GPS path: encoded polyline of (lat, lng, seconds since startedAt) triples. See Route.swift.
+    var route: String?
+    /// Recording start and end, ms since epoch.
+    var startedAt: Double?
+    var endedAt: Double?
+    /// Seconds spent moving.
+    var movingTime: Double?
+    /// Distance measured by GPS, metres.
+    var gpsDistance: Double?
+    /// Top speed, m/s.
+    var maxSpeed: Double?
     var createdAt: Double
     var updatedAt: Double?
 
     var distance: Double { max(0, endOdometer - startOdometer) }
+    var isGPS: Bool { !(route ?? "").isEmpty }
 }
 
 enum DocKind: String, Codable, CaseIterable, Identifiable, Sendable {

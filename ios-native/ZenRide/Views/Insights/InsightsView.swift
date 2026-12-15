@@ -12,8 +12,10 @@ struct InsightsView: View {
             ScrollView {
                 if let v = store.activeVehicle { content(v) }
             }
-            .navigationTitle(L("Insights"))
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { AddMenu(editor: $editor) } }
+            .toolbar(.hidden, for: .navigationBar)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                ScreenHeader(title: L("Insights")) { AddMenu(editor: $editor, circled: true) }
+            }
             .editorSheet($editor)
         }
     }
@@ -23,6 +25,8 @@ struct InsightsView: View {
         let stats = store.data.stats(v)
         let stations = store.data.stationStats(v.id)
         let prices = store.data.priceTrend(v.id)
+        let vu = stats.fuelType.unit(s)
+        let econ = stats.fuelType.economyUnit(s)
 
         return VStack(spacing: 10) {
             spending(v)
@@ -30,7 +34,7 @@ struct InsightsView: View {
             YearCard(vehicle: v, summary: store.data.yearSummary(v))
 
             if prices.count >= 2 {
-                card(L("Fuel price"), symbol: "chart.line.uptrend.xyaxis", tone: .sky) {
+                card(L("%@ price", stats.fuelType.label), symbol: "chart.line.uptrend.xyaxis", tone: .sky) {
                     Chart(prices) { p in
                         LineMark(x: .value("Date", Day.date(p.date)), y: .value("Price", p.value))
                             .interpolationMethod(.stepEnd)
@@ -42,7 +46,7 @@ struct InsightsView: View {
                     .chartYScale(domain: .automatic(includesZero: false))
                     .frame(height: 150)
                     if let last = prices.last {
-                        Text(L("Last paid %@", "\(Num.money(last.value, s, digits: 2)) / \(s.volumeUnit.rawValue)")).font(.footnote).foregroundStyle(.secondary)
+                        Text(L("Last paid %@", "\(Num.money(last.value, s, digits: 2)) / \(vu)")).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -50,8 +54,8 @@ struct InsightsView: View {
             if !stations.isEmpty {
                 SectionTitle(text: L("Stations"))
                 list(stations.map { st in
-                    (st.name, "\(st.fills == 1 ? L("1 fill") : L("%@ fills", "\(st.fills)")) · \(Num.money(st.avgPrice, s, digits: 2))/\(s.volumeUnit.rawValue)",
-                     st.economy.map { "\(Num.n($0, 1)) \(s.economyUnit)" } ?? "—")
+                    (st.name, "\(st.fills == 1 ? L("1 fill") : L("%@ fills", "\(st.fills)")) · \(Num.money(st.avgPrice, s, digits: 2))/\(vu)",
+                     st.economy.map { "\(Num.n($0, 1)) \(econ)" } ?? "—")
                 })
             }
 
@@ -63,7 +67,7 @@ struct InsightsView: View {
                     return (other.name,
                             L("%1$@ per %2$@ · %3$@ this month", st.totalCostPerDistance.map { Num.money($0, s, digits: 2) } ?? "—", s.distanceUnit.rawValue,
                               Num.money(month[other.id] ?? 0, s, digits: 0)),
-                            st.avgEconomy.map { "\(Num.n($0, 1)) \(s.economyUnit)" } ?? "—")
+                            st.avgEconomy.map { "\(Num.n($0, 1)) \(st.fuelType.economyUnit(s))" } ?? "—")
                 })
             }
 
@@ -73,9 +77,9 @@ struct InsightsView: View {
                 row(L("Service spend"), Num.money(stats.serviceSpend, s))
                 row(L("Other expenses"), Num.money(stats.expenseSpend, s))
                 row(L("Total cost per %@", s.distanceUnit.rawValue), stats.totalCostPerDistance.map { Num.money($0, s, digits: 2) } ?? "—")
-                row(L("Fuel bought"), "\(Num.n(stats.totalVolume, 1)) \(s.volumeUnit.rawValue)")
+                row(L("Fuel bought"), "\(Num.n(stats.totalVolume, 1)) \(vu)")
                 row(L("Fill-ups"), "\(stats.fills)")
-                row(L("Avg price / %@", s.volumeUnit.rawValue), stats.avgPrice.map { Num.money($0, s, digits: 2) } ?? "—")
+                row(L("Avg price / %@", vu), stats.avgPrice.map { Num.money($0, s, digits: 2) } ?? "—")
                 if let range = stats.range { row(L("Full-tank range"), "\(Num.n(range)) \(s.distanceUnit.rawValue)") }
                 row(L("Distance measured"), "\(Num.n(stats.segments.reduce(0) { $0 + $1.distance })) \(s.distanceUnit.rawValue)", last: true)
             }
@@ -157,8 +161,8 @@ struct InsightsView: View {
                 if let a = stats.avgEconomy { Tag(text: L("%@ avg", Num.n(a, 1)) + (stats.estimated ? " ≈" : "")) }
             }
             HStack(spacing: 8) {
-                mini(L("Best %@", s.economyUnit), stats.bestEconomy.map { Num.n($0, 1) })
-                mini(L("Last %@", s.economyUnit), stats.lastEconomy.map { Num.n($0, 1) })
+                mini(L("Best %@", stats.fuelType.economyUnit(s)), stats.bestEconomy.map { Num.n($0, 1) })
+                mini(L("Last %@", stats.fuelType.economyUnit(s)), stats.lastEconomy.map { Num.n($0, 1) })
                 mini(L("Per %@", s.distanceUnit.rawValue), stats.costPerDistance.map { Num.money($0, s, digits: 2) })
             }
             if segs.count >= 2 {
@@ -167,10 +171,10 @@ struct InsightsView: View {
                         RuleMark(y: .value("Average", a)).lineStyle(.init(dash: [4, 5])).foregroundStyle(.secondary)
                     }
                     ForEach(segs) { seg in
-                        LineMark(x: .value("Date", Day.date(seg.date)), y: .value(s.economyUnit, seg.economy))
+                        LineMark(x: .value("Date", Day.date(seg.date)), y: .value(stats.fuelType.economyUnit(s), seg.economy))
                             .interpolationMethod(.linear)
                             .foregroundStyle(Color.primary)
-                        PointMark(x: .value("Date", Day.date(seg.date)), y: .value(s.economyUnit, seg.economy))
+                        PointMark(x: .value("Date", Day.date(seg.date)), y: .value(stats.fuelType.economyUnit(s), seg.economy))
                             .foregroundStyle(seg.exact ? Color.primary : Color.lilacBar)
                             .symbolSize(seg.id == segs.last?.id ? 80 : 30)
                     }
@@ -270,8 +274,8 @@ private struct YearCard: View {
                     stat(L("Spent"), Num.money(summary.total, s, digits: 0))
                 }
                 GridRow {
-                    stat(L("Fill-ups"), "\(summary.fills) · \(Num.n(summary.volume, 1)) \(s.volumeUnit.rawValue)")
-                    stat(L("Mileage"), summary.economy.map { "\(Num.n($0, 1)) \(s.economyUnit)" } ?? "—")
+                    stat(L("Fill-ups"), "\(summary.fills) · \(Num.n(summary.volume, 1)) \(vehicle.mainFuel.unit(s))")
+                    stat(L("Mileage"), summary.economy.map { "\(Num.n($0, 1)) \(vehicle.mainFuel.economyUnit(s))" } ?? "—")
                 }
             }
             if let best = summary.bestMonth {
@@ -292,7 +296,7 @@ private struct YearCard: View {
             L("Service: %@", Num.money(summary.service, s, digits: 0)),
             L("Other expenses: %@", Num.money(summary.expense, s, digits: 0)),
         ]
-        if let e = summary.economy { lines.append(L("Average mileage: %@", "\(Num.n(e, 1)) \(s.economyUnit)")) }
+        if let e = summary.economy { lines.append(L("Average mileage: %@", "\(Num.n(e, 1)) \(vehicle.mainFuel.economyUnit(s))")) }
         lines.append(L("Logged with ZenRide"))
         return lines.joined(separator: "\n")
     }

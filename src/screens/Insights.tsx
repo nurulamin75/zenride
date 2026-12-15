@@ -4,7 +4,7 @@ import { Icon } from '../components/Icon'
 import { toast } from '../components/ui'
 import { TabHeader, useActiveVehicle } from '../components/VehiclePicker'
 import { monthProjection, monthlySpend, priceTrend, stationStats, vehicleStats, yearSummary, type YearSummary } from '../lib/calc'
-import { compact, econUnit, fmtMonth, money, num } from '../lib/format'
+import { compact, econUnit, fmtMonth, fuelLabel, mainFuel, money, num, volUnit } from '../lib/format'
 import { t, tn } from '../lib/i18n'
 import { shareText } from '../lib/native'
 import { useStore } from '../lib/store'
@@ -35,7 +35,8 @@ export function Insights() {
   }, [data, v, range])
   if (!v || !view) return null
   const { stats, months, projected, prices, stations, year, compare } = view
-  const unit = econUnit(s)
+  const unit = econUnit(s, stats.fuelType)
+  const vu = volUnit(s, stats.fuelType)
   const tracked = stats.segments.reduce((a, x) => a + x.distance, 0)
   const total = months.reduce((a, m) => a + m.fuel + m.service + m.expense, 0)
   const selected = sel != null && sel < months.length ? sel : months.length - 1
@@ -136,7 +137,7 @@ export function Insights() {
           <span className="bubble" aria-hidden="true">
             <Icon name="chartLine" size={22} />
           </span>
-          <h2 className="title">{t('Fuel price')}</h2>
+          <h2 className="title">{t('{fuel} price', { fuel: fuelLabel(stats.fuelType) })}</h2>
           {stats.lastPrice != null && <span className="tag num">{money(stats.lastPrice, s, 2)}</span>}
         </div>
         <div style={{ marginTop: 14 }}>
@@ -144,7 +145,7 @@ export function Insights() {
             data={prices}
             avg={stats.avgPrice}
             digits={2}
-            label={t('Price per {u}', { u: s.volumeUnit })}
+            label={t('Price per {u}', { u: vu })}
             empty={[t('Log fill-ups with a price to see how it moves.'), t('One more fill-up to draw the trend.')]}
           />
         </div>
@@ -163,7 +164,7 @@ export function Insights() {
                 <span className="kv-label">
                   {st.name}
                   <small>
-                    {tn(st.fills, '{n} fill', '{n} fills')} · {t('{n}/{u}', { n: money(st.avgPrice, s, 2), u: s.volumeUnit })}
+                    {tn(st.fills, '{n} fill', '{n} fills')} · {t('{n}/{u}', { n: money(st.avgPrice, s, 2), u: vu })}
                   </small>
                 </span>
                 <span className="num">{st.economy == null ? '—' : `${num(st.economy, 1)} ${unit}`}</span>
@@ -187,7 +188,7 @@ export function Insights() {
                   <small>
                     {c.stats.avgEconomy == null || c.stats.costPerDistance == null
                       ? t('Not enough fill-ups yet')
-                      : `${num(c.stats.avgEconomy, 1)} ${unit} · ${t('{n}/{u}', { n: money(c.stats.costPerDistance, s, 2), u: s.distanceUnit })}`}
+                      : `${num(c.stats.avgEconomy, 1)} ${econUnit(s, c.stats.fuelType)} · ${t('{n}/{u}', { n: money(c.stats.costPerDistance, s, 2), u: s.distanceUnit })}`}
                   </small>
                 </span>
                 <span className="num">{money(c.month.fuel + c.month.service + c.month.expense, s, 0)}</span>
@@ -207,9 +208,9 @@ export function Insights() {
           <Line label={t('Service spend')} value={money(stats.serviceSpend, s)} />
           <Line label={t('Other expenses')} value={money(stats.expenseSpend, s)} />
           {stats.totalCostPerDistance != null && <Line label={t('Total cost per {u}', { u: s.distanceUnit })} value={money(stats.totalCostPerDistance, s, 2)} />}
-          <Line label={t('Fuel bought')} value={`${num(stats.totalVolume, 1)} ${s.volumeUnit}`} />
+          <Line label={t('Fuel bought')} value={`${num(stats.totalVolume, 1)} ${vu}`} />
           <Line label={t('Fill-ups')} value={num(stats.fills)} />
-          <Line label={t('Avg price / {u}', { u: s.volumeUnit })} value={stats.avgPrice == null ? '—' : money(stats.avgPrice, s, 2)} />
+          <Line label={t('Avg price / {u}', { u: vu })} value={stats.avgPrice == null ? '—' : money(stats.avgPrice, s, 2)} />
           <Line label={t('Distance measured')} value={`${num(tracked)} ${s.distanceUnit}`} />
         </div>
       </section>
@@ -226,8 +227,8 @@ function YearCard({ y, v, s }: { y: YearSummary; v: Vehicle; s: Settings }) {
       t('{name} · {year} on ZenRide', { name: v.name, year: y.year }),
       t('{n} {u} ridden', { n: num(y.distance), u: s.distanceUnit }),
       t('{n} spent ({f} on fuel)', { n: money(spent, s, 0), f: money(y.fuel, s, 0) }),
-      t('{n} fill-ups, {v} {u}', { n: y.fills, v: num(y.volume, 1), u: s.volumeUnit }),
-      y.economy != null ? t('Average mileage {n} {u}', { n: num(y.economy, 1), u: econUnit(s) }) : '',
+      t('{n} fill-ups, {v} {u}', { n: y.fills, v: num(y.volume, 1), u: volUnit(s, mainFuel(v)) }),
+      y.economy != null ? t('Average mileage {n} {u}', { n: num(y.economy, 1), u: econUnit(s, mainFuel(v)) }) : '',
       best ? t('Best month: {m}', { m: best.short }) : '',
     ]
     try {

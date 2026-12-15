@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react'
-import { FormFooter, PhotoField, RowField, ToggleRow, TopBar, VehicleTabs, confirm, toast } from '../components/ui'
+import { useState } from 'react'
+import { FormFooter, PhotoField, RowField, Tabs, ToggleRow, TopBar, VehicleTabs, confirm, toast } from '../components/ui'
 import { useActiveVehicle } from '../components/VehiclePicker'
-import { checkOdometer, currentOdometer, economySegments, estimatedOdometer, fuelFor, lastStation } from '../lib/calc'
-import { econUnit, num, odoWarning, today, toNum } from '../lib/format'
+import { checkOdometer, currentOdometer, economySegments, estimatedOdometer, fuelFor, lastPriceOf, lastStation } from '../lib/calc'
+import { econUnit, fuelLabel, fuelOf, fuelsOf, num, odoWarning, today, toNum, volUnit } from '../lib/format'
 import { t } from '../lib/i18n'
 import { back } from '../lib/router'
 import { deleteFuel, getState, saveFuel, uid, useStore } from '../lib/store'
-import type { FuelLog } from '../types'
+import type { FuelLog, FuelType } from '../types'
 
 const str = (n: number | undefined, digits = 2) =>
   n == null || !Number.isFinite(n) || n === 0 ? '' : String(Math.round(n * 10 ** digits) / 10 ** digits)
@@ -19,8 +19,12 @@ export function FuelForm({ id }: { id?: string }) {
 
   const [vehicleId, setVehicleId] = useState(existing?.vehicleId ?? active?.id ?? '')
   const vehicle = data.vehicles.find((v) => v.id === vehicleId)
-  const history = useMemo(() => (vehicle ? fuelFor(getState(), vehicle.id) : []), [vehicle])
-  const lastPrice = [...history].sort((a, b) => a.date.localeCompare(b.date)).at(-1)?.pricePerUnit
+  const fuels = fuelsOf(vehicle)
+  const [fuelType, setFuelType] = useState<FuelType>(existing ? fuelOf(existing, vehicle) : fuels[0])
+  // Mileage and the price to prefill only make sense within one fuel.
+  const history = vehicle ? fuelFor(data, vehicle.id, fuelType) : []
+  const lastPrice = vehicle ? lastPriceOf(data, vehicle.id, fuelType) : undefined
+  const vu = volUnit(s, fuelType)
 
   const [date, setDate] = useState(existing?.date ?? today())
   const [odo, setOdo] = useState(existing ? String(existing.odometer) : '')
@@ -29,7 +33,7 @@ export function FuelForm({ id }: { id?: string }) {
   const [total, setTotal] = useState(str(existing?.total))
   // Default to whatever this rider did last time (most people don't fill to the brim).
   const [full, setFull] = useState(existing?.full ?? history.at(-1)?.full ?? false)
-  const [station, setStation] = useState(existing?.station ?? (vehicle ? (lastStation(getState(), vehicle.id) ?? '') : ''))
+  const [station, setStation] = useState(existing?.station ?? (vehicle ? (lastStation(getState(), vehicle.id, fuelType) ?? '') : ''))
   const [note, setNote] = useState(existing?.note ?? '')
   const [photo, setPhoto] = useState(existing?.photo)
   const [tried, setTried] = useState(false)
@@ -38,6 +42,17 @@ export function FuelForm({ id }: { id?: string }) {
   const lastOdo = vehicle ? currentOdometer({ ...data, fuel: data.fuel.filter((f) => f.id !== id) }, vehicle) : 0
   const guess = vehicle && !existing ? estimatedOdometer(data, vehicle) : null
   const cur = s.currency.trim()
+
+  /** Switching vehicle or fuel brings that fuel's last price along. */
+  const pickFuel = (next: FuelType, vid = vehicleId) => {
+    setFuelType(next)
+    if (existing) return
+    const p = lastPriceOf(getState(), vid, next)
+    setPrice(str(p))
+    const v = toNum(vol)
+    if (p && v > 0) setTotal(str(v * p))
+    setStation(lastStation(getState(), vid, next) ?? '')
+  }
 
   // Any two of volume / price / total fill in the third.
   const onVol = (x: string) => {
@@ -72,7 +87,7 @@ export function FuelForm({ id }: { id?: string }) {
   const valid = vehicle && !errors.odo && !errors.vol && !errors.total
   const odoWarn = vehicle ? odoWarning(checkOdometer(data, vehicle.id, nOdo, date, existing?.id), s.distanceUnit) : undefined
 
-  const preview = useMemo(() => {
+  const preview = (() => {
     if (!vehicle || !(nOdo > 0) || !(nVol > 0)) return null
     const draft: FuelLog = {
       id: existing?.id ?? '__draft',
@@ -82,12 +97,13 @@ export function FuelForm({ id }: { id?: string }) {
       volume: nVol,
       pricePerUnit: toNum(price) || 0,
       total: nTotal || 0,
+      fuelType,
       full,
       createdAt,
     }
     const list = [...history.filter((f) => f.id !== draft.id), draft].sort((a, b) => a.odometer - b.odometer)
     return economySegments(list).find((x) => x.endId === draft.id) ?? null
-  }, [vehicle, nOdo, nVol, full, date, price, nTotal, history, existing, createdAt])
+  })()
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -102,6 +118,7 @@ export function FuelForm({ id }: { id?: string }) {
       volume: nVol,
       pricePerUnit: p > 0 ? p : nTotal / nVol,
       total: nTotal,
+      fuelType,
       full,
       station: station.trim() || undefined,
       note: note.trim() || undefined,
@@ -132,7 +149,19 @@ export function FuelForm({ id }: { id?: string }) {
         </p>
       )}
       <form className="form" onSubmit={submit} noValidate style={{ marginTop: existing ? 16 : 0 }}>
-        {!existing && <VehicleTabs vehicles={data.vehicles} value={vehicleId} onChange={setVehicleId} />}
+        {!existing && (
+          <VehicleTabs
+            vehicles={data.vehicles}
+            value={vehicleId}
+            onChange={(id) => {
+              setVehicleId(id)
+              pickFuel(fuelsOf(data.vehicles.find((v) => v.id === id))[0], id)
+            }}
+          />
+        )}
+        {fuels.length > 1 && (
+          <Tabs label={t('Fuel type')} value={fuelType} onChange={(f) => pickFuel(f)} options={fuels.map((f) => ({ value: f, label: fuelLabel(f) }))} />
+        )}
 
         <RowField icon="pin" label={t('Station')} hint={t('Optional')} value={station} onChange={setStation} placeholder={t('e.g. Padma Oil')} />
         <RowField
@@ -147,8 +176,8 @@ export function FuelForm({ id }: { id?: string }) {
           placeholder={String(guess ?? (lastOdo || 0))}
           suffix={s.distanceUnit}
         />
-        <RowField icon={<b>{cur}</b>} label={t('Price / {u}', { u: s.volumeUnit })} numeric value={price} onChange={onPrice} placeholder="0.00" />
-        <RowField icon="drop" label={t('Fuel added')} error={tried ? errors.vol : undefined} numeric value={vol} onChange={onVol} placeholder="0.00" suffix={s.volumeUnit} />
+        <RowField icon={<b>{cur}</b>} label={t('Price / {u}', { u: vu })} hint={fuels.length > 1 ? undefined : fuelLabel(fuelType)} numeric value={price} onChange={onPrice} placeholder="0.00" />
+        <RowField icon="drop" label={t('Fuel added')} error={tried ? errors.vol : undefined} numeric value={vol} onChange={onVol} placeholder="0.00" suffix={vu} />
         <RowField icon={<b>{cur}</b>} label={t('Total price')} error={tried ? errors.total : undefined} numeric value={total} onChange={onTotal} placeholder="0" />
         <RowField icon="calendar" label={t('Date')} type="date" value={date} onChange={setDate} max={today()} />
 
@@ -164,7 +193,7 @@ export function FuelForm({ id }: { id?: string }) {
           <div className="computed">
             <span>{preview.exact ? t('Mileage since last full tank') : t('Mileage since last fill (estimate)')}</span>
             <span className="tag num">
-              {num(preview.economy, 1)} {econUnit(s)}
+              {num(preview.economy, 1)} {econUnit(s, fuelType)}
             </span>
           </div>
         )}

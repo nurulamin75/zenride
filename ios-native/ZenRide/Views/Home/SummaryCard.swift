@@ -282,7 +282,7 @@ struct SummaryCard: View {
 
     private static func face(_ s: Settings, monthKey: String, stats: VehicleStats, fuel: Double, service: Double, expense: Double, ridden: Double, oil: Reminder) -> Face {
         let unit = s.distanceUnit.rawValue
-        let econ = s.economyUnit
+        let econ = stats.fuelType.economyUnit(s)
         let spent = fuel + service + expense
         let month = Day.date(monthKey + "-01").formatted(.dateTime.month(.wide).locale(Lang.locale))
         switch s.homeFocus {

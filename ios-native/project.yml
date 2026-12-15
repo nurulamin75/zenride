@@ -40,6 +40,8 @@ targets:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: ZenRide uses photos you pick for receipts and documents.
         INFOPLIST_KEY_NSCameraUsageDescription: ZenRide can take photos of your vehicle, receipts and documents.
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: ZenRide uses your location only while you record a trip, to draw its route and measure distance and speed.
+        INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription: ZenRide keeps recording a trip you started while the phone is locked. It never tracks you otherwise.
         SWIFT_STRICT_CONCURRENCY: complete
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     info:
@@ -62,4 +64,8 @@ targets:
           - UIInterfaceOrientationPortrait
         NSPhotoLibraryUsageDescription: ZenRide uses photos you pick for receipts and documents.
         NSCameraUsageDescription: ZenRide can take photos of your vehicle, receipts and documents.
+        NSLocationWhenInUseUsageDescription: ZenRide uses your location only while you record a trip, to draw its route and measure distance and speed.
+        NSLocationAlwaysAndWhenInUseUsageDescription: ZenRide keeps recording a trip you started while the phone is locked. It never tracks you otherwise.
+        UIBackgroundModes:
+          - location
         ITSAppUsesNonExemptEncryption: false

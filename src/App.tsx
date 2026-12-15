@@ -12,9 +12,10 @@ import { FuelForm } from './screens/FuelForm'
 import { History } from './screens/History'
 import { Home } from './screens/Home'
 import { Insights } from './screens/Insights'
+import { RideBanner, RideRecorder } from './screens/RideRecorder'
 import { Sandbox } from './screens/Sandbox'
 import { ServiceForm } from './screens/ServiceForm'
-import { Settings } from './screens/Settings'
+import { BackupSettings, Configuration, Settings } from './screens/Settings'
 import { TripForm } from './screens/TripForm'
 import { Garage, VehicleForm } from './screens/VehicleForm'
 import { Welcome } from './screens/Welcome'
@@ -23,6 +24,7 @@ const tabList = (): Tab[] => [
   { path: '/', label: t('Home'), icon: 'home', iconOn: 'homeFilled' },
   { path: '/log', label: t('Log'), icon: 'list', iconOn: 'listFilled' },
   { path: '/insights', label: t('Insights'), icon: 'pie', iconOn: 'pieFilled' },
+  { path: '/documents', label: t('Files'), icon: 'docs', iconOn: 'docsFilled' },
   { path: '/settings', label: t('Settings'), icon: 'settings', iconOn: 'settingsFilled' },
 ]
 
@@ -66,7 +68,11 @@ export default function App() {
   let tabs = false
   let p: Record<string, string> | null
 
-  if (path === '/settings') {
+  if (path === '/settings/configuration') {
+    screen = <Configuration />
+  } else if (path === '/settings/backup') {
+    screen = <BackupSettings />
+  } else if (path === '/settings') {
     screen = <Settings />
     tabs = hasVehicles
   } else if (path === '/vehicle/first' || (!hasVehicles && path === '/vehicle/new')) {
@@ -87,6 +93,7 @@ export default function App() {
     tabs = true
   } else if (path === '/documents') {
     screen = <Documents />
+    tabs = true
   } else if (path === '/document/new') {
     screen = <DocumentForm key={`new${location.hash}`} />
   } else if ((p = match('/document/:id', path))) {
@@ -109,6 +116,8 @@ export default function App() {
     screen = <ExpenseForm key={`new${location.hash}`} />
   } else if ((p = match('/expense/:id', path))) {
     screen = <ExpenseForm key={p.id} id={p.id} />
+  } else if (path === '/trip/record') {
+    screen = <RideRecorder />
   } else if (path === '/trip/new') {
     screen = <TripForm key="new" />
   } else if ((p = match('/trip/:id', path))) {
@@ -119,10 +128,11 @@ export default function App() {
   }
 
   return (
-    <div className="app">
+    <div className={`app${tabs ? ' with-tabs' : ''}`}>
       <main key={`${path}:${lang}`} className={navKind()}>
         {screen}
       </main>
+      {hasVehicles && path !== '/trip/record' && <RideBanner />}
       {tabs && <TabBar tabs={tabsWithBadge} path={path} />}
       <ConfirmHost />
       <ToastHost />
