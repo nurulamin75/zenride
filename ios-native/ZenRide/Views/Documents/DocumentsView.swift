@@ -155,7 +155,7 @@ struct DocumentsView: View {
                 ScreenHeader(title: L("Files")) {
                     Button { editor = .document(nil) } label: {
                         // Same size as the plus on Home and Ride Log.
-                        Image(systemName: "plus").font(.system(size: 22, weight: .semibold)).foregroundStyle(.primary).frame(width: 34, height: 34)
+                        Image(systemName: "plus").font(.system(size: 19, weight: .semibold)).foregroundStyle(.primary).frame(width: 31, height: 31)
                     }
                     .buttonStyle(.glass)
                     .buttonBorderShape(.circle)

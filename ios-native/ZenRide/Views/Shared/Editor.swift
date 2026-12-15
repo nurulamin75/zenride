@@ -62,10 +62,10 @@ struct AddMenu: View {
             Button(L("Add vehicle"), systemImage: "motorcycle") { editor = .vehicle(nil) }
         } label: {
             Image(systemName: "plus")
-                .font(.system(size: circled ? 22 : 17, weight: .semibold))
+                .font(.system(size: circled ? 19 : 17, weight: .semibold))
                 .foregroundStyle(.primary)
                 // Home's circled plus matches the 52 pt logo on the other side.
-                .frame(width: circled ? 34 : nil, height: circled ? 34 : nil)
+                .frame(width: circled ? 31 : nil, height: circled ? 31 : nil)
         }
         .modifier(GlassCircleButton(enabled: circled))
         .accessibilityLabel(L("Add"))
@@ -103,7 +103,7 @@ struct ScreenHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             Text(title)
-                .font(.system(size: 34, weight: .bold))
+                .font(.system(size: 31, weight: .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .accessibilityAddTraits(.isHeader)

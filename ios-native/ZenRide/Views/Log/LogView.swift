@@ -49,6 +49,7 @@ struct LogView: View {
                     ForEach(Filter.allCases, id: \.self) { Text($0.label) }
                 }
                 .pickerStyle(.segmented)
+                .controlSize(.large) // taller segments, easier to hit
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             }

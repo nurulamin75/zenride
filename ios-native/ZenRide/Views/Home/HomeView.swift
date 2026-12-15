@@ -162,7 +162,7 @@ private struct HomeHeader: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 4)
-        .padding(.bottom, 8)
+        .padding(.bottom, 18) // breathing room above the summary card
         .background(Color(.systemBackground))
     }
 
